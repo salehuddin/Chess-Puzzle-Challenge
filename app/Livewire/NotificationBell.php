@@ -4,6 +4,7 @@ namespace App\Livewire;
 
 use App\Models\User;
 use Illuminate\Notifications\DatabaseNotification;
+use Livewire\Attributes\On;
 use Livewire\Component;
 
 class NotificationBell extends Component
@@ -18,8 +19,15 @@ class NotificationBell extends Component
         $this->refreshNotifications();
     }
 
+    #[On('notifications-updated')]
     public function refreshNotifications(): void
     {
+        if (! auth()->check()) {
+            $this->reloadSignedOutPage();
+
+            return;
+        }
+
         $notifications = auth()->user()
             ->notifications()
             ->whereIn('type', $this->playerNotificationClasses())
@@ -44,6 +52,12 @@ class NotificationBell extends Component
 
     public function openNotification(string $id): void
     {
+        if (! auth()->check()) {
+            $this->reloadSignedOutPage();
+
+            return;
+        }
+
         $notification = auth()->user()->notifications()->find($id);
 
         if (! $notification || ! in_array($notification->type, $this->playerNotificationClasses(), true)) {
@@ -56,12 +70,29 @@ class NotificationBell extends Component
 
     public function markAllRead(): void
     {
+        if (! auth()->check()) {
+            $this->reloadSignedOutPage();
+
+            return;
+        }
+
         auth()->user()
             ->unreadNotifications()
             ->whereIn('type', $this->playerNotificationClasses())
             ->update(['read_at' => now()]);
 
         $this->refreshNotifications();
+    }
+
+    /**
+     * The player signed out elsewhere: reload so the page renders its guest
+     * header, which has no bell and therefore stops polling.
+     */
+    private function reloadSignedOutPage(): void
+    {
+        $this->items = [];
+        $this->unreadCount = 0;
+        $this->js('window.location.reload()');
     }
 
     public function render()

@@ -4,23 +4,29 @@ The Browse Challenges page shows all available challenges and bundles for player
 
 ## Challenge Cards
 
+The cards sit on a light (`neutral-50`) panel. When there are fewer than three cards the row is centred instead of being left-aligned with a gap.
+
 Each challenge card displays:
 - **Poster image** — If uploaded, shown as the card header. Otherwise, a chess pattern placeholder is shown.
-- **Difficulty badge** — Beginner, Intermediate, Advanced, or Challenge (auto-detected from the name).
+- **Level badge** — Rendered with `<x-ui.level-badge>`: Beginner, Intermediate, Advanced, or Challenge (auto-detected from the name).
 - **Name** — The challenge title.
 - **Description** — A short summary of the challenge.
 - **Puzzle count** — How many puzzles are in the challenge.
 - **Medal badge** — Indicates a physical medal reward.
-- **Pricing** — MYR (primary) and USD.
-- **Enrollment status** — If the logged-in user is enrolled, they see a status badge (In Progress, Completed, Payment Pending) and a contextual button (Continue Playing, View Details, Complete Payment).
+- **Pricing** — Rendered with `<x-ui.price>`: RM first, with "or USD" below when both prices exist.
+- **Enrollment status** — If the logged-in user is enrolled, a solid `<x-ui.badge>` shows the status (In Progress, Completed, Payment Pending), and the card button changes to "Continue playing", "Complete payment", or "View challenge".
+
+When there are no challenges (or none match the active filter), an `<x-ui.empty-state>` message is shown instead of the grid.
 
 ## Bundle Cards
 
+The bundles section is hidden entirely when there are no active bundles. When there is one bundle it is centred.
+
 Bundles appear below the challenges section with:
-- A "Save MYR X" ribbon, shown only when the bundle costs less than its challenges bought separately.
+- A "Save RM X" ribbon, shown only when the bundle costs less than its challenges bought separately.
 - Bundle name and description.
 - List of included challenges (with ownership indicators).
-- Pricing and a "Buy Bundle" button.
+- Pricing (via `<x-ui.price>`) and a "Buy bundle" button.
 
 ## Filters
 

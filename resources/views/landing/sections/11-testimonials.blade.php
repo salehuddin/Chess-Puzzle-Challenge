@@ -13,9 +13,11 @@
             <h2 class="font-display text-4xl lg:text-5xl font-black text-neutral-900">Player reviews</h2>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        @php $singleReview = $reviews->count() === 1; @endphp
+
+        <div class="{{ $singleReview ? 'flex justify-center' : 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3' }} gap-6">
             @foreach($reviews as $review)
-                <div class="reveal bg-neutral-900 text-white rounded-3xl p-5 ring-1 ring-white/10 hover:ring-brand/40 transition-all duration-300 flex flex-col">
+                <div class="reveal {{ $singleReview ? 'w-full max-w-md' : '' }} bg-neutral-900 text-white rounded-2xl p-5 ring-1 ring-white/10 hover:ring-brand/40 transition-all duration-300 flex flex-col">
                     @if($review->platform_rating)
                         <div class="flex items-center gap-1 mb-3" aria-label="{{ $review->platform_rating }} out of 5">
                             @for($i = 1; $i <= 5; $i++)
@@ -32,7 +34,7 @@
 
                     <div class="pt-4 border-t border-white/10">
                         <p class="font-bold text-sm">— {{ \Illuminate\Support\Str::of($review->user?->name)->squish()->before(' ') }}</p>
-                        <p class="text-xs text-white/50">{{ $review->challenge?->name }}</p>
+                        <p class="text-xs text-white/70">{{ $review->challenge?->name }}</p>
                     </div>
                 </div>
             @endforeach

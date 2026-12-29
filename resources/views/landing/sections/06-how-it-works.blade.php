@@ -21,12 +21,12 @@
             [
                 'step' => '01',
                 'icon' => '🎯',
-                'title' => 'Choose Your Series',
-                'desc' => "Pick by difficulty (Beginner → Advanced) and tactical theme. Each series is a set of hand-curated puzzles from the Lichess database — filtered by rating, theme, and length.",
+                'title' => 'Choose Your Challenge',
+                'desc' => "Pick by difficulty (Beginner → Advanced) and tactical theme. Each challenge is a set of hand-curated puzzles from the Lichess database — filtered by rating, theme, and length.",
                 'features' => [
                     ['♟', 'Choose your level: Beginner to Advanced'],
                     ['🎯', 'Tactical themes: forks, pins, endgames'],
-                    ['📦', 'Mix-and-match multiple series in bundles'],
+                    ['📦', 'Get several challenges in one bundle'],
                 ],
                 'mockup' => 'series-picker',
             ],
@@ -46,10 +46,10 @@
                 'step' => '03',
                 'icon' => '✦',
                 'title' => 'Unlock Your Digital Sticker',
-                'desc' => "The moment you finish the last puzzle, a unique sticker drops into your Hall of Fame — instantly. A permanent record of the series you finished.",
+                'desc' => "The moment you finish the last puzzle, a unique sticker drops into your Hall of Fame — instantly. A permanent record of the challenge you finished.",
                 'features' => [
                     ['⚡', 'Instant sticker unlock on completion'],
-                    ['🖼', 'Hall of Fame collection grows with each series'],
+                    ['🖼', 'Hall of Fame collection grows with each challenge'],
                     ['📢', 'Share your achievement with friends'],
                 ],
                 'mockup' => 'hall-of-fame',
@@ -58,10 +58,10 @@
                 'step' => '04',
                 'icon' => '🏅',
                 'title' => 'Earn Your Physical Medal',
-                'desc' => "Claim your medal in-app. We custom-make it and ship it within Malaysia. Each medal is a unique design tied to the series you completed — a real trophy for your real wall.",
+                'desc' => "Claim your medal in-app. Medals are custom designed, kept in limited stock that we replenish, and sent from our warehouse within Malaysia with a tracking number. Each medal is a unique design tied to the challenge you completed — a real trophy for your real wall.",
                 'features' => [
                     ['🌍', 'Shipped within Malaysia'],
-                    ['🏛', 'Custom-designed medals per series'],
+                    ['🏛', 'Custom-designed medals per challenge'],
                     ['📦', 'Tracking number emailed when shipped'],
                 ],
                 'mockup' => 'medal',
@@ -71,9 +71,9 @@
 
     {{-- Mobile heading (normal flow) --}}
     <div class="lg:hidden relative z-10 text-center mb-12 max-w-2xl mx-auto px-4 sm:px-6">
-        <span class="inline-block text-neutral-500 font-bold text-xs uppercase tracking-[0.2em] mb-3">How A Series Works</span>
+        <span class="inline-block text-neutral-500 font-bold text-xs uppercase tracking-[0.2em] mb-3">How A Challenge Works</span>
         <h2 class="font-display text-4xl font-black text-neutral-900 mb-4">Four steps. One medal.</h2>
-        <p class="text-neutral-500 text-lg">From choosing your series to holding your medal — here's the journey.</p>
+        <p class="text-neutral-500 text-lg">From choosing your challenge to holding your medal — here's the journey.</p>
     </div>
 
     {{-- Mobile: normal stacked cards --}}
@@ -114,9 +114,9 @@
 
             {{-- Heading: always visible while section is pinned --}}
             <div class="text-center mb-10 max-w-2xl shrink-0">
-                <span class="inline-block text-neutral-500 font-bold text-xs uppercase tracking-[0.2em] mb-3">How A Series Works</span>
+                <span class="inline-block text-neutral-500 font-bold text-xs uppercase tracking-[0.2em] mb-3">How A Challenge Works</span>
                 <h2 class="font-display text-4xl lg:text-5xl font-black text-neutral-900 mb-4">Four steps. One medal.</h2>
-                <p class="text-neutral-500 text-lg">From choosing your series to holding your medal — here's the journey.</p>
+                <p class="text-neutral-500 text-lg">From choosing your challenge to holding your medal — here's the journey.</p>
             </div>
 
             {{-- Card stack area: cards slide in from below, stack on top (z-index) --}}

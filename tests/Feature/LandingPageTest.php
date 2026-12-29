@@ -36,11 +36,10 @@ class LandingPageTest extends TestCase
     {
         $this->makeBundle(price: 150, challengePrices: [100, 89.50]);
 
-        foreach (['/', '/challenges'] as $page) {
-            $this->get($page)->assertOk()->assertSee('Save MYR 39.50');
-        }
+        $this->get('/')->assertOk()->assertSee('Save RM 39.50');
+        $this->get('/challenges')->assertOk()->assertSee('Save RM 39.50');
 
-        $this->get('/')->assertSee('save up to MYR 39.50');
+        $this->get('/')->assertSee('save up to RM 39.50');
     }
 
     public function test_bundles_that_are_not_cheaper_claim_no_saving(): void
@@ -51,10 +50,12 @@ class LandingPageTest extends TestCase
             $this->get($page)
                 ->assertOk()
                 ->assertSee('Test Bundle')
-                ->assertDontSee('Save MYR')
                 ->assertDontSee('save up to')
                 ->assertDontSee('Save More');
         }
+
+        $this->get('/')->assertDontSee('Save RM');
+        $this->get('/challenges')->assertDontSee('Save RM');
     }
 
     public function test_reviews_section_and_links_are_hidden_without_public_reviews(): void

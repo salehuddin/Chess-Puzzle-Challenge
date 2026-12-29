@@ -26,6 +26,10 @@ class ChallengePageCopyTest extends TestCase
 
         $response->assertSee('Solved puzzles are saved to your account');
         $response->assertSee('Custom designed, in limited stock.');
+        $response->assertSee('One-time payment');
+        $response->assertDontSee('Lifetime access');
+        $response->assertDontSee('What this challenge is about');
         $response->assertDontSee('>Free</p>', false);
+        $this->assertStringNotContainsStringIgnoringCase('series', $response->getContent());
     }
 }

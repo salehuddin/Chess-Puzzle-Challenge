@@ -1,45 +1,33 @@
 # User Dashboard
 
-The user dashboard is the main hub for logged-in players. It shows all their challenge enrollments, progress, earned stickers, and order history in one place.
+The user dashboard is the main hub for logged-in players. It shows their challenge enrollments, progress, and order history. Earned stickers live in the [Hall of Fame](hall-of-fame.md).
 
 ## Tabs
 
-The dashboard has three tabs:
+The dashboard has two tabs: **Challenges** and **Orders**. Arrow keys move between them. An unknown tab value (including the old `collection`) falls back to Challenges.
 
-### My Challenges
+### Challenges
 
-Shows all enrolled challenges as cards, grouped by status:
+In this order:
 
-- **Pending** — Orders created but not yet paid. The player needs to complete payment to start.
-- **Active** — Challenges currently in progress. Shows a progress bar with solved/total puzzles and a "Continue Playing" button.
-- **Completed** — Challenges fully solved. Shows completion date, medal shipment status (if applicable), and tracking link (if available).
+1. **Medals to claim**: one row per completed challenge whose medal has not been requested. This is the only place on the dashboard with the "Request medal" action.
+2. **In progress**: most recently played first. Shows a progress bar, solved/total puzzles, "Continue playing" (or "Start challenge") and "View details".
+3. **Awaiting payment**: orders not yet paid, with "Complete payment".
+4. **Completed**: each card has a status badge: Medal to claim, Being prepared, Shipped, Delivered or Completed. Shipped medals with a tracking link show "Track package".
 
-Each challenge card displays:
-- Challenge name and difficulty badge
-- Progress (solved puzzles / total puzzles)
-- Status badge (Active, Completed, Shipped, Pending Payment)
-- Action button (Continue Playing, Complete Payment, View Details)
-- Medal request status (if the medal is pending shipment)
-
-### Collection
-
-A catalog of all active challenges. Each challenge shows:
-- Name and difficulty level
-- Whether the player has earned the sticker (completed the challenge)
-- A link to the challenge detail page
-
-This tab helps players discover new challenges to enroll in.
+Cards show the challenge poster (or medal artwork) as a thumbnail when available. A section with one card uses a wide layout.
 
 ### Orders
 
-A list of all orders placed by the player:
-- Order ID and date
-- Status (Pending, Paid, Failed, Refunded)
-- Total amount and currency
-- Linked enrollments and their statuses
+Every order placed by the player:
+
+- Order number and date
+- Status badge (Pending, Paid, Failed, Refunded)
+- Total and line totals in the order's own currency (never converted)
+- Items with SKU, quantity and linked enrollments
 
 ## Related Files
 
-- `app/Livewire/Dashboard.php` — The Livewire component
-- `resources/views/livewire/dashboard.blade.php` — The dashboard template
-- `routes/web.php` — Route definition
+- `app/Livewire/Dashboard.php`: the Livewire component
+- `resources/views/livewire/dashboard.blade.php`: the template
+- `routes/web.php`: route definition

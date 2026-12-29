@@ -28,7 +28,7 @@
             {{-- Left: Copy (short Clay-style H1) --}}
             <div class="reveal-left">
                 <h1 class="font-display text-5xl lg:text-7xl font-black text-neutral-900 leading-[1.05] tracking-tight mb-6">
-                    Solve the Series.<br>
+                    Solve the challenge.<br>
                     Earn a<br>
                     <span class="relative inline-block">
                         <span class="relative z-10">Real Medal.</span>
@@ -37,16 +37,16 @@
                 </h1>
 
                 <p class="text-lg lg:text-xl text-neutral-600 leading-relaxed mb-8 max-w-lg">
-                    Work through a curated series of puzzles from the Lichess database. Complete the series and we'll ship you a <strong class="text-neutral-900">custom-designed physical medal</strong> — plus a digital sticker for your Hall of Fame.
+                    Work through a curated challenge built from the Lichess puzzle database. Complete it and we'll ship you a <strong class="text-neutral-900">custom-designed physical medal</strong> — plus a digital sticker for your Hall of Fame.
                 </p>
 
                 {{-- Top effects line (Conqueror "Top 3 Effects" pattern) --}}
                 <div class="flex flex-wrap items-center gap-x-4 gap-y-2 mb-10 text-sm font-semibold text-neutral-700">
-                    <span class="flex items-center gap-1.5"><span class="text-brand">♞</span> Sharpen Your Tactics</span>
+                    <span class="flex items-center gap-1.5"><span class="text-neutral-900">♞</span> Sharpen Your Tactics</span>
                     <span class="opacity-30">·</span>
-                    <span class="flex items-center gap-1.5"><span class="text-brand">♟</span> Spot Patterns Faster</span>
+                    <span class="flex items-center gap-1.5"><span class="text-neutral-900">♟</span> Spot Patterns Faster</span>
                     <span class="opacity-30">·</span>
-                    <span class="flex items-center gap-1.5"><span class="text-brand">♔</span> Climb Your Rating</span>
+                    <span class="flex items-center gap-1.5"><span class="text-neutral-900">♔</span> Climb Your Rating</span>
                 </div>
 
                 <div class="flex flex-col sm:flex-row gap-3 mb-10">

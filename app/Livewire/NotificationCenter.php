@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Livewire\Notifications;
+namespace App\Livewire;
 
 use App\Models\User;
 use Illuminate\Notifications\DatabaseNotification;
@@ -8,7 +8,7 @@ use Livewire\Attributes\Layout;
 use Livewire\Component;
 use Livewire\WithPagination;
 
-class Index extends Component
+class NotificationCenter extends Component
 {
     use WithPagination;
 
@@ -21,7 +21,25 @@ class Index extends Component
             ->latest()
             ->paginate(20);
 
-        return view('livewire.notifications.index', compact('notifications'));
+        $hasUnread = auth()->user()
+            ->unreadNotifications()
+            ->whereIn('type', $this->playerNotificationClasses())
+            ->exists();
+
+        return view('livewire.notification-center', compact('notifications', 'hasUnread'));
+    }
+
+    /** Mark a notification as read, then follow its link. */
+    public function open(string $id): void
+    {
+        $notification = auth()->user()->notifications()->find($id);
+
+        if (! $notification instanceof DatabaseNotification || ! in_array($notification->type, $this->playerNotificationClasses(), true)) {
+            return;
+        }
+
+        $notification->markAsRead();
+        $this->redirect(data_get($notification->data, 'url', route('notifications.index')));
     }
 
     public function markRead(string $id): void
@@ -30,12 +48,14 @@ class Index extends Component
 
         if ($notification instanceof DatabaseNotification && in_array($notification->type, $this->playerNotificationClasses(), true)) {
             $notification->markAsRead();
+            $this->dispatch('notifications-updated');
         }
     }
 
     public function markAllRead(): void
     {
         auth()->user()->unreadNotifications()->whereIn('type', $this->playerNotificationClasses())->update(['read_at' => now()]);
+        $this->dispatch('notifications-updated');
     }
 
     /** @return array<int, class-string> */

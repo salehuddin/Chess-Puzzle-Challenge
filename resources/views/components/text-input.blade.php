@@ -1,3 +1,15 @@
-@props(['disabled' => false])
+@props(['disabled' => false, 'bag' => 'default'])
 
-<input @disabled($disabled) {{ $attributes->merge(['class' => 'border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm']) }}>
+@php
+    $field = (string) $attributes->get('name');
+    $invalid = $field !== '' && isset($errors) && $errors->getBag($bag)->has($field);
+
+    if ($invalid) {
+        $attributes = $attributes->merge([
+            'aria-invalid' => 'true',
+            'aria-describedby' => ($attributes->get('id') ?? $field).'-error',
+        ]);
+    }
+@endphp
+
+<input @disabled($disabled) {{ $attributes->class(['input w-full', $invalid ? 'input-error' : 'border-neutral-500']) }}>

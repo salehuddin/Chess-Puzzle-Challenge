@@ -20,7 +20,7 @@ class PublicProfileController extends Controller
                 ->with('challenge:id,name,slug,sticker_artwork'),
             'enrollments' => fn ($query) => $query
                 ->where('status', 'completed')
-                ->with('challenge:id,name,slug')
+                ->with('challenge:id,name,slug,sticker_artwork')
                 ->latest('completed_at'),
         ]);
 

@@ -33,7 +33,7 @@ function challengeComplete() {
         },
 
         fireConfetti() {
-            const colors = ['#B7FF00', '#F59E0B', '#FFFFFF', '#1F2937'];
+            const colors = ['#B7FF00', '#111111', '#9CA3AF'];
             confetti({
                 particleCount: 80,
                 spread: 70,
@@ -62,7 +62,7 @@ function challengeComplete() {
         },
 
         fireThankYou() {
-            const colors = ['#B7FF00', '#F59E0B'];
+            const colors = ['#B7FF00', '#111111', '#9CA3AF'];
             confetti({
                 particleCount: 40,
                 spread: 50,
@@ -78,8 +78,7 @@ function challengeComplete() {
             await this.$wire.call('submitReview');
         },
 
-        copyShareLink() {
-            const url = window.location.href;
+        copyShareLink(url) {
             navigator.clipboard?.writeText(url).then(() => {
                 this.$dispatch('copied', { url });
             });

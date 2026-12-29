@@ -13,7 +13,7 @@
         <div class="reveal text-center">
             <span class="inline-block text-neutral-500 font-bold text-xs uppercase tracking-[0.2em] mb-3">Tactical Themes</span>
             <h2 class="font-display text-3xl lg:text-4xl font-black text-neutral-900">Drill the patterns. Master the tactics.</h2>
-            <p class="text-neutral-500 mt-2 text-lg max-w-2xl mx-auto">The chess-native "franchises" — every series is built around a recurring tactical theme.</p>
+            <p class="text-neutral-500 mt-2 text-lg max-w-2xl mx-auto">The chess-native "franchises" — every challenge draws on these tactical themes.</p>
         </div>
     </div>
 

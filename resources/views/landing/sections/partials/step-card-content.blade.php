@@ -13,14 +13,14 @@
         <div class="absolute inset-0 bg-radial-brand-center pointer-events-none" aria-hidden="true"></div>
         @if($step['mockup'] === 'series-picker')
             <div class="absolute inset-0 p-6 flex flex-col gap-3">
-                <div class="text-xs font-bold text-neutral-400 uppercase tracking-wider">Browse Series</div>
+                <div class="text-xs font-bold text-neutral-600 uppercase tracking-wider">Browse Challenges</div>
                 <div class="grid grid-cols-2 gap-3 flex-1">
                     @foreach(['Beginner Forks', 'Pin Mastery', 'Endgame Wins', 'Back-Rank Brutality'] as $card)
                         <div class="bg-white rounded-xl ring-1 ring-neutral-900/5 p-3 flex flex-col justify-between">
                             <span class="text-xs font-bold text-neutral-700">{{ $card }}</span>
                             <div class="flex items-center gap-1 mt-2">
-                                <span class="text-[10px] bg-brand text-neutral-900 px-1.5 py-0.5 rounded font-bold">♟</span>
-                                <span class="text-[10px] text-neutral-400">puzzles</span>
+                                <span class="text-xs bg-brand text-neutral-900 px-1.5 py-0.5 rounded font-bold">♟</span>
+                                <span class="text-xs text-neutral-600">puzzles</span>
                             </div>
                         </div>
                     @endforeach
@@ -36,20 +36,20 @@
                     @endfor
                 </div>
                 <div class="flex-1 flex flex-col justify-center gap-2">
-                    <div class="text-xs font-bold text-neutral-400 uppercase">Sample puzzle</div>
+                    <div class="text-xs font-bold text-neutral-600 uppercase">Sample puzzle</div>
                     <div class="w-full h-2 bg-neutral-200 rounded-full overflow-hidden">
                         <div class="h-full bg-brand" style="width: 47%"></div>
                     </div>
-                    <div class="mt-3 text-xs text-neutral-500">Black to play</div>
+                    <div class="mt-3 text-xs text-neutral-600">Black to play</div>
                     <div class="flex gap-1 mt-2">
-                        <span class="px-2 py-0.5 text-[10px] bg-neutral-900 text-white rounded">↩ Undo</span>
-                        <span class="px-2 py-0.5 text-[10px] bg-white ring-1 ring-neutral-900/10 rounded">💡 Hint</span>
+                        <span class="px-2 py-0.5 text-xs bg-neutral-900 text-white rounded">↩ Undo</span>
+                        <span class="px-2 py-0.5 text-xs bg-white ring-1 ring-neutral-900/10 rounded">💡 Hint</span>
                     </div>
                 </div>
             </div>
         @elseif($step['mockup'] === 'hall-of-fame')
             <div class="absolute inset-0 p-6 flex flex-col">
-                <div class="text-xs font-bold text-neutral-400 uppercase tracking-wider mb-3">Hall of Fame</div>
+                <div class="text-xs font-bold text-neutral-600 uppercase tracking-wider mb-3">Hall of Fame</div>
                 <div class="grid grid-cols-3 gap-3 flex-1">
                     @foreach(['♕', '♖', '♗', '♘', '♟', '?'] as $k => $piece)
                         <div class="aspect-square rounded-xl flex items-center justify-center text-3xl ring-1
@@ -66,7 +66,7 @@
                         🏅
                     </div>
                     <div class="text-white font-display font-bold text-lg mt-4">Finisher Medal</div>
-                    <div class="text-white/60 text-xs mt-1">Custom physical medal</div>
+                    <div class="text-white/70 text-xs mt-1">Custom physical medal</div>
                 </div>
             </div>
         @endif
@@ -92,11 +92,4 @@
             </li>
         @endforeach
     </ul>
-
-    @if($i === 3)
-        <a href="{{ url('/challenges') }}" class="inline-flex items-center gap-2 mt-6 btn btn-primary group self-start">
-            Browse Challenges
-            <span class="transition-transform group-hover:translate-x-1">→</span>
-        </a>
-    @endif
 </div>

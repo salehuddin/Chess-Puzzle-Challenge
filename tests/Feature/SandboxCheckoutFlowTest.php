@@ -50,7 +50,10 @@ class SandboxCheckoutFlowTest extends TestCase
         $this->actingAs($user)
             ->get("/checkout/{$order->id}")
             ->assertOk()
-            ->assertSee('Sandbox Payment Mode');
+            ->assertSee('Sandbox payment mode')
+            ->assertSee('Test mode')
+            ->assertSee('USD 19.99')
+            ->assertDontSee('19.99 USD');
 
         $this->actingAs($user)
             ->post("/checkout/{$order->id}/pay")
@@ -101,9 +104,13 @@ class SandboxCheckoutFlowTest extends TestCase
         $response->assertRedirectToRoute('dashboard');
         $this->assertSame('pending', Order::first()->status);
 
+        $order = Order::first();
+
         $this->actingAs($user)
-            ->get('/checkout/'.Order::first()->id)
-            ->assertRedirectToRoute('dashboard');
+            ->get('/checkout/'.$order->id)
+            ->assertOk()
+            ->assertSee('payment isn\'t open yet. Your order is saved.', false)
+            ->assertDontSee(route('checkout.pay', $order), false);
     }
 
     public function test_sandbox_payment_is_impossible_in_production(): void
@@ -127,11 +134,19 @@ class SandboxCheckoutFlowTest extends TestCase
                 ->assertRedirectToRoute('dashboard')
                 ->assertSessionHas('status', 'Your order has been saved, but online payment is not open yet.');
 
+            $dashboard = $this->get('/dashboard')->assertOk()->getContent();
+            $this->assertSame(1, substr_count($dashboard, 'online payment is not open yet'));
+
             $order = Order::firstOrFail();
 
-            $this->actingAs($user)
+            $html = $this->actingAs($user)
                 ->get("/checkout/{$order->id}")
-                ->assertRedirectToRoute('dashboard');
+                ->assertOk()
+                ->assertDontSee(route('checkout.pay', $order), false)
+                ->getContent();
+
+            // The notice appears once: no flashed copy on top of the page's own.
+            $this->assertSame(1, substr_count($html, 'open yet'));
 
             $this->actingAs($user)
                 ->post("/checkout/{$order->id}/pay")

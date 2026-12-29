@@ -4,7 +4,7 @@ The profile page lets players manage their account settings and personal informa
 
 ## What Can Be Updated
 
-- **Name** — Display name shown on the Hall of Fame and dashboard.
+- **Name** — Display name shown on your dashboard and in the site header. Names are not shown on the Hall of Fame.
 - **Email** — Email address for login and notifications. Changing it requires re-verification.
 - **Password** — Update the account password. Must provide the current password first.
 - **Shipping Address** — Address used for medal fulfillment. Fields: address line 1 & 2, city, state, postcode, country.

@@ -49,10 +49,10 @@
 
     $status     = $userEnrollment['status'] ?? null;
     $stickyCtaLabel = match (true) {
-        $status === 'active'    => 'Continue Playing',
-        $status === 'pending'   => 'Complete Payment',
-        $status === 'completed' => 'View Details',
-        default                 => $isGuest ? 'Get Started' : ($isAdmin ? 'Enroll as Admin' : 'Enroll Now'),
+        $status === 'active'    => 'Continue playing',
+        $status === 'pending'   => 'Complete payment',
+        $status === 'completed' => 'View details',
+        default                 => $isGuest ? 'Get started' : ($isAdmin ? 'Enroll as admin' : 'Enroll now'),
     };
     $stickyCtaHref = match (true) {
         $status === 'active' && $playUrl     => $playUrl,
@@ -62,11 +62,11 @@
         default                              => $enrollUrl,
     };
     $stickySecondaryLabel = match (true) {
-        $status === null && $isGuest         => 'Sign In',
+        $status === null && $isGuest         => 'Log in',
         $status === null                      => 'Browse Challenges',
         $status === 'active'                  => 'Browse Challenges',
-        $status === 'pending'                 => 'View Enrollment',
-        $status === 'completed'               => 'Next Challenge',
+        $status === 'pending'                 => 'View enrollment',
+        $status === 'completed'               => 'Next challenge',
         default                               => null,
     };
     $stickySecondaryHref = match (true) {
@@ -91,14 +91,14 @@
     };
 @endphp
 
-<div class="bg-white">
+<div>
     {{-- 1. Hero (black) --------------------------------------------------- --}}
     <x-challenge.hero
         :name="$challenge->name"
+        :challenge="$challenge"
         :description="$description"
         :hasDescription="$hasDescription"
         :posterImageUrl="$posterImageUrl"
-        :badgeLevel="$levelData"
         :badgePuzzles="$puzzleTotal"
         :orderLabel="$orderLabel"
         :mediaImages="$heroMedia"
@@ -115,8 +115,8 @@
         />
     </x-challenge.section>
 
-    {{-- 3. Journey narrative (mist) --------------------------------------- --}}
-    @if($contentHtml !== '' || $hasDescription)
+    {{-- 3. Journey narrative (mist) — only when there is more than the hero description --}}
+    @if($contentHtml !== '')
         <x-challenge.section
             id="journey"
             eyebrow="The journey"
@@ -126,15 +126,9 @@
             :contained="false"
         >
             <div class="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">
-                @if($contentHtml !== '')
-                    <article class="space-y-6 text-base leading-relaxed text-neutral-700">
-                        {!! $contentHtml !!}
-                    </article>
-                @else
-                    <article class="space-y-6 text-base leading-relaxed text-neutral-700">
-                        {!! $description !!}
-                    </article>
-                @endif
+                <article class="space-y-6 text-base leading-relaxed text-neutral-700">
+                    {!! $contentHtml !!}
+                </article>
             </div>
         </x-challenge.section>
     @endif
@@ -210,7 +204,7 @@
         id="enroll"
         eyebrow="Enroll"
         :heading="$userEnrollment ? 'Your enrollment' : 'Join this challenge'"
-        sub="One-time payment. Lifetime access to the puzzles. We ship the medal when you finish."
+        sub="One-time payment. We ship the medal when you finish."
         :bg="'brand'"
     >
         <x-challenge.pricing-card
@@ -225,6 +219,8 @@
             :userEnrollment="$userEnrollment"
             :isGuest="$isGuest"
             :isAdmin="$isAdmin"
+            :priceMyr="$challenge->price_myr"
+            :priceUsd="$challenge->price_usd"
             variant="brand"
         />
     </x-challenge.section>
@@ -252,7 +248,7 @@
             <details class="group overflow-hidden rounded-2xl bg-white ring-1 ring-neutral-900/10 shadow-warm">
                 <summary class="flex cursor-pointer list-none items-center justify-between gap-3 px-6 py-5 text-sm font-semibold text-neutral-700">
                     <span>Tap to read the full terms for this challenge</span>
-                    <svg class="h-5 w-5 shrink-0 text-neutral-400 transition-transform duration-200 group-open:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <svg class="h-5 w-5 shrink-0 text-neutral-500 transition-transform duration-200 group-open:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
                     </svg>
                 </summary>
@@ -274,7 +270,7 @@
         :title="$stickyTitle"
         :subtitle="$stickySubtitle"
         :showAfter="500"
+        :priceMyr="$status === null ? $challenge->price_myr : null"
+        :priceUsd="$status === null ? $challenge->price_usd : null"
     />
-
-    <div class="h-20 sm:h-24" aria-hidden="true"></div>
 </div>

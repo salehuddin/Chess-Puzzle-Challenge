@@ -3,7 +3,7 @@
 
     Adapted from the landing page's 4-step section (06-how-it-works.blade.php) but
     personalised for a specific challenge: the steps reference this challenge's
-    level, puzzle count, sticker art and medal art instead of generic series copy.
+    level, puzzle count, sticker art and medal art instead of generic landing copy.
 
     Props:
         name            (string)        — challenge name (used in step copy + alt text).
@@ -32,7 +32,7 @@
 ])
 
 @php
-    [$levelIcon, $levelLabel] = $levelData;
+    $levelLabel = $levelData[1] ?? 'Challenge';
 
     $puzzleWord = \Illuminate\Support\Str::plural('puzzle', (int) $puzzleTotal);
 
@@ -43,7 +43,7 @@
             'title' => 'Pick this challenge',
             'desc' => "You've landed on the {$levelLabel} track of Chess Puzzle Challenge. {$puzzleTotal} hand-curated {$puzzleWord} from the Lichess database, ready for you to tackle.",
             'features' => [
-                [$levelIcon, "Level: {$levelLabel}"],
+                ['♟', "Level: {$levelLabel}"],
                 ['♟', "{$puzzleTotal} {$puzzleWord} — hand-picked from Lichess"],
                 ['🎯', 'Focused tactical practice'],
             ],
@@ -74,10 +74,10 @@
             'step' => '04',
             'icon' => '🏅',
             'title' => 'Claim your medal',
-            'desc' => "Request your medal in-app. We custom-make it and ship it within Malaysia. The design is unique to {$name} — a real trophy for your real wall, tied to the series you finished.",
+            'desc' => "Request your medal in-app. It is custom designed, in limited stock that is replenished, and sent from our warehouse within Malaysia. The design is unique to {$name} — a real trophy for your real wall, tied to the challenge you finished.",
             'features' => [
                 ['🌍', 'Shipped within Malaysia'],
-                ['🏛', 'Custom-designed medal for this series'],
+                ['🏛', 'Custom-designed medal for this challenge'],
                 ['📦', 'Tracking number emailed when shipped'],
             ],
         ],
@@ -110,11 +110,11 @@
                             @endfor
                         </div>
                         <div class="flex-1 space-y-2">
-                            <p class="text-[10px] font-bold uppercase tracking-wider text-neutral-400">Progress</p>
+                            <p class="text-xs font-bold uppercase tracking-wider text-neutral-600">Progress</p>
                             <div class="h-2 overflow-hidden rounded-full bg-neutral-200">
                                 <div class="h-full bg-brand" style="width: 35%"></div>
                             </div>
-                            <p class="text-xs text-neutral-500">Puzzle {{ (int) ceil($puzzleTotal * 0.35) }} / {{ $puzzleTotal }}</p>
+                            <p class="text-xs text-neutral-600">Puzzle {{ (int) ceil($puzzleTotal * 0.35) }} / {{ $puzzleTotal }}</p>
                         </div>
                     </div>
                 @elseif($i === 2 && $stickerArtworkUrl)
@@ -150,8 +150,8 @@
             </ul>
 
             @if($isLast)
-                <a href="{{ $enrollHref }}" class="mt-6 inline-flex w-fit items-center gap-2 rounded-xl bg-neutral-900 px-5 py-2.5 text-sm font-semibold text-white shadow-warm transition hover:bg-neutral-800">
-                    Enroll to start
+                <a href="{{ $enrollHref }}" class="btn btn-primary mt-6 w-fit gap-2 self-start">
+                    Enroll now
                     <span aria-hidden="true" class="transition-transform group-hover:translate-x-0.5">→</span>
                 </a>
             @endif

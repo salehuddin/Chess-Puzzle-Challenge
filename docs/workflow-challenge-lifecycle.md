@@ -107,7 +107,7 @@ page (`/enrollments/{enrollment}`, `EnrolledChallenge`).
 | # | Activity | Who | Page |
 | :-: | :--- | :--- | :--- |
 | 6.1 | Player submits review (puzzle rating + platform rating 1–5, optional headline/body) — fulfills the pending Review | Player | `/play/{enrollment}` (after completion) **or** `/enrollments/{enrollment}` (inline form) |
-| 6.2 | Player can complete their profile collection (view earned stickers) | Player | `/dashboard` (Collection tab), `/hall-of-fame` (`HallOfFame`) |
+| 6.2 | Player views earned stickers in their collection | Player | `/hall-of-fame` (`HallOfFame`) — the Collection tab moved here from the dashboard |
 | 6.3 | Admin reviews/moderation: set status, mark **public** (testimonial) and/or **featured** | Admin / Editor | Admin → **Reviews** (`ReviewResource`); edit at `/admin/reviews/{id}/edit` |
 | 6.4 | Approved public/featured reviews surface on the landing page testimonials | Public | `/` (home page) |
 

@@ -2,11 +2,10 @@
 
 namespace App\Livewire;
 
-use App\Models\Challenge;
 use App\Models\Enrollment;
 use App\Models\Order;
 use App\Models\PuzzleProgress;
-use App\Models\Sticker;
+use App\Services\Settings;
 use Illuminate\Support\Collection;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
@@ -26,7 +25,7 @@ class Dashboard extends Component
             ->whereBelongsTo($user)
             ->with([
                 'challenge' => fn ($query) => $query
-                    ->select('id', 'name', 'slug')
+                    ->select('id', 'name', 'slug', 'poster_image', 'medal_artwork')
                     ->withCount('puzzles'),
                 'fulfillment',
                 'orderItem.order:id,user_id,status,created_at',
@@ -36,15 +35,17 @@ class Dashboard extends Component
 
         $challengeIds = $enrollments->pluck('challenge_id')->unique()->values();
 
-        $solvedCounts = PuzzleProgress::query()
+        // One grouped query gives both the solved count and the last time each challenge was played.
+        $progress = PuzzleProgress::query()
             ->where('user_id', $user->id)
-            ->when($challengeIds->isNotEmpty(), fn ($query) => $query->whereIn('challenge_id', $challengeIds->all()))
-            ->whereNotNull('solved_at')
-            ->selectRaw('challenge_id, COUNT(*) as solved_count')
+            ->whereIn('challenge_id', $challengeIds->all())
+            ->selectRaw('challenge_id, COUNT(solved_at) as solved_count, MAX(updated_at) as last_played_at')
             ->groupBy('challenge_id')
-            ->pluck('solved_count', 'challenge_id');
+            ->toBase()
+            ->get()
+            ->keyBy('challenge_id');
 
-        return $enrollments->map(function (Enrollment $enrollment) use ($solvedCounts): object {
+        return $enrollments->map(function (Enrollment $enrollment) use ($progress): object {
             $order = $enrollment->orderItem?->order;
             $fulfillment = $enrollment->fulfillment;
 
@@ -55,6 +56,16 @@ class Dashboard extends Component
                 default => 'active',
             };
 
+            $medalRequestPending = $enrollment->status === 'completed' && $fulfillment?->status === 'pending';
+
+            $finishedLabel = match (true) {
+                $medalRequestPending => 'Medal to claim',
+                $fulfillment?->status === 'delivered' => 'Delivered',
+                $fulfillment?->status === 'shipped' => 'Shipped',
+                $fulfillment?->status === 'ready_to_ship' => 'Being prepared',
+                default => 'Completed',
+            };
+
             return (object) [
                 'id' => $enrollment->id,
                 'challenge' => $enrollment->challenge,
@@ -63,30 +74,15 @@ class Dashboard extends Component
                 'completed_at' => $enrollment->completed_at,
                 'tracking_url' => $fulfillment?->tracking_url,
                 'courier' => $fulfillment?->courier,
-                'solved_puzzles_count' => (int) ($solvedCounts[(string) $enrollment->challenge_id] ?? 0),
+                'solved_puzzles_count' => (int) ($progress->get($enrollment->challenge_id)?->solved_count ?? 0),
+                'last_played_at' => (string) $progress->get($enrollment->challenge_id)?->last_played_at,
+                'finished_label' => $finishedLabel,
+                'artwork' => $enrollment->challenge->poster_image ?: $enrollment->challenge->medal_artwork,
                 'enrollment_id' => $enrollment->id,
                 'order_id' => $order?->id,
-                'medal_request_pending' => $enrollment->status === 'completed' && $fulfillment?->status === 'pending',
+                'medal_request_pending' => $medalRequestPending,
             ];
         });
-    }
-
-    /**
-     * @return array{challenges: Collection<int, Challenge>, earnedStickerChallengeIds: array<int, int>}
-     */
-    protected function buildCollectionData(): array
-    {
-        $challenges = Challenge::active()->orderBy('id')->get();
-
-        $earnedStickerChallengeIds = Sticker::query()
-            ->whereBelongsTo(auth()->user())
-            ->pluck('challenge_id')
-            ->all();
-
-        return [
-            'challenges' => $challenges,
-            'earnedStickerChallengeIds' => $earnedStickerChallengeIds,
-        ];
     }
 
     /**
@@ -103,30 +99,31 @@ class Dashboard extends Component
 
     public function setTab(string $tab): void
     {
-        $this->activeTab = in_array($tab, ['challenges', 'collection', 'orders'], true) ? $tab : 'challenges';
+        $this->activeTab = $this->normaliseTab($tab);
+    }
+
+    protected function normaliseTab(string $tab): string
+    {
+        return in_array($tab, ['challenges', 'orders'], true) ? $tab : 'challenges';
     }
 
     #[Layout('layouts.app')]
     public function render()
     {
+        // Older sessions may still hold the removed "collection" tab.
+        $this->activeTab = $this->normaliseTab($this->activeTab);
+
         $cards = $this->buildCards();
 
-        $pending = $cards->filter(fn ($card) => $card->status === 'pending');
-        $active = $cards->filter(fn ($card) => in_array($card->status, ['active'], true));
-        $completed = $cards->filter(fn ($card) => in_array($card->status, ['completed', 'shipped'], true));
-        $pendingMedalRequests = $cards->filter(fn ($card) => $card->medal_request_pending);
-
-        $collection = $this->buildCollectionData();
-        $orders = $this->buildOrdersData();
-
         return view('livewire.dashboard', [
-            'pendingCards' => $pending,
-            'activeCards' => $active,
-            'completedCards' => $completed,
-            'pendingMedalRequests' => $pendingMedalRequests,
-            'collectionChallenges' => $collection['challenges'],
-            'earnedStickerChallengeIds' => $collection['earnedStickerChallengeIds'],
-            'orders' => $orders,
+            'cardCount' => $cards->count(),
+            // The sandbox is the only payment provider so far.
+            'canPay' => Settings::isPaymentSandbox(),
+            'pendingCards' => $cards->where('status', 'pending')->values(),
+            'activeCards' => $cards->where('status', 'active')->sortByDesc('last_played_at')->values(),
+            'completedCards' => $cards->whereIn('status', ['completed', 'shipped'])->values(),
+            'pendingMedalRequests' => $cards->where('medal_request_pending', true)->values(),
+            'orders' => $this->buildOrdersData(),
         ]);
     }
 }

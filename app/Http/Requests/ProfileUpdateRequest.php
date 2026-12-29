@@ -17,6 +17,20 @@ class ProfileUpdateRequest extends FormRequest
      */
     public function rules(): array
     {
+        $address = [
+            'address_line1' => ['nullable', 'string', 'max:255'],
+            'address_line2' => ['nullable', 'string', 'max:255'],
+            'city' => ['nullable', 'string', 'max:255'],
+            'state' => ['nullable', 'string', 'max:255'],
+            'postcode' => ['nullable', 'string', 'max:255'],
+            'country' => ['nullable', 'string', 'max:255'],
+        ];
+
+        // The address form must not be able to change account details.
+        if ($this->input('_form') === 'address') {
+            return $address;
+        }
+
         return [
             'name' => ['required', 'string', 'max:255'],
             'username' => [
@@ -38,12 +52,7 @@ class ProfileUpdateRequest extends FormRequest
                     $fail('You must set a username before making your profile public.');
                 }
             }],
-            'address_line1' => ['nullable', 'string', 'max:255'],
-            'address_line2' => ['nullable', 'string', 'max:255'],
-            'city' => ['nullable', 'string', 'max:255'],
-            'state' => ['nullable', 'string', 'max:255'],
-            'postcode' => ['nullable', 'string', 'max:255'],
-            'country' => ['nullable', 'string', 'max:255'],
+            ...$address,
         ];
     }
 }

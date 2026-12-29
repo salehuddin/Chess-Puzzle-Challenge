@@ -22,11 +22,7 @@ class CheckoutController extends Controller
             return $this->redirectAfterPayment($order);
         }
 
-        if (! Settings::isPaymentSandbox()) {
-            return redirect()->route('dashboard')
-                ->with('status', 'Online payment is not open yet. Your order has been saved.');
-        }
-
+        // With payments closed the view shows a notice and no pay button; pay() enforces it.
         $order->load('items');
 
         return view('checkout.show', [

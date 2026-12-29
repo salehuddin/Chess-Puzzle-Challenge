@@ -44,6 +44,8 @@
     $eyebrowColor = match ($bg) {
         'dark'   => 'text-brand',
         'brand'  => 'text-neutral-700',
+        'mist'   => 'text-neutral-600',
+        'none'   => 'text-neutral-500',
         default  => 'text-neutral-500',
     };
 
@@ -54,9 +56,9 @@
     };
 
     $subColor = match ($bg) {
-        'dark'   => 'text-neutral-300',
+        'dark'   => 'text-white/80',
         'brand'  => 'text-neutral-700',
-        default  => 'text-neutral-500',
+        default  => 'text-neutral-600',
     };
 @endphp
 

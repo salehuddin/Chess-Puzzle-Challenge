@@ -30,13 +30,13 @@
                     type="button"
                     x-on:click="open === {{ $i }} ? open = -1 : open = {{ $i }}"
                     :aria-expanded="open === {{ $i }}"
-                    class="flex w-full items-center justify-between gap-4 px-5 py-5 text-left transition hover:bg-orange-50/50 sm:px-7"
+                    class="flex w-full items-center justify-between gap-4 px-5 py-5 text-left transition hover:bg-neutral-50 sm:px-7"
                 >
                     <span class="font-display text-base font-bold text-neutral-900 sm:text-lg">
                         {{ $item['question'] }}
                     </span>
                     <span
-                        :class="open === {{ $i }} ? 'rotate-180 bg-orange-100 text-orange-700' : 'rotate-0 bg-base-200 text-neutral-500'"
+                        :class="open === {{ $i }} ? 'rotate-180 bg-brand text-neutral-900' : 'rotate-0 bg-neutral-100 text-neutral-600'"
                         class="grid h-9 w-9 shrink-0 place-items-center rounded-full transition-all duration-300"
                         aria-hidden="true"
                     >

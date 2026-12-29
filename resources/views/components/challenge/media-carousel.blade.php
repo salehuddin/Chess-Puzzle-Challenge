@@ -91,7 +91,7 @@
                     <button
                         type="button"
                         x-on:click="go({{ $i }})"
-                        :class="active === {{ $i }} ? 'bg-orange-400 w-6' : 'bg-white/60 hover:bg-white/90 w-2'"
+                        :class="active === {{ $i }} ? 'bg-brand w-6' : 'bg-white/70 hover:bg-white/90 w-2'"
                         class="h-2 rounded-full transition-all"
                         aria-label="Go to image {{ $i + 1 }}"
                     ></button>

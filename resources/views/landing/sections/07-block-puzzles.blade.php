@@ -11,18 +11,18 @@
 
             {{-- Copy --}}
             <div class="reveal-left">
-                <span class="inline-block text-brand font-bold text-xs uppercase tracking-[0.2em] mb-3">The Puzzles</span>
+                <span class="inline-block text-neutral-500 font-bold text-xs uppercase tracking-[0.2em] mb-3">The Puzzles</span>
                 <h2 class="font-display text-4xl lg:text-5xl font-black text-neutral-900 mb-5 leading-tight">
                     Curated puzzles.<br>Your pace, your level.
                 </h2>
                 <p class="text-neutral-600 text-lg leading-relaxed mb-8 max-w-lg">
-                    Each series is built from the Lichess puzzle database — filtered by rating, theme and length. No filler, no random moves — just deliberate practice on the patterns that actually win games.
+                    Each challenge is built from the Lichess puzzle database — filtered by rating, theme and length. No filler, no random moves — just deliberate practice on the patterns that actually win games.
                 </p>
 
                 <div class="space-y-4 mb-8">
                     @foreach([
-                        ['🎯', 'Pick your level', 'Beginner to Advanced series — meet your skill where it actually is'],
-                        ['♟', 'Theme-focused curation', 'Each series targets one tactic — forks, pins, endgames — until you see it everywhere'],
+                        ['🎯', 'Pick your level', 'Beginner to Advanced challenges — meet your skill where it actually is'],
+                        ['♟', 'Themed puzzles', 'Puzzles span many tactics — forks, pins, endgames and more — and show their themes while you play'],
                         ['↩', 'Practice-friendly', 'Undo and reset without penalty; visual hint shows the piece to move'],
                     ] as $feature)
                         <div class="flex items-start gap-4 group">
@@ -35,15 +35,6 @@
                     @endforeach
                 </div>
 
-                <div class="flex flex-col sm:flex-row gap-3">
-                    <a href="{{ url('/challenges') }}" class="btn btn-primary gap-2 group">
-                        Browse Challenges
-                        <span class="transition-transform group-hover:translate-x-1">→</span>
-                    </a>
-                    <a href="{{ url('/hall-of-fame') }}" class="btn btn-ghost gap-2">
-                        See Hall of Fame
-                    </a>
-                </div>
             </div>
 
             {{-- Illustration: stylized puzzle board mid-puzzle --}}
@@ -51,10 +42,10 @@
                 <div class="relative">
                     <div class="absolute inset-0 bg-brand/15 blur-3xl scale-90 pointer-events-none animate-pulse-soft" aria-hidden="true"></div>
 
-                    <div class="relative bg-white rounded-3xl shadow-warm-lg ring-1 ring-neutral-900/5 p-6 w-full max-w-md">
+                    <div class="relative bg-white rounded-2xl shadow-warm-lg ring-1 ring-neutral-900/5 p-6 w-full max-w-md">
                         <div class="flex items-center justify-between mb-4">
-                            <div class="text-xs font-bold text-neutral-400 uppercase tracking-wider">Sample puzzle</div>
-                            <div class="text-xs font-bold text-brand flex items-center gap-1">
+                            <div class="text-xs font-bold text-neutral-600 uppercase tracking-wider">Sample puzzle</div>
+                            <div class="text-xs font-bold text-neutral-900 flex items-center gap-1">
                                 <span class="w-1.5 h-1.5 rounded-full bg-brand animate-pulse-soft"></span> In Progress
                             </div>
                         </div>
@@ -87,9 +78,9 @@
                             <div class="h-full bg-brand" style="width: 47%"></div>
                         </div>
 
-                        <div class="flex items-center justify-between text-xs">
+                        <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
                             <span class="text-neutral-500">Black to play — find the fork</span>
-                            <div class="flex gap-1.5">
+                            <div class="flex flex-wrap gap-1.5">
                                 <span class="px-2 py-1 bg-neutral-900 text-white rounded font-semibold">↩ Undo</span>
                                 <span class="px-2 py-1 bg-neutral-100 ring-1 ring-neutral-900/10 rounded font-semibold">💡 Hint (2)</span>
                             </div>

@@ -4,7 +4,29 @@
 @plugin "@tailwindcss/typography";
 @plugin "daisyui";
 
-/* ── Design Theme (MyEventQR-inspired) ─────────────────────────────── */
+/* Brand lime as a real Tailwind colour, so bg-brand/20, ring-brand/60 etc. work.
+   Lime is a background, border or text on neutral-900 only; never text on light. */
+@theme {
+    --color-brand: #B7FF00;
+    --color-brand-content: #111111;
+}
+
+/* Lime button with black text, for use on dark backgrounds. */
+@utility btn-brand {
+    --btn-color: var(--color-brand);
+    --btn-fg: var(--color-brand-content);
+}
+
+/* Neutral card shadows. @utility so variants (hover:) work; @apply so they combine with ring-*. */
+@utility shadow-warm {
+    @apply shadow-[0_4px_6px_-1px_rgb(17_17_17/0.06),0_2px_4px_-2px_rgb(17_17_17/0.04)];
+}
+
+@utility shadow-warm-lg {
+    @apply shadow-[0_10px_25px_-3px_rgb(17_17_17/0.08),0_4px_6px_-4px_rgb(17_17_17/0.05)];
+}
+
+/* ── Design Theme ─────────────────────────────── */
 @plugin "daisyui/theme" {
     name: "brand";
     default: true;
@@ -34,18 +56,23 @@
 
     /* Status */
     --color-info: #22C55E;
-    --color-info-content: #FFFFFF;
+    --color-info-content: #111111;
     --color-success: #22C55E;
-    --color-success-content: #FFFFFF;
+    --color-success-content: #111111;
     --color-warning: #F59E0B;
     --color-warning-content: #111111;
     --color-error: #DC2626;
     --color-error-content: #FFFFFF;
 
-    /* Shape */
-    --rounded-box: 0.75rem;
-    --rounded-btn: 0.5rem;
-    --rounded-badge: 9999px;
+    /* Shape (daisyUI 5 names; a custom theme gets no defaults) */
+    --radius-selector: 9999px;
+    --radius-field: 0.5rem;
+    --radius-box: 0.75rem;
+    --size-selector: 0.25rem;
+    --size-field: 0.25rem;
+    --border: 1px;
+    --depth: 0;
+    --noise: 0;
 }
 
 /* ── Base Typography ───────────────────────────────────────────────── */
@@ -53,6 +80,7 @@
     html {
         font-family: 'Inter', system-ui, sans-serif;
         scroll-behavior: smooth;
+        scroll-padding-top: 4.5rem; /* sticky header */
     }
 
     h1, h2, h3 {
@@ -66,17 +94,14 @@
 
 /* ── Custom Utilities ──────────────────────────────────────────────── */
 @layer utilities {
+    /* --radius-selector is fully round for badges; checkboxes need corners or they look like radios. */
+    .checkbox {
+        --radius-selector: 0.25rem;
+    }
+
     /* Font families */
     .font-display {
         font-family: 'Red Hat Display', system-ui, sans-serif;
-    }
-
-    /* Brand chartreuse — used only on logo/wordmark */
-    .text-brand {
-        color: #B7FF00;
-    }
-    .bg-brand {
-        background-color: #B7FF00;
     }
 
     /* Chess board square pattern — classic brown/cream (chess-decor only) */
@@ -89,18 +114,6 @@
         background-size: 40px 40px;
         background-position: 0 0, 0 20px, 20px -20px, -20px 0px;
         background-color: #f0d9b5;
-    }
-
-    /* Chess board square pattern — green/cream (chess-decor only) */
-    .bg-chess-pattern-green {
-        background-image:
-            linear-gradient(45deg, #5d8233 25%, transparent 25%),
-            linear-gradient(-45deg, #5d8233 25%, transparent 25%),
-            linear-gradient(45deg, transparent 75%, #5d8233 75%),
-            linear-gradient(-45deg, transparent 75%, #5d8233 75%);
-        background-size: 40px 40px;
-        background-position: 0 0, 0 20px, 20px -20px, -20px 0px;
-        background-color: #739552;
     }
 
     /* Chess checkerboard pattern — subtle dark squares for light backgrounds */
@@ -125,11 +138,6 @@
         background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cg fill='%23B7FF00' fill-opacity='0.03'%3E%3Crect width='12' height='12' x='0' y='0'/%3E%3Crect width='12' height='12' x='12' y='12'/%3E%3C/g%3E%3C/svg%3E");
     }
 
-    /* MD variant — 48px squares (default) */
-    .bg-chess-pattern-brand-dark {
-        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 48 48'%3E%3Cg fill='%23B7FF00' fill-opacity='0.035'%3E%3Crect width='24' height='24' x='0' y='0'/%3E%3Crect width='24' height='24' x='24' y='24'/%3E%3C/g%3E%3C/svg%3E");
-    }
-
     /* LG variant — 96px squares (sparse) */
     .bg-chess-pattern-brand-dark-lg {
         background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96' viewBox='0 0 96 96'%3E%3Cg fill='%23B7FF00' fill-opacity='0.03'%3E%3Crect width='48' height='48' x='0' y='0'/%3E%3Crect width='48' height='48' x='48' y='48'/%3E%3C/g%3E%3C/svg%3E");
@@ -152,16 +160,6 @@
         background-image: radial-gradient(ellipse 800px 600px at 0% 0%, rgba(183, 255, 0, 0.08) 0%, transparent 60%);
     }
 
-    /* Radial gradient glow background — chartreuse top-right */
-    .bg-radial-brand-tr {
-        background-image: radial-gradient(ellipse 800px 600px at 100% 0%, rgba(183, 255, 0, 0.08) 0%, transparent 60%);
-    }
-
-    /* Radial gradient glow background — chartreuse bottom-left */
-    .bg-radial-brand-bl {
-        background-image: radial-gradient(ellipse 800px 600px at 0% 100%, rgba(183, 255, 0, 0.08) 0%, transparent 60%);
-    }
-
     /* Radial gradient glow background — chartreuse bottom-right */
     .bg-radial-brand-br {
         background-image: radial-gradient(ellipse 800px 600px at 100% 100%, rgba(183, 255, 0, 0.08) 0%, transparent 60%);
@@ -172,64 +170,10 @@
         background-image: radial-gradient(ellipse 600px 400px at 50% 50%, rgba(183, 255, 0, 0.06) 0%, transparent 70%);
     }
 
-    /* Radial gradient glow background — black top-left (for dark sections) */
-    .bg-radial-dark-tl {
-        background-image: radial-gradient(ellipse 800px 600px at 0% 0%, rgba(17, 17, 17, 0.06) 0%, transparent 60%);
-    }
-
-    /* Gradient text — golden orange shimmer */
-    .text-gradient-gold {
-        background: linear-gradient(135deg, #B45309 0%, #F59E0B 40%, #FBBF24 60%, #B45309 100%);
-        -webkit-background-clip: text;
-        -webkit-text-fill-color: transparent;
-        background-clip: text;
-    }
-
-    /* Gradient text — jade green */
-    .text-gradient-green {
-        background: linear-gradient(135deg, #15803D 0%, #22C55E 50%, #15803D 100%);
-        -webkit-background-clip: text;
-        -webkit-text-fill-color: transparent;
-        background-clip: text;
-    }
-
-    /* Achievement / medal glow effect */
-    .achievement-glow {
-        box-shadow: 0 0 24px rgba(245, 158, 11, 0.35), 0 0 64px rgba(245, 158, 11, 0.12);
-    }
-
-    /* Neutral card shadow */
-    .shadow-warm {
-        box-shadow: 0 4px 6px -1px rgba(17, 17, 17, 0.06), 0 2px 4px -2px rgba(17, 17, 17, 0.04);
-    }
-
-    .shadow-warm-lg {
-        box-shadow: 0 10px 25px -3px rgba(17, 17, 17, 0.08), 0 4px 6px -4px rgba(17, 17, 17, 0.05);
-    }
-
     /* ── Background patterns ─────────────────────────────────────────── */
-    .bg-dot-pattern {
-        background-image: radial-gradient(circle, rgba(255,255,255,0.08) 1px, transparent 1px);
-        background-size: 24px 24px;
-    }
-
     .bg-dot-pattern-dark {
         background-image: radial-gradient(circle, rgba(17,17,17,0.06) 1px, transparent 1px);
         background-size: 24px 24px;
-    }
-
-    .bg-grid-pattern {
-        background-image:
-            linear-gradient(to right, rgba(255,255,255,0.04) 1px, transparent 1px),
-            linear-gradient(to bottom, rgba(255,255,255,0.04) 1px, transparent 1px);
-        background-size: 48px 48px;
-    }
-
-    .bg-grid-pattern-dark {
-        background-image:
-            linear-gradient(to right, rgba(17,17,17,0.04) 1px, transparent 1px),
-            linear-gradient(to bottom, rgba(17,17,17,0.04) 1px, transparent 1px);
-        background-size: 48px 48px;
     }
 
     .bg-brand-grid {
@@ -292,16 +236,6 @@
         transform: translateX(0);
     }
 
-    /* ── Gradient overlays (for section edges) ───────────────────────── */
-    .gradient-fade-bottom-dark {
-        background: linear-gradient(to bottom, transparent 0%, #111111 100%);
-    }
-    .gradient-fade-top-dark {
-        background: linear-gradient(to top, transparent 0%, #111111 100%);
-    }
-    .gradient-glow-brand {
-        background: radial-gradient(ellipse at center, rgba(183, 255, 0, 0.15) 0%, transparent 70%);
-    }
 }
 
 /* ── Keyframe Animations ───────────────────────────────────────────── */
@@ -310,42 +244,50 @@
     50%       { transform: translateY(-8px); }
 }
 
-@keyframes shimmer-slide {
-    0%   { background-position: -200% center; }
-    100% { background-position: 200% center; }
-}
-
-@keyframes pulse-gold {
-    0%, 100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.5); }
-    50%       { box-shadow: 0 0 0 14px rgba(245, 158, 11, 0); }
-}
-
-@keyframes spin-slow {
-    from { transform: rotate(0deg); }
-    to   { transform: rotate(360deg); }
-}
-
-@keyframes shimmer {
-    0%   { background-position: -200% center; }
-    100% { background-position: 200% center; }
-}
-
 @keyframes pulse-soft {
     0%, 100% { opacity: 1; }
     50%       { opacity: 0.6; }
 }
 
-@keyframes gradient-shift {
-    0%, 100% { background-position: 0% 50%; }
-    50%       { background-position: 100% 50%; }
-}
-
 @layer utilities {
     .animate-float       { animation: float 3.5s ease-in-out infinite; }
-    .animate-pulse-gold  { animation: pulse-gold 2.2s ease-in-out infinite; }
-    .animate-spin-slow   { animation: spin-slow 12s linear infinite; }
     .animate-pulse-soft  { animation: pulse-soft 3s ease-in-out infinite; }
-    .animate-gradient    { background-size: 200% 200%; animation: gradient-shift 6s ease-in-out infinite; }
+
+    /* Keep the end of the footer reachable under the sticky enrol bar. */
+    body:has([data-sticky-cta], [aria-label="Challenge enrollment"]) .site-footer {
+        padding-bottom: 9rem;
+    }
+    @media (width >= 40rem) {
+        body:has([data-sticky-cta], [aria-label="Challenge enrollment"]) .site-footer {
+            padding-bottom: 5rem;
+        }
+    }
+}
+
+/* ── No JavaScript / print: never leave reveal content hidden ──────── */
+@media (scripting: none), print {
+    .reveal, .reveal-scale, .reveal-left, .reveal-right {
+        opacity: 1 !important;
+        transform: none !important;
+    }
+}
+
+/* ── Reduced motion ────────────────────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
+    }
+
+    .reveal, .reveal-scale, .reveal-left, .reveal-right {
+        opacity: 1 !important;
+        transform: none !important;
+        transition: none !important;
+    }
+
+    .animate-float, .animate-pulse-soft, .animate-pulse, .animate-bounce, .animate-ping,
+    [class*="animate-[marquee"] {
+        animation: none !important;
+    }
 }
 
 @layer components {

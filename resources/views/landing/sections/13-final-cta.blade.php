@@ -26,10 +26,10 @@
                 </a>
             @else
                 <a href="{{ route('register') }}" id="btn-cta-register" class="btn btn-lg gap-2 bg-neutral-900 text-white border-0 hover:bg-neutral-800 hover:scale-105 shadow-warm-lg transition-all duration-300">
-                    Create Free Account →
+                    Get started →
                 </a>
                 <a href="{{ url('/challenges') }}" id="btn-cta-browse" class="btn btn-lg btn-outline border-neutral-900 text-neutral-900 hover:bg-neutral-900 hover:text-white transition-all duration-300">
-                    Browse First
+                    Browse Challenges
                 </a>
             @endauth
         </div>

@@ -34,7 +34,10 @@ class ProfileController extends Controller
 
         $request->user()->save();
 
-        return Redirect::route('profile.edit')->with('status', 'profile-updated');
+        // Two forms post here; remember which one so only it shows "Saved."
+        return Redirect::route('profile.edit')
+            ->with('status', 'profile-updated')
+            ->with('saved-form', $request->input('_form') === 'address' ? 'address' : 'profile');
     }
 
     /**

@@ -5,6 +5,7 @@ namespace App\Livewire;
 use App\Models\Enrollment;
 use App\Models\PuzzleProgress;
 use App\Models\Review;
+use App\Services\Settings;
 use Illuminate\Support\Carbon;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
@@ -173,6 +174,9 @@ class EnrolledChallenge extends Component
     #[Layout('layouts.app')]
     public function render()
     {
-        return view('livewire.enrolled-challenge');
+        return view('livewire.enrolled-challenge', [
+            // The sandbox is the only payment provider so far.
+            'canPay' => Settings::isPaymentSandbox(),
+        ]);
     }
 }

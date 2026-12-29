@@ -1,25 +1,39 @@
 <div>
     <div class="mb-6">
-        <h2 class="text-lg font-medium text-gray-900">Notification preferences</h2>
-        <p class="mt-1 text-sm text-gray-600">Choose which player updates appear in your account and arrive by email.</p>
+        <h2 class="text-xl font-bold text-neutral-900">Notification preferences</h2>
+        <p class="mt-1 text-sm text-neutral-600">Choose which player updates appear in your account and arrive by email.</p>
     </div>
 
-    @if(session('notification-preferences-updated'))
-        <p class="mb-4 text-sm font-medium text-green-600">{{ session('notification-preferences-updated') }}</p>
-    @endif
+    <x-auth-session-status class="mb-4" :status="session('notification-preferences-updated')" />
 
-    <div class="overflow-hidden rounded-xl border border-neutral-200">
-        <div class="grid grid-cols-[1fr_auto_auto] gap-4 bg-neutral-50 px-4 py-3 text-xs font-semibold uppercase tracking-wide text-neutral-500">
-            <span>Update</span><span>In account</span><span>Email</span>
-        </div>
-        @foreach($types as $type => $label)
-            <div class="grid grid-cols-[1fr_auto_auto] items-center gap-4 border-t border-neutral-100 px-4 py-3">
-                <span class="text-sm text-neutral-700">{{ $label }}</span>
-                <input type="checkbox" wire:model="preferences.{{ $type }}.database" class="checkbox checkbox-primary checkbox-sm" aria-label="{{ $label }} in account">
-                <input type="checkbox" wire:model="preferences.{{ $type }}.mail" class="checkbox checkbox-primary checkbox-sm" aria-label="{{ $label }} by email">
-            </div>
-        @endforeach
+    <div class="overflow-hidden rounded-2xl ring-1 ring-neutral-900/10">
+        <table class="w-full table-fixed text-left">
+            <thead class="bg-neutral-50 text-xs font-semibold uppercase tracking-wide text-neutral-600">
+                <tr>
+                    <th scope="col" class="px-3 py-3 sm:px-4">Update</th>
+                    <th scope="col" class="w-20 py-3 text-center">Account</th>
+                    <th scope="col" class="w-16 py-3 text-center">Email</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach($types as $type => $label)
+                    <tr class="border-t border-neutral-200" wire:key="preference-{{ $type }}">
+                        <th scope="row" class="px-3 py-2 text-sm font-normal text-neutral-700 sm:px-4">{{ $label }}</th>
+                        <td class="text-center">
+                            <label class="inline-flex h-10 w-10 cursor-pointer items-center justify-center">
+                                <x-ui.checkbox wire:model="preferences.{{ $type }}.database" aria-label="{{ $label }} in account" />
+                            </label>
+                        </td>
+                        <td class="text-center">
+                            <label class="inline-flex h-10 w-10 cursor-pointer items-center justify-center">
+                                <x-ui.checkbox wire:model="preferences.{{ $type }}.mail" aria-label="{{ $label }} by email" />
+                            </label>
+                        </td>
+                    </tr>
+                @endforeach
+            </tbody>
+        </table>
     </div>
 
-    <button type="button" wire:click="save" class="btn btn-primary btn-sm mt-5">Save preferences</button>
+    <button type="button" wire:click="save" class="btn btn-primary mt-5">Save preferences</button>
 </div>

@@ -1,5 +1,6 @@
 {{--
-    Medal showcase — front/back/large preview treatment.
+    Medal showcase — the medal artwork shown once, with the rest of the gallery only
+    when there are extra images.
 
     Props:
         name        (string)        — challenge name (used for alt text).
@@ -7,10 +8,8 @@
         medalImages (array<int,string>) — additional gallery images.
 
     Layout:
-        Two-column on lg: left = sticky preview of the primary medal artwork, right = gallery grid.
-        On smaller breakpoints, the preview appears first and the gallery below.
-
-    Designed to work on both white and dark (neutral-900) section backgrounds.
+        Two-column on lg: left = primary medal artwork, right = facts, description and
+        (when present) the extra gallery images. On smaller breakpoints they stack.
 --}}
 @props([
     'name' => '',
@@ -19,24 +18,27 @@
 ])
 
 @php
-    $medalImages = array_values(array_filter($medalImages, fn ($i) => is_string($i) && trim($i) !== ''));
+    $medalImages = array_values(array_filter(
+        array_map(fn ($i) => is_string($i) ? trim($i) : '', $medalImages),
+        fn ($i) => $i !== '' && $i !== (string) $medalArtworkUrl
+    ));
+    $primaryUrl = $medalArtworkUrl ?: ($medalImages[0] ?? null);
+    $extraImages = $medalArtworkUrl ? $medalImages : array_slice($medalImages, 1);
 @endphp
 
-@if($medalArtworkUrl || $medalImages !== [])
+@if($primaryUrl)
     <div class="grid grid-cols-1 gap-10 lg:grid-cols-2 lg:items-start">
-        <div class="lg:sticky lg:top-28">
-            <div class="relative overflow-hidden rounded-3xl bg-white p-8 shadow-warm-lg ring-1 ring-neutral-900/10">
-                <div class="absolute inset-0 bg-chess-pattern opacity-[0.04]"></div>
-                @if($medalArtworkUrl)
-                    <img
-                        src="{{ $medalArtworkUrl }}"
-                        alt="{{ $name }} medal"
-                        class="relative mx-auto h-64 w-64 object-contain drop-shadow-2xl sm:h-80 sm:w-80"
-                    >
-                @endif
-            </div>
+        <div class="relative overflow-hidden rounded-3xl bg-white p-8 shadow-warm-lg ring-1 ring-neutral-900/10 lg:sticky lg:top-28">
+            <div class="absolute inset-0 bg-chess-pattern opacity-[0.04]"></div>
+            <img
+                src="{{ $primaryUrl }}"
+                alt="{{ $name }} medal"
+                class="relative mx-auto h-64 w-64 object-contain sm:h-80 sm:w-80"
+            >
+        </div>
 
-            <div class="mt-6 grid grid-cols-3 gap-3 text-center">
+        <div>
+            <div class="grid grid-cols-3 gap-3 rounded-2xl bg-white p-4 text-center shadow-warm ring-1 ring-neutral-900/10">
                 <div>
                     <p class="text-xs font-bold uppercase tracking-widest text-neutral-500">Finisher</p>
                     <p class="mt-1 font-display text-lg font-black text-neutral-900">Medal</p>
@@ -50,18 +52,10 @@
                     <p class="mt-1 font-display text-lg font-black text-neutral-900">Stock</p>
                 </div>
             </div>
-        </div>
 
-        <div>
-            @if($medalArtworkUrl)
-                <figure class="overflow-hidden rounded-2xl bg-white shadow-warm ring-1 ring-neutral-900/10">
-                    <img src="{{ $medalArtworkUrl }}" alt="{{ $name }} medal artwork" loading="lazy" class="h-72 w-full object-contain p-6 sm:h-96">
-                </figure>
-            @endif
-
-            @if($medalImages !== [])
+            @if($extraImages !== [])
                 <div class="mt-5 grid grid-cols-2 gap-4 sm:grid-cols-3">
-                    @foreach($medalImages as $i => $src)
+                    @foreach($extraImages as $i => $src)
                         <figure class="group overflow-hidden rounded-2xl bg-white shadow-warm ring-1 ring-neutral-900/10" wire:key="medal-{{ md5($src) }}">
                             <img
                                 src="{{ $src }}"

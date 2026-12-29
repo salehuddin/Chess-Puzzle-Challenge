@@ -27,7 +27,7 @@
                 </div>
                 <div class="p-5">
                     <h3 class="text-lg font-bold text-neutral-900">{{ $video['title'] }}</h3>
-                    <a href="{{ $video['url'] }}" target="_blank" rel="noopener noreferrer" class="mt-2 inline-flex items-center gap-2 text-sm font-semibold text-primary hover:underline">
+                    <a href="{{ $video['url'] }}" target="_blank" rel="noopener noreferrer" class="mt-2 inline-flex items-center gap-2 text-sm font-semibold text-neutral-900 hover:underline">
                         Open source video
                         <span aria-hidden="true">↗</span>
                     </a>

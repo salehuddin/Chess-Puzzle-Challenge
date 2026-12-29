@@ -24,7 +24,7 @@
                             </div>
                             <div class="text-center mt-4">
                                 <div class="font-display font-bold text-sm">Finisher Medal</div>
-                                <div class="text-white/50 text-xs mt-0.5">Custom-designed</div>
+                                <div class="text-white/70 text-xs mt-0.5">Custom-designed</div>
                             </div>
                         </div>
 
@@ -35,7 +35,7 @@
                             </div>
                             <div class="text-center mt-4">
                                 <div class="font-display font-bold text-sm">Digital Sticker</div>
-                                <div class="text-white/50 text-xs mt-0.5">Permanent unlock</div>
+                                <div class="text-white/70 text-xs mt-0.5">Permanent unlock</div>
                             </div>
                         </div>
                     </div>
@@ -49,32 +49,29 @@
                     A real medal.<br>A permanent sticker.
                 </h2>
                 <p class="text-white/70 text-lg leading-relaxed mb-8 max-w-lg">
-                    Finish every puzzle in a series and your digital sticker unlocks instantly — collected in your Hall of Fame forever. Then we custom-make and ship your physical medal within Malaysia. Hints are allowed — finish the series and the medal is yours.
+                    Finish every puzzle in a challenge and your digital sticker unlocks instantly — collected in your Hall of Fame forever. Then we send your physical medal from our warehouse within Malaysia. Medals are custom designed, kept in limited stock that we replenish, and every shipment comes with a tracking number. Hints are allowed — finish the challenge and the medal is yours.
                 </p>
 
                 <div class="space-y-4 mb-8">
                     @foreach([
                         ['⚡', 'Instant digital unlock', 'Sticker appears in your Hall of Fame the moment you finish the last puzzle'],
                         ['🌍', 'Medal shipping', 'Shipped within Malaysia with courier tracking'],
-                        ['🏆', 'Build your collection', 'Every completed series adds a unique medal + sticker to your trophy case'],
+                        ['🏆', 'Build your collection', 'Every completed challenge adds a unique medal + sticker to your trophy case'],
                     ] as $feature)
                         <div class="flex items-start gap-4 group">
                             <div class="w-10 h-10 rounded-xl bg-white/5 group-hover:bg-brand group-hover:text-neutral-900 flex items-center justify-center text-lg shrink-0 transition-all duration-300">{{ $feature[0] }}</div>
                             <div>
                                 <h4 class="font-display font-bold text-base mb-0.5">{{ $feature[1] }}</h4>
-                                <p class="text-sm text-white/60 leading-relaxed">{{ $feature[2] }}</p>
+                                <p class="text-sm text-white/70 leading-relaxed">{{ $feature[2] }}</p>
                             </div>
                         </div>
                     @endforeach
                 </div>
 
                 <div class="flex flex-col sm:flex-row gap-3">
-                    <a href="{{ url('/challenges') }}" class="btn btn-primary gap-2 group bg-brand text-neutral-900 border-0 hover:bg-brand/90">
+                    <a href="{{ url('/challenges') }}" class="btn btn-brand gap-2 group">
                         Browse Challenges
                         <span class="transition-transform group-hover:translate-x-1">→</span>
-                    </a>
-                    <a href="{{ url('/hall-of-fame') }}" class="btn btn-ghost gap-2 text-white border border-white/20 hover:bg-white/10">
-                        See Hall of Fame
                     </a>
                 </div>
             </div>

@@ -4,7 +4,7 @@ The bundle enrollment flow handles purchasing a bundle, which includes multiple 
 
 ## Flow
 
-1. Player clicks "Buy Bundle" on the Browse Challenges page.
+1. Player clicks "Buy bundle" on the Browse Challenges page.
 2. If not logged in, they're redirected to register (with a redirect back).
 3. An order is created with the bundle's price:
    - **Admin users** — Order is created as `paid` (instant enrollment).

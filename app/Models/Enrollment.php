@@ -6,8 +6,9 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Database\Eloquent\Relations\HasOneThrough;
 
 #[Fillable([
     'user_id',
@@ -63,25 +64,29 @@ class Enrollment extends Model
      * The earned sticker for this enrollment's challenge (if any).
      *
      * Stickers are keyed by (user_id, challenge_id) rather than enrollment_id,
-     * so we scope the relation to the matching user+challenge pair and require
-     * `unlocked_at` to be set (a row with `unlocked_at = null` is a "locked"
+     * so we go through this enrollment's own row and match on both columns.
+     * Comparing columns (not $this->user_id) keeps eager loading correct, where
+     * the relation is built on an empty model. We also require `unlocked_at` to be set (a row with `unlocked_at = null` is a "locked"
      * placeholder that shouldn't surface as an earned sticker here).
      */
-    public function sticker(): HasOne
+    public function sticker(): HasOneThrough
     {
-        return $this->hasOne(Sticker::class, 'challenge_id', 'challenge_id')
-            ->where('user_id', $this->user_id)
-            ->whereNotNull('unlocked_at');
+        return $this->hasOneThrough(Sticker::class, self::class, 'id', 'challenge_id', 'id', 'challenge_id')
+            ->whereColumn('stickers.user_id', 'enrollments.user_id')
+            ->whereNotNull('stickers.unlocked_at');
     }
 
     /**
      * This user's puzzle-by-puzzle solve progress for this enrollment's challenge.
+     *
+     * Joined through this enrollment's own row for the same reason as sticker():
+     * $this->user_id is empty while eager loading.
      */
-    public function puzzleProgress(): HasMany
+    public function puzzleProgress(): HasManyThrough
     {
-        return $this->hasMany(PuzzleProgress::class, 'challenge_id', 'challenge_id')
-            ->where('user_id', $this->user_id)
-            ->whereNotNull('solved_at');
+        return $this->hasManyThrough(PuzzleProgress::class, self::class, 'id', 'challenge_id', 'id', 'challenge_id')
+            ->whereColumn('puzzle_progress.user_id', 'enrollments.user_id')
+            ->whereNotNull('puzzle_progress.solved_at');
     }
 
     /**

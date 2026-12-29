@@ -1,23 +1,21 @@
 # Hall of Fame
 
-The Hall of Fame is a public gallery showcasing players who have completed challenges and earned their stickers. It's a social proof feature that celebrates achievements and motivates other players.
+The Hall of Fame is the signed-in player's own sticker collection. It is private to that player and is the only collection page.
 
 ## What It Shows
 
-Each completed challenge displays:
-- The player's name
-- The challenge they completed
-- The sticker they earned
-- When they completed it
+- A "x of y collected" count.
+- Earned stickers first, newest first, in full colour with the date earned.
+- Locked stickers, muted, with their names and a "View challenge" link.
 
-The gallery is organized by challenge, so visitors can see who has completed each one.
+The list covers all active challenges, plus any inactive challenge whose sticker the player already earned. Medals are not shown here; medal status is on the dashboard and each challenge status page.
 
-## How Players Get Listed
+## How Stickers Are Earned
 
-Players appear in the Hall of Fame automatically when they complete a challenge (all puzzles solved). A sticker record is created and their name is added to the gallery.
+Solving every puzzle in a challenge creates a sticker record with `unlocked_at` set. Records without `unlocked_at` count as locked.
 
 ## Related Files
 
-- `app/Livewire/HallOfFame.php` — The Livewire component
-- `resources/views/livewire/hall-of-fame.blade.php` — The template
-- `routes/web.php` — Route: `/hall-of-fame`
+- `app/Livewire/HallOfFame.php`: the Livewire component
+- `resources/views/livewire/hall-of-fame.blade.php`: the template
+- `routes/web.php`: route `/hall-of-fame`

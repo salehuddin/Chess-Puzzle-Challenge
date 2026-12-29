@@ -1,3 +1,5 @@
+<x-slot name="title">Play {{ $challenge->name }} — Chess Puzzle Challenge</x-slot>
+
 @push('vite')
     @vite(['resources/js/puzzle-player-page.js', 'resources/js/challenge-complete.js'])
 @endpush
@@ -59,7 +61,7 @@
                     {{ $challenge->name }}
                 </h1>
                 <a href="{{ route('challenges.show', $challenge) }}"
-                   class="inline-flex items-center gap-1 mt-1 text-xs sm:text-sm text-neutral-500 hover:text-brand transition-colors"
+                   class="inline-flex items-center gap-1 mt-1 text-xs sm:text-sm text-neutral-500 hover:text-neutral-900 hover:underline transition-colors"
                    wire:navigate>
                     View challenge page
                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -70,8 +72,8 @@
 
             {{-- Solved count chip (compact, right-aligned) --}}
             <div class="hidden sm:flex flex-col items-end flex-shrink-0">
-                <span class="text-2xl font-display font-black text-neutral-900 leading-none">{{ $completedPuzzles }}<span class="text-base text-neutral-400">/{{ $totalPuzzles }}</span></span>
-                <span class="text-[10px] font-bold uppercase tracking-[0.2em] text-neutral-500 mt-1">Solved</span>
+                <span class="text-2xl font-display font-black text-neutral-900 leading-none">{{ $completedPuzzles }}<span class="text-base text-neutral-500">/{{ $totalPuzzles }}</span></span>
+                <span class="text-xs font-bold uppercase tracking-[0.2em] text-neutral-500 mt-1">Solved</span>
             </div>
         </div>
 
@@ -79,10 +81,10 @@
         @if(!empty($orderedPuzzleIds))
             <div class="px-5 sm:px-6 pb-5">
                 <div class="flex items-center justify-between mb-2.5">
-                    <h3 class="text-[10px] font-bold uppercase tracking-[0.2em] text-neutral-500">Progress</h3>
+                    <h3 class="text-xs font-bold uppercase tracking-[0.2em] text-neutral-500">Progress</h3>
                 </div>
 
-                <div class="grid grid-cols-[repeat(15,minmax(0,1fr))] sm:grid-cols-[repeat(20,minmax(0,1fr))] lg:grid-cols-[repeat(25,minmax(0,1fr))] gap-1">
+                <div class="grid grid-cols-[repeat(15,minmax(0,1fr))] sm:grid-cols-[repeat(20,minmax(0,1fr))] lg:grid-cols-[repeat(var(--progress-cols),minmax(0,1fr))] gap-1" style="--progress-cols: {{ min(count($orderedPuzzleIds), 25) }}">
                     @foreach($orderedPuzzleIds as $index => $puzzleId)
                         @php
                             $solved = in_array($puzzleId, $solvedPuzzleIds);
@@ -97,22 +99,22 @@
                                 role="button"
                                 tabindex="0"
                                 wire:click="selectPuzzle({{ $puzzleId }})"
-                                class="h-3.5 rounded-sm border cursor-pointer hover:ring-2 hover:ring-brand/40 transition-all {{ $solved ? ($solvedWithHelp ? 'bg-brand/50 border-brand/40' : 'bg-brand border-transparent') : ($skippedUnsolved ? 'bg-amber-400 border-transparent' : ($current ? 'bg-neutral-900 border-transparent ring-2 ring-brand/60' : 'bg-base-200 border-neutral-200')) }}"
+                                class="h-3.5 rounded-sm border cursor-pointer hover:ring-2 hover:ring-brand/40 transition-all {{ $solved ? ($solvedWithHelp ? 'bg-brand/50 border-brand/40' : 'bg-brand border-transparent') : ($skippedUnsolved ? 'bg-[image:repeating-linear-gradient(45deg,#404040_0_2px,#e5e5e5_2px_4px)] border-neutral-600' : ($current ? 'bg-neutral-900 border-transparent ring-2 ring-brand/60' : 'bg-base-200 border-neutral-200')) }}"
                             @else
-                                class="h-3.5 rounded-sm border {{ $solved ? ($solvedWithHelp ? 'bg-brand/50 border-brand/40' : 'bg-brand border-transparent') : ($skippedUnsolved ? 'bg-amber-400 border-transparent' : ($current ? 'bg-neutral-900 border-transparent ring-2 ring-brand/60' : 'bg-base-200 border-neutral-200')) }}"
+                                class="h-3.5 rounded-sm border {{ $solved ? ($solvedWithHelp ? 'bg-brand/50 border-brand/40' : 'bg-brand border-transparent') : ($skippedUnsolved ? 'bg-[image:repeating-linear-gradient(45deg,#404040_0_2px,#e5e5e5_2px_4px)] border-neutral-600' : ($current ? 'bg-neutral-900 border-transparent ring-2 ring-brand/60' : 'bg-base-200 border-neutral-200')) }}"
                             @endif
                             title="Puzzle {{ $index + 1 }}{{ $current ? ' (current)' : '' }}{{ $solved ? ($solvedWithHelp ? ' (solved with help)' : ' (solved)') : '' }}{{ $skippedUnsolved ? ' (skipped)' : '' }}"
                         ></div>
                     @endforeach
                 </div>
 
-                <div class="mt-2.5 flex flex-wrap items-center gap-3 text-[11px] text-neutral-600">
+                <div class="mt-2.5 flex flex-wrap items-center gap-3 text-xs text-neutral-600">
                     <span class="flex items-center gap-1.5"><span class="inline-block w-3 h-3 rounded-sm bg-brand"></span><span>Solved</span></span>
                     @if(! empty($solvedWithHelpPuzzleIds) || $navigationMode?->allowsAutoSolve())
                         <span class="flex items-center gap-1.5"><span class="inline-block w-3 h-3 rounded-sm bg-brand/50"></span><span>With help</span></span>
                     @endif
                     @if($navigationMode?->allowsSkip())
-                        <span class="flex items-center gap-1.5"><span class="inline-block w-3 h-3 rounded-sm bg-amber-400"></span><span>Skipped</span></span>
+                        <span class="flex items-center gap-1.5"><span class="inline-block w-3 h-3 rounded-sm border bg-[image:repeating-linear-gradient(45deg,#404040_0_2px,#e5e5e5_2px_4px)] border-neutral-600"></span><span>Skipped (striped)</span></span>
                     @endif
                     <span class="flex items-center gap-1.5"><span class="inline-block w-3 h-3 rounded-sm bg-neutral-900"></span><span>Current</span></span>
                     <span class="flex items-center gap-1.5"><span class="inline-block w-3 h-3 rounded-sm bg-base-200 border border-neutral-200"></span><span>Remaining</span></span>
@@ -185,16 +187,10 @@
 
     @if($isComplete)
         @php
-            $levelData = match (true) {
-                str_contains(strtolower($challenge->name), 'beginner')     => ['🌱', 'Beginner', 'badge-success'],
-                str_contains(strtolower($challenge->name), 'intermediate') => ['⚡', 'Intermediate', 'badge-warning'],
-                str_contains(strtolower($challenge->name), 'advanced')     => ['🔥', 'Advanced', 'badge-error'],
-                default                                                    => ['♟', 'Challenge', 'badge-primary'],
-            };
-
-            $shareUrl = auth()->user()?->isPubliclyViewable()
+            $isPublic = (bool) auth()->user()?->isPubliclyViewable();
+            $shareUrl = $isPublic
                 ? route('profile.show', auth()->user())
-                : route('dashboard');
+                : route('challenges.show', $challenge);
             $shareText = rawurlencode("I just solved all {$totalPuzzles} puzzles in {$challenge->name} at ChessPuzzleChallenge.com");
             $shareLink = rawurlencode($shareUrl);
         @endphp
@@ -202,55 +198,51 @@
         <div
             x-data="challengeComplete()"
             x-init="init()"
-            class="relative overflow-hidden rounded-3xl border border-orange-200 bg-gradient-to-br from-orange-50 via-white to-brand/5 shadow-warm-lg"
+            class="space-y-6 text-center"
         >
-            {{-- Decorative glow --}}
-            <div class="pointer-events-none absolute -top-32 -right-32 w-96 h-96 bg-brand/10 rounded-full blur-3xl"></div>
-            <div class="pointer-events-none absolute -bottom-32 -left-32 w-96 h-96 bg-orange-300/20 rounded-full blur-3xl"></div>
-
-            <div class="relative px-6 py-16 sm:px-12 sm:py-20 text-center reveal-scale reveal-visible">
-                {{-- Trophy / Stats Hero --}}
-                <div class="w-28 h-28 sm:w-32 sm:h-32 mx-auto mb-6 animate-float">
-                    <svg class="w-full h-full text-orange-500 drop-shadow-lg" fill="currentColor" viewBox="0 0 24 24"><path d="M21 4h-3V3a1 1 0 00-1-1H7a1 1 0 00-1 1v1H3a1 1 0 00-1 1v3c0 4.31 3.14 7.92 7.28 8.82l-.4 3.18H6a1 1 0 00-1 1v2a1 1 0 001 1h12a1 1 0 001-1v-2a1 1 0 00-1-1h-2.88l-.4-3.18C18.86 15.92 22 12.31 22 8V5a1 1 0 00-1-1zM4 8V6h2v6.83C4.85 11.53 4 9.87 4 8zm16 0c0 1.87-.85 3.53-2 4.83V6h2v2z"/></svg>
+            {{-- 1. Congratulations --}}
+            <x-ui.card class="reveal-scale reveal-visible py-10!">
+                <div class="mx-auto mb-6 grid h-20 w-20 place-items-center rounded-2xl bg-brand text-neutral-900">
+                    <svg class="h-12 w-12" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 4h-3V3a1 1 0 00-1-1H7a1 1 0 00-1 1v1H3a1 1 0 00-1 1v3c0 4.31 3.14 7.92 7.28 8.82l-.4 3.18H6a1 1 0 00-1 1v2a1 1 0 001 1h12a1 1 0 001-1v-2a1 1 0 00-1-1h-2.88l-.4-3.18C18.86 15.92 22 12.31 22 8V5a1 1 0 00-1-1zM4 8V6h2v6.83C4.85 11.53 4 9.87 4 8zm16 0c0 1.87-.85 3.53-2 4.83V6h2v2z"/></svg>
                 </div>
 
-                <span class="badge {{ $levelData[2] }} badge-lg gap-1 mb-4">
-                    <span>{{ $levelData[0] }}</span> {{ $levelData[1] }}
-                </span>
+                <x-ui.level-badge :challenge="$challenge" class="mb-4" />
 
-                <h2 class="text-4xl sm:text-5xl font-display font-black text-neutral-900 mb-3">Challenge Complete!</h2>
-                <p class="text-lg text-neutral-700 mb-10 max-w-lg mx-auto">You have successfully solved all the puzzles. Your new sticker has been added to your dashboard.</p>
-
-                {{-- Stats Grid --}}
-                <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4 max-w-2xl mx-auto mb-4">
-                    <div class="bg-white/80 backdrop-blur rounded-2xl border border-neutral-200 p-5 text-left">
-                        <p class="text-xs font-bold uppercase tracking-[0.15em] text-neutral-500">Puzzles Solved</p>
-                        <p class="text-3xl font-display font-black text-neutral-900 mt-1">{{ $completedPuzzles }}<span class="text-lg text-neutral-400">/{{ $totalPuzzles }}</span></p>
-                    </div>
-                    <div class="bg-white/80 backdrop-blur rounded-2xl border border-neutral-200 p-5 text-left">
-                        <p class="text-xs font-bold uppercase tracking-[0.15em] text-neutral-500">Difficulty</p>
-                        <p class="text-2xl font-display font-bold text-neutral-900 mt-1.5">{{ $levelData[0] }} {{ $levelData[1] }}</p>
-                    </div>
-                    <div class="bg-white/80 backdrop-blur rounded-2xl border border-neutral-200 p-5 text-left col-span-2 sm:col-span-1">
-                        <p class="text-xs font-bold uppercase tracking-[0.15em] text-neutral-500">Sticker Earned</p>
-                        <p class="text-2xl font-display font-bold text-brand mt-1.5">✨ Unlocked</p>
-                    </div>
-                </div>
+                <h2 class="text-3xl sm:text-4xl font-display font-black text-neutral-900 mb-3">Challenge complete!</h2>
+                <p class="text-neutral-700 max-w-lg mx-auto">You solved all {{ $totalPuzzles }} puzzles. Your new sticker is in your Hall of Fame.</p>
 
                 {{-- Solve breakdown (only shown when there are with-help or skipped puzzles) --}}
                 @if($solvedWithHelpCount > 0 || $skippedCount > 0)
-                    <p class="text-xs text-neutral-500 mb-10">
+                    <p class="mt-4 text-xs text-neutral-600">
                         @if($solvedWithHelpCount > 0)<span class="inline-flex items-center gap-1.5"><span class="inline-block w-2.5 h-2.5 rounded-sm bg-brand/50"></span>{{ $solvedWithHelpCount }} solved with help</span>@endif
                         @if($solvedWithHelpCount > 0 && $skippedCount > 0) · @endif
-                        @if($skippedCount > 0)<span class="inline-flex items-center gap-1.5"><span class="inline-block w-2.5 h-2.5 rounded-sm bg-amber-400"></span>{{ $skippedCount }} skipped (solved later)</span>@endif
+                        @if($skippedCount > 0)<span>{{ $skippedCount }} skipped (solved later)</span>@endif
                     </p>
-                @else
-                    <div class="mb-10"></div>
                 @endif
+            </x-ui.card>
 
+            {{-- 2. Primary action --}}
+            @if($medalRequestPending)
+                <x-ui.card class="border-l-4 border-brand">
+                    <h3 class="text-xl font-display font-bold text-neutral-900">Claim your physical medal</h3>
+                    <p class="text-sm text-neutral-600 mt-1">Confirm your shipping address and request your medal, or do it later from your dashboard.</p>
+                    <div class="mt-5 flex flex-col sm:flex-row justify-center gap-3">
+                        <a href="{{ route('medal-request', $enrollment) }}" class="btn btn-primary" wire:navigate>Request my medal</a>
+                        <a href="{{ route('dashboard') }}" class="btn btn-ghost" wire:navigate>View dashboard</a>
+                    </div>
+                </x-ui.card>
+            @else
+                <div class="flex flex-col sm:flex-row justify-center gap-3">
+                    <a href="{{ route('challenges.index') }}" class="btn btn-primary" wire:navigate>Next challenge</a>
+                    <a href="{{ route('dashboard') }}" class="btn btn-outline" wire:navigate>View dashboard</a>
+                </div>
+            @endif
+
+            {{-- 3. Rating --}}
+            @if($reviewPending)
                 {{-- Rating CTA (only when review pending and not yet submitted) --}}
-                <div x-show="!reviewSubmitted" x-cloak>
-                    <h3 class="text-2xl font-display font-bold text-neutral-900 mb-2">What did you think of this puzzle?</h3>
+                <x-ui.card x-show="!reviewSubmitted" x-cloak>
+                    <h3 class="text-2xl font-display font-bold text-neutral-900 mb-2">What did you think of this challenge?</h3>
                     <p class="text-sm text-neutral-600 mb-6">Tap a chess piece — pawn to queen — to share your verdict.</p>
 
                     <div class="flex justify-center mb-6">
@@ -270,14 +262,14 @@
                         x-transition:enter="transition ease-out duration-500"
                         x-transition:enter-start="opacity-0 translate-y-6"
                         x-transition:enter-end="opacity-100 translate-y-0"
-                        class="max-w-xl mx-auto mt-8 bg-white rounded-2xl border border-neutral-200 shadow-warm p-6 sm:p-8 text-left"
+                        class="max-w-xl mx-auto mt-8 border-t border-neutral-200 pt-6 text-left"
                     >
-                        <h4 class="text-xl font-display font-black text-neutral-900 mb-1">Leave a Review</h4>
-                        <p class="text-sm text-neutral-600 mb-6">Your feedback shapes future puzzle series and the CPC platform.</p>
+                        <h4 class="text-xl font-display font-black text-neutral-900 mb-1">Leave a review</h4>
+                        <p class="text-sm text-neutral-600 mb-6">Your feedback shapes future challenges and the CPC platform.</p>
 
                         {{-- Puzzle rating (persisted) --}}
                         <div class="mb-6">
-                            <label class="block text-sm font-semibold text-neutral-700 mb-2">How was <span class="font-bold">{{ $challenge->name }}</span>?</label>
+                            <p class="block text-sm font-semibold text-neutral-700 mb-2">How was <span class="font-bold">{{ $challenge->name }}</span>?</p>
                             <div class="flex items-center justify-between gap-3">
                                 <x-challenge.piece-rating
                                     label="Puzzle rating"
@@ -290,7 +282,7 @@
 
                         {{-- Platform rating --}}
                         <div class="mb-6">
-                            <label class="block text-sm font-semibold text-neutral-700 mb-2">And how is the overall CPC platform?</label>
+                            <p class="block text-sm font-semibold text-neutral-700 mb-2">And how is the overall CPC platform?</p>
                             <div class="flex items-center justify-between gap-3">
                                 <x-challenge.piece-rating
                                     label="Platform rating"
@@ -303,8 +295,9 @@
 
                         {{-- Title (optional) --}}
                         <div class="mb-4">
-                            <label class="block text-sm font-semibold text-neutral-700 mb-2">Headline <span class="text-neutral-400 font-normal">(optional)</span></label>
+                            <label for="completion-review-title" class="block text-sm font-semibold text-neutral-700 mb-2">Headline <span class="text-neutral-500 font-normal">(optional)</span></label>
                             <input
+                                id="completion-review-title"
                                 type="text"
                                 wire:model="reviewTitle"
                                 maxlength="120"
@@ -315,8 +308,9 @@
 
                         {{-- Feedback (optional) --}}
                         <div class="mb-6">
-                            <label class="block text-sm font-semibold text-neutral-700 mb-2">Tell us more <span class="text-neutral-400 font-normal">(optional)</span></label>
+                            <label for="completion-review-body" class="block text-sm font-semibold text-neutral-700 mb-2">Tell us more <span class="text-neutral-500 font-normal">(optional)</span></label>
                             <textarea
+                                id="completion-review-body"
                                 wire:model="reviewBody"
                                 rows="4"
                                 maxlength="2000"
@@ -329,13 +323,14 @@
                             type="button"
                             @click="submitReview()"
                             :disabled="selectedPuzzleRating === 0 || selectedPlatformRating === 0"
-                            class="btn btn-primary btn-block gap-2"
+                            class="btn btn-outline btn-block gap-2"
                         >
                             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
-                            Submit Review
+                            Submit review
                         </button>
                     </div>
-                </div>
+                </x-ui.card>
+            @endif
 
                 {{-- Thank-you state after submit --}}
                 <div
@@ -344,21 +339,21 @@
                     x-transition:enter="transition ease-out duration-500"
                     x-transition:enter-start="opacity-0 scale-95"
                     x-transition:enter-end="opacity-100 scale-100"
-                    class="max-w-md mx-auto mt-8 p-6 bg-white rounded-2xl border border-brand/30 shadow-warm"
+                    class="rounded-2xl bg-white p-6 ring-1 ring-neutral-900/10"
                 >
-                    <div class="w-14 h-14 mx-auto bg-brand/15 rounded-full flex items-center justify-center mb-3">
-                        <svg class="w-7 h-7 text-brand" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/></svg>
+                    <div class="w-14 h-14 mx-auto bg-brand rounded-full flex items-center justify-center mb-3">
+                        <svg class="w-7 h-7 text-neutral-900" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/></svg>
                     </div>
                     <h4 class="text-xl font-display font-black text-neutral-900 mb-1">Thanks for your review!</h4>
                     <p class="text-sm text-neutral-600">Your feedback helps us curate better puzzles and improve CPC.</p>
                 </div>
 
-                {{-- Social share: shown if review not pending OR just submitted --}}
-                @if(! $reviewPending)
-                    <div x-show="reviewSubmitted || true" class="mt-10 max-w-md mx-auto">
+            {{-- 4. Sharing --}}
+            @if(! $reviewPending)
+                <x-ui.card>
                         <p class="text-xs font-bold uppercase tracking-[0.2em] text-neutral-500 mb-3">Share your win</p>
                         <div class="flex flex-wrap justify-center gap-2">
-                            <button type="button" @click="copyShareLink()" class="btn btn-outline btn-sm gap-2">
+                            <button type="button" @click="copyShareLink(@js($shareUrl))" class="btn btn-outline btn-sm gap-2">
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 015.656 0l1.414 1.414a4 4 0 010 5.656l-3 3a4 4 0 01-5.656 0M10.172 13.828a4 4 0 01-5.656 0L3.1 12.414a4 4 0 010-5.656l3-3a4 4 0 015.656 0"/></svg>
                                 Copy link
                             </button>
@@ -376,47 +371,20 @@
                             </a>
                         </div>
 
-                        {{-- View profile link --}}
-                        <a href="{{ $shareUrl }}" class="block mt-4 text-xs text-neutral-500 hover:text-neutral-900 transition-colors">
-                            View your public profile →
-                        </a>
-                    </div>
-                @endif
-
-                {{-- Medal claim CTA: preserves existing behavior, shown below the review/share flow --}}
-                @if($medalRequestPending)
-                    <div class="mt-10 max-w-md mx-auto p-5 bg-white rounded-2xl border border-neutral-200 shadow-warm">
-                        <div class="flex items-start gap-3 text-left">
-                            <div class="text-3xl">🏅</div>
-                            <div>
-                                <p class="font-display font-black text-neutral-900">Claim your physical medal</p>
-                                <p class="text-sm text-neutral-600 mt-1">Confirm your shipping address and request your medal, or do it later from your dashboard.</p>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="mt-6 flex flex-col sm:flex-row justify-center gap-4">
-                        <a href="{{ route('medal-request', $enrollment) }}" class="btn btn-primary btn-lg gap-2" wire:navigate>
-                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4"/></svg>
-                            Request My Medal
-                        </a>
-                        <a href="{{ route('dashboard') }}" class="btn btn-outline btn-lg" wire:navigate>View Dashboard</a>
-                    </div>
-                @else
-                    <div class="mt-10 flex justify-center gap-4">
-                        <a href="{{ route('dashboard') }}" class="btn btn-primary btn-lg" wire:navigate>View Dashboard</a>
-                        <a href="{{ route('challenges.index') }}" class="btn btn-outline btn-lg" wire:navigate>Next Challenge</a>
-                    </div>
-                @endif
-            </div>
+                    @if($isPublic)
+                        <a href="{{ $shareUrl }}" class="mt-4 inline-flex min-h-6 items-center text-sm text-neutral-700 underline underline-offset-4 hover:text-neutral-900">View your public profile</a>
+                    @endif
+                </x-ui.card>
+            @endif
         </div>
     @else
         {{-- Needs-cleanup banner (strict_skip endgame: skipped puzzles must be revisited) --}}
         @if($needsCleanup)
-            <div class="mb-4 p-4 rounded-2xl border border-amber-300 bg-amber-50 flex items-start gap-3">
+            <div class="mb-4 p-4 rounded-2xl border-l-4 border-brand bg-white ring-1 ring-neutral-900/10 flex items-start gap-3">
                 <div class="text-2xl">⚠️</div>
                 <div>
                     <p class="font-display font-bold text-neutral-900">Some puzzles still need solving</p>
-                    <p class="text-sm text-neutral-700 mt-1">You skipped {{ $skippedCount }} puzzle(s). Solve them to complete the challenge and claim your medal. Skipped puzzles show as amber in the progress grid.</p>
+                    <p class="text-sm text-neutral-700 mt-1">You skipped {{ $skippedCount }} puzzle(s). Solve them to complete the challenge and claim your medal. Skipped puzzles are striped in the progress grid.</p>
                 </div>
             </div>
         @endif
@@ -446,7 +414,7 @@
                     style="display: none;"
                 >
                     <div class="flex items-center gap-3 px-4 py-2.5 rounded-xl bg-white/95 backdrop-blur border border-brand/40 shadow-warm-lg">
-                        <div class="w-7 h-7 flex-shrink-0 bg-brand/15 rounded-full flex items-center justify-center text-brand">
+                        <div class="w-7 h-7 flex-shrink-0 bg-brand rounded-full flex items-center justify-center text-neutral-900">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/></svg>
                         </div>
                         <div class="text-sm">
@@ -464,15 +432,15 @@
 
                     {{-- Puzzle Data Error Overlay --}}
                     <div x-show="puzzleError" x-cloak
-                         class="absolute inset-0 z-50 flex items-center justify-center bg-red-950/80 backdrop-blur-sm"
+                         class="absolute inset-0 z-50 flex items-center justify-center bg-neutral-900/80 backdrop-blur-sm"
                          style="display: none;">
                         <div class="bg-white p-8 rounded-2xl border border-neutral-200 shadow-warm-lg text-center max-w-sm w-full mx-4">
-                            <div class="w-20 h-20 mx-auto bg-red-100 rounded-full flex items-center justify-center mb-4 text-red-600">
+                            <div class="w-20 h-20 mx-auto bg-error/10 rounded-full flex items-center justify-center mb-4 text-error">
                                 <svg class="w-10 h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4.5c-.77-.833-2.694-.833-3.464 0L3.34 16.5c-.77.833.192 2.5 1.732 2.5z"/></svg>
                             </div>
                             <h3 class="text-2xl font-display font-black text-neutral-900 mb-2">Puzzle Error</h3>
                             <p class="text-neutral-600 mb-4 font-medium text-sm" x-text="puzzleErrorMessage"></p>
-                            <p class="text-xs text-neutral-400">Please contact support with the puzzle ID.</p>
+                            <p class="text-xs text-neutral-500">Please contact support with the puzzle ID.</p>
                         </div>
                     </div>
 
@@ -487,7 +455,7 @@
                          class="absolute inset-0 z-50 flex items-center justify-center bg-white/90 backdrop-blur-sm"
                          style="display: none;">
                         <div class="bg-white p-8 rounded-2xl border border-neutral-200 shadow-warm-lg text-center max-w-sm w-full mx-4">
-                            <div class="w-20 h-20 mx-auto bg-amber-100 rounded-full flex items-center justify-center mb-4 text-amber-600">
+                            <div class="w-20 h-20 mx-auto bg-neutral-100 rounded-full flex items-center justify-center mb-4 text-neutral-900">
                                 <svg class="w-10 h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
                             </div>
                             <h3 class="text-2xl font-display font-black text-neutral-900 mb-2">Reveal solution?</h3>
@@ -515,13 +483,13 @@
                          style="display: none;">
 
                         <div class="bg-white p-8 rounded-2xl border border-neutral-200 shadow-warm-lg text-center transform max-w-sm w-full mx-4">
-                            <div class="w-20 h-20 mx-auto bg-red-100 rounded-full flex items-center justify-center mb-4 text-red-600">
+                            <div class="w-20 h-20 mx-auto bg-error/10 rounded-full flex items-center justify-center mb-4 text-error">
                                 <svg class="w-10 h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M6 18L18 6M6 6l12 12"></path></svg>
                             </div>
                             <h3 class="text-3xl font-display font-black text-neutral-900 mb-2">Incorrect Move</h3>
                             <p x-show="!lastMoveError" class="text-neutral-600 mb-6 font-medium">That's not the correct follow-up in this position.</p>
                             <p x-show="lastMoveError" class="text-neutral-600 mb-6 font-medium text-sm" x-text="lastMoveError"></p>
-                            <button @click="retryMove()" class="w-full btn bg-red-500 text-white hover:bg-red-600 border-none flex items-center justify-center gap-2 h-12 text-lg">
+                            <button @click="retryMove()" class="w-full btn btn-error flex items-center justify-center gap-2 h-12 text-lg">
                                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
                                 Retry Move
                             </button>
@@ -533,7 +501,7 @@
             {{-- Sidebar / Instructions --}}
             <div class="w-full lg:w-1/3">
 
-                {{-- Puzzle themes tags — above the Your Turn card --}}
+                {{-- Puzzle themes tags — above the "Your turn" card --}}
                 <div
                     x-show="ready && !puzzleError"
                     x-cloak
@@ -556,14 +524,14 @@
 
                 <div class="rounded-2xl border border-neutral-200 bg-white shadow-warm h-full">
                     <div class="p-6">
-                        <h3 class="text-2xl font-display font-black text-neutral-900 border-l-2 border-brand pl-4">Your Turn</h3>
+                        <h3 class="text-2xl font-display font-black text-neutral-900 border-l-2 border-brand pl-4">Your turn</h3>
 
                         <div x-show="puzzleError" class="py-10 text-center">
-                            <p class="text-red-600 font-semibold">Puzzle data error</p>
+                            <p class="text-error font-semibold">Puzzle data error</p>
                             <p class="text-neutral-500 text-sm mt-2" x-text="puzzleErrorMessage"></p>
                         </div>
 
-                        <div x-show="!ready && !puzzleError" class="flex flex-col items-center justify-center py-10 text-neutral-400">
+                        <div x-show="!ready && !puzzleError" class="flex flex-col items-center justify-center py-10 text-neutral-500">
                             <svg class="w-8 h-8 animate-spin mb-3" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path></svg>
                             <span>Loading puzzle...</span>
                         </div>
@@ -574,13 +542,13 @@
                                 <span class="font-bold inline-block px-3 py-1 rounded-md"
                                       :class="playerColor === 'white' ? 'bg-brand text-neutral-900' : 'bg-neutral-900 text-white'"
                                       x-text="playerColor === 'white' ? 'White' : 'Black'">
-                                </span>.
+                                </span>
                             </p>
 
                             <template x-if="lastOpponentMove">
                                 <div class="mt-6 p-4 bg-base-200 rounded-xl border border-neutral-200">
                                     <div class="flex items-center gap-3 text-neutral-700">
-                                        <span class="w-2.5 h-2.5 rounded-full bg-red-400 inline-block animate-pulse shadow-[0_0_8px_rgba(248,113,113,0.8)]"></span>
+                                        <span class="w-2.5 h-2.5 rounded-full bg-error inline-block animate-pulse shadow-[0_0_8px_var(--color-error)]"></span>
                                         <span class="text-xs font-bold uppercase tracking-[0.2em] text-neutral-500">Opponent Played</span>
                                     </div>
                                     <div class="mt-2 font-mono text-2xl font-bold text-neutral-900 pl-6" x-text="lastOpponentMove"></div>
@@ -601,11 +569,11 @@
                                     @click="resetPuzzle()"
                                     class="btn btn-ghost border border-neutral-200"
                                 >
-                                    Reset Puzzle
+                                    Reset puzzle
                                 </button>
                             </div>
 
-                            {{-- Skip Puzzle button — strict_skip mode only --}}
+                            {{-- Skip puzzle button — strict_skip mode only --}}
                             @if($navigationMode?->allowsSkip())
                                 @php $remaining = $skipTokensRemaining ?? 0; @endphp
                                 <div class="mt-3">
@@ -613,10 +581,10 @@
                                         type="button"
                                         @click="skipCurrentPuzzle()"
                                         @if($remaining <= 0) disabled @endif
-                                        class="w-full btn btn-warning btn-outline gap-2"
+                                        class="w-full btn btn-outline gap-2"
                                     >
                                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 5l7 7-7 7M5 5l7 7-7 7"/></svg>
-                                        Skip Puzzle
+                                        Skip puzzle
                                         <span class="ml-1 badge badge-sm badge-ghost">{{ $remaining }} / {{ $skipTokensTotal }} left</span>
                                     </button>
                                     @if($remaining <= 0)
