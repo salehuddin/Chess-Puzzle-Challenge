@@ -131,15 +131,15 @@ class AdminUserPasswordResetTest extends TestCase
     {
         Livewire::actingAs($this->admin)
             ->test(EditUser::class, ['record' => $this->target->getRouteKey()])
-            ->assertActionVisible(['Password', 'sendPasswordResetLink'])
-            ->assertActionVisible(['Password', 'setUserPassword']);
+            ->assertActionVisible('sendPasswordResetLink')
+            ->assertActionVisible('setUserPassword');
     }
 
     public function test_password_actions_render_on_view_user_header(): void
     {
         Livewire::actingAs($this->admin)
             ->test(ViewUser::class, ['record' => $this->target->getRouteKey()])
-            ->assertActionVisible(['Password', 'sendPasswordResetLink'])
-            ->assertActionVisible(['Password', 'setUserPassword']);
+            ->assertActionVisible('sendPasswordResetLink')
+            ->assertActionVisible('setUserPassword');
     }
 }
