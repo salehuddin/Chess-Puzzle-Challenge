@@ -24,7 +24,7 @@ class CheckoutController extends Controller
 
         if (! Settings::isPaymentSandbox()) {
             return redirect()->route('dashboard')
-                ->with('status', 'Sandbox payments are currently disabled. Please contact support to complete your order.');
+                ->with('status', 'Online payment is not open yet. Your order has been saved.');
         }
 
         $order->load('items');
@@ -46,7 +46,7 @@ class CheckoutController extends Controller
 
         if (! Settings::isPaymentSandbox()) {
             return redirect()->route('dashboard')
-                ->with('status', 'Sandbox payments are currently disabled. Please contact support to complete your order.');
+                ->with('status', 'Online payment is not open yet. Your order has been saved.');
         }
 
         DB::transaction(function () use ($order): void {

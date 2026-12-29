@@ -13,7 +13,7 @@
             <div>
                 <span class="inline-block text-brand font-bold text-xs uppercase tracking-[0.2em] mb-3">Current Series</span>
                 <h2 class="font-display text-4xl lg:text-5xl font-black text-white">Earn These Medals</h2>
-                <p class="text-white/60 mt-2 text-lg">Each series = 100 puzzles · unique medal · digital sticker · worldwide shipping.</p>
+                <p class="text-white/60 mt-2 text-lg">Each series = its own puzzle set · unique medal · digital sticker · shipped within Malaysia.</p>
             </div>
             <a href="{{ url('/challenges') }}" class="btn bg-white text-neutral-900 hover:bg-brand hover:text-neutral-900 shrink-0 border-0 group transition-all duration-300">
                 View All Challenges
@@ -54,7 +54,7 @@
                             </span>
                         </div>
                         <div class="absolute top-3 right-4 bg-neutral-900/80 backdrop-blur-sm text-brand rounded-full px-2.5 py-0.5 text-xs font-bold">
-                            {{ $challenge->puzzles_count ?? 100 }} puzzles
+                            {{ $challenge->puzzle_count }} {{ \Illuminate\Support\Str::plural('puzzle', $challenge->puzzle_count) }}
                         </div>
                     </div>
 

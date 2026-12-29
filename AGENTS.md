@@ -117,15 +117,11 @@ Commit message style: short imperative mood (e.g. `Fix medal stock movement on f
 
 If any step fails, fix locally and push again. Do not proceed to deploy.
 
-### Deploy job
+### Deploys are manual
 
-After the `test` job passes (push to `main` only), the `deploy` job sends a
-POST to the Coolify deploy webhook (`vars.COOLIFY_DEPLOY_WEBHOOK` repo
-variable). Coolify rebuilds the Docker image from the `Dockerfile` and rolls
-the new container.
-
-If `COOLIFY_DEPLOY_WEBHOOK` is unset, the deploy job is skipped silently —
-Coolify's own auto-deploy-on-push (if enabled) handles it instead.
+CI only tests; it has no deploy job and calls no webhook. After CI passes on
+`main`, start the deployment yourself from the Coolify dashboard. Coolify
+rebuilds the Docker image from the `Dockerfile` and rolls the new container.
 
 ---
 
@@ -148,7 +144,9 @@ Production env vars are set in Coolify dashboard (not in repo). The
 - `DB_*` (auto-injected by Coolify from the linked MySQL resource)
 - `SESSION_DRIVER=database`, `CACHE_STORE=database`, `QUEUE_CONNECTION=database`
 - `LIVEWIRE_TEMPORARY_FILE_UPLOAD_DISK=livewire-tmp` (required for Filament uploads)
-- `SANDBOX_PAYMENT_MODE=true` (toggle off when Stripe goes live)
+
+Sandbox payments are not an env var: they are a toggle in Admin → Settings and
+are always off when `APP_ENV=production`.
 
 ### Watch the deploy
 
@@ -184,8 +182,8 @@ If a Filament upload 500s, check (per `DEPLOYMENT.md` §8.1 & §14):
          docker compose exec app php artisan test
          docker compose exec app ./vendor/bin/pint --test
          git add <files> && git commit -m "..." && git push origin main
-[github] CI runs (test + pint) → on pass, deploy job calls Coolify webhook
-[coolify] builds production Docker image → runs post-deploy cmd → live
+[github] CI runs (test + pint)
+[coolify] after CI passes, deploy manually: builds production Docker image → runs post-deploy cmd → live
 [verify] curl https://chesspuzzlechallenge.com/up → HTTP 200
 ```
 

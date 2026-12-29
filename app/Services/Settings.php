@@ -113,8 +113,16 @@ class Settings
         ]);
     }
 
+    /**
+     * Sandbox payments give products away for free, so they are never allowed
+     * in production, whatever is stored.
+     */
     public static function isPaymentSandbox(): bool
     {
+        if (app()->isProduction()) {
+            return false;
+        }
+
         return (bool) (self::payments()['sandbox_mode'] ?? false);
     }
 

@@ -6,7 +6,7 @@
         <meta name="csrf-token" content="{{ csrf_token() }}">
 
         <title>{{ $title ?? config('app.name', 'Chess Puzzle Challenge') }}</title>
-        <meta name="description" content="{{ $description ?? 'Solve 100 chess puzzles. Earn a custom physical medal. Shipped to your door.' }}">
+        <meta name="description" content="{{ $description ?? 'Solve a chess puzzle series. Earn a custom physical medal. Shipped within Malaysia.' }}">
 
         <link rel="preconnect" href="https://fonts.googleapis.com">
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -50,10 +50,12 @@
                            class="text-neutral-600 hover:text-primary font-medium text-sm transition-colors duration-150">
                             🏆 Hall of Fame
                         </a>
+                        @if(auth()->user()?->isStaff())
                         <a href="{{ route('docs.index') }}"
                            class="text-neutral-600 hover:text-primary font-medium text-sm transition-colors duration-150">
                             Docs
                         </a>
+                        @endif
                     </nav>
 
                     {{-- Desktop CTA --}}
@@ -103,7 +105,9 @@
                     <a href="{{ url('/challenges') }}" class="block px-3 py-2 rounded-lg text-neutral-700 hover:bg-primary/10 hover:text-primary font-medium text-sm transition-colors">Challenges</a>
                     <a href="{{ url('/challenges#bundles') }}" class="block px-3 py-2 rounded-lg text-neutral-700 hover:bg-primary/10 hover:text-primary font-medium text-sm transition-colors">Bundles</a>
                     <a href="{{ url('/hall-of-fame') }}" class="block px-3 py-2 rounded-lg text-neutral-700 hover:bg-primary/10 hover:text-primary font-medium text-sm transition-colors">🏆 Hall of Fame</a>
+                    @if(auth()->user()?->isStaff())
                     <a href="{{ route('docs.index') }}" class="block px-3 py-2 rounded-lg text-neutral-700 hover:bg-primary/10 hover:text-primary font-medium text-sm transition-colors">Docs</a>
+                    @endif
                     <div class="pt-3 border-t border-neutral-200 flex flex-col gap-2">
                         @auth
                             <a href="{{ route('dashboard') }}" class="btn btn-primary btn-sm w-full">My Dashboard →</a>
@@ -133,7 +137,7 @@
                             <span class="font-display font-bold text-xl opacity-90">Chess Puzzle <span class="text-brand">Challenge</span></span>
                         </div>
                         <p class="text-sm opacity-50 leading-relaxed">
-                            Solve 100 puzzles. Earn a custom-designed physical medal. Shipped to your door, anywhere in the world.
+                            Finish a puzzle series. Earn a custom-designed physical medal. Shipped within Malaysia.
                         </p>
                     </div>
 
@@ -144,7 +148,9 @@
                             <li><a href="{{ url('/challenges') }}" class="opacity-70 hover:opacity-100 transition-opacity">Browse Challenges</a></li>
                             <li><a href="{{ url('/challenges#bundles') }}" class="opacity-70 hover:opacity-100 transition-opacity">Bundles</a></li>
                             <li><a href="{{ url('/hall-of-fame') }}" class="opacity-70 hover:opacity-100 transition-opacity">Hall of Fame</a></li>
+                            @if(auth()->user()?->isStaff())
                             <li><a href="{{ route('docs.index') }}" class="opacity-70 hover:opacity-100 transition-opacity">Documentation</a></li>
+                            @endif
                         </ul>
                     </div>
 

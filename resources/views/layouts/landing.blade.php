@@ -6,7 +6,7 @@
         <meta name="csrf-token" content="{{ csrf_token() }}">
 
         <title>{{ $title ?? config('app.name', 'Chess Puzzle Challenge') }}</title>
-        <meta name="description" content="{{ $description ?? 'Solve 100 chess puzzles. Earn a custom physical medal. Shipped to your door.' }}">
+        <meta name="description" content="{{ $description ?? 'Solve a chess puzzle series. Earn a custom physical medal. Shipped within Malaysia.' }}">
 
         <link rel="preconnect" href="https://fonts.googleapis.com">
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -50,10 +50,12 @@
                            class="text-neutral-600 hover:text-primary font-medium text-sm transition-colors duration-150">
                             Hall of Fame
                         </a>
+                        @if($attributes->get('has-reviews'))
                         <a href="#testimonials"
                            class="text-neutral-600 hover:text-primary font-medium text-sm transition-colors duration-150">
                             Reviews
                         </a>
+                        @endif
                         <a href="#faq"
                            class="text-neutral-600 hover:text-primary font-medium text-sm transition-colors duration-150">
                             FAQ
@@ -107,7 +109,9 @@
                     <a href="{{ url('/challenges') }}" class="block px-3 py-2 rounded-lg text-neutral-700 hover:bg-primary/10 hover:text-primary font-medium text-sm transition-colors">Challenges</a>
                     <a href="{{ url('/challenges#bundles') }}" class="block px-3 py-2 rounded-lg text-neutral-700 hover:bg-primary/10 hover:text-primary font-medium text-sm transition-colors">Bundles</a>
                     <a href="{{ url('/hall-of-fame') }}" class="block px-3 py-2 rounded-lg text-neutral-700 hover:bg-primary/10 hover:text-primary font-medium text-sm transition-colors">Hall of Fame</a>
+                    @if($attributes->get('has-reviews'))
                     <a href="#testimonials" class="block px-3 py-2 rounded-lg text-neutral-700 hover:bg-primary/10 hover:text-primary font-medium text-sm transition-colors">Reviews</a>
+                    @endif
                     <a href="#faq" class="block px-3 py-2 rounded-lg text-neutral-700 hover:bg-primary/10 hover:text-primary font-medium text-sm transition-colors">FAQ</a>
                     <div class="pt-3 border-t border-neutral-200 flex flex-col gap-2">
                         @auth
@@ -138,7 +142,7 @@
                             <span class="font-display font-bold text-xl opacity-90">Chess Puzzle <span class="text-brand">Challenge</span></span>
                         </div>
                         <p class="text-sm opacity-50 leading-relaxed max-w-xs">
-                            Solve 100 puzzles. Earn a custom-designed physical medal. Shipped to your door, anywhere in the world.
+                            Finish a puzzle series. Earn a custom-designed physical medal. Shipped within Malaysia.
                         </p>
                         <p class="text-xs opacity-40 leading-relaxed mt-4">
                             Puzzles sourced from the open <a href="https://lichess.org" target="_blank" rel="noopener" class="underline hover:text-brand">Lichess</a> puzzle database.

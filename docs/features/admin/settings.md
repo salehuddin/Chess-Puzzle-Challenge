@@ -29,6 +29,8 @@ Each template has:
 - **Placeholder pills** — Click to insert dynamic variables like `{{user_name}}`, `{{challenge_name}}`, `{{order_id}}`, etc.
 - **Test Recipient** — Enter an email address and click **Send Test Email** to preview. Requires SMTP driver to be selected.
 
+**Delivery** — When the saved driver is **SMTP** and a host is set, these settings are used for all outgoing mail (password reset and lifecycle emails), replacing the server's `MAIL_*` environment values. Otherwise the environment configuration applies. Changes take effect without restarting the queue worker.
+
 ### HQ Addresses
 
 Manage headquarters / medal origin addresses used for shipping label generation and delivery calculations.
@@ -41,7 +43,7 @@ Manage headquarters / medal origin addresses used for shipping label generation 
 
 Configure the courier provider for medal shipments.
 
-- **Provider** — None (manual fulfillment), EasyParcel, or DHL.
+- **Provider** — None (manual fulfillment) or EasyParcel. DHL is not supported.
 - **Sandbox Mode** — Use the provider's test environment.
 - **EasyParcel Service ID** — Leave blank to auto-select the cheapest service.
 - **Auto-pay orders** — Pay EasyParcel orders automatically using account credit.
@@ -62,7 +64,7 @@ Configure Stripe payment processing.
 
 Configure payment behavior.
 
-- **Enable sandbox payment mode** — When enabled, users see a dummy "Pay" button instead of real Stripe processing. Use for development and demos.
+- **Enable sandbox payment mode** — When enabled, users see a dummy "Pay" button instead of real Stripe processing. Use for development and demos. It has no effect in production: the toggle is disabled and sandbox payments are always off.
 - Sandbox notice is displayed when the toggle is on.
 
 ### SEO

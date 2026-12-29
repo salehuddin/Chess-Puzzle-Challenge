@@ -13,7 +13,6 @@ Publicly accessible pages that do not require authentication.
 - [Challenge Detail Page](./features/public/challenge-detail.md)
 - [Challenge Enrollment](./features/public/challenge-enrollment.md)
 - [Bundle Enrollment](./features/public/bundle-enrollment.md)
-- [Mockups (Single Challenge)](./features/public/mockups.md)
 
 ### Authentication
 User registration, login, and password management.

@@ -57,6 +57,17 @@ class Bundle extends Model
     }
 
     /**
+     * How much less the bundle costs in MYR than its challenges bought one by
+     * one. Zero when it is not cheaper.
+     */
+    public function savingMyr(): float
+    {
+        $separately = $this->challenges->sum(fn (Challenge $challenge): float => (float) $challenge->price_myr);
+
+        return max(0.0, round($separately - (float) $this->price_myr, 2));
+    }
+
+    /**
      * Scope to only active bundles.
      */
     public function scopeActive(Builder $query): Builder

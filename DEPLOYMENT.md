@@ -8,6 +8,26 @@ This guide deploys the app to a **VPS** using **Coolify** (open-source self-host
 
 ---
 
+> ## ⚠️ ONE-TIME WARNING: before the FIRST deploy with the built-in queue worker
+>
+> Production had no queue worker, so queued jobs have been piling up in the `jobs` table. The new worker will process them **all at once**: old notifications (including emails) are sent in one burst, and old courier jobs can **book real shipments**.
+>
+> Before deploying, open the Coolify **Terminal** on the running app container and count them:
+>
+> ```bash
+> php artisan tinker --execute="echo DB::table('jobs')->count();"
+> # To see what they are:
+> php artisan tinker --execute="DB::table('jobs')->get()->countBy(fn (\$j) => json_decode(\$j->payload)->displayName)->dump();"
+> ```
+>
+> If they should not run, clear them. **This is permanent**: the jobs cannot be recovered, and any shipment that was waiting must be dispatched again from the admin panel.
+>
+> ```bash
+> php artisan queue:clear database
+> ```
+
+---
+
 ## Table of Contents
 
 1. [Architecture Overview](#1-architecture-overview)
@@ -35,7 +55,7 @@ GitHub Repo ──push──> Coolify (on VPS) ──build──> Docker Contain
                                                ├── Nginx (HTTP :80, reverse proxy to PHP-FPM)
                                                ├── PHP-FPM 8.5 (Laravel application)
                                                ├── MySQL 8 (Coolify-managed container)
-                                               └── Supervisord (process manager: nginx + php-fpm)
+                                               └── Supervisord (process manager: nginx + php-fpm + queue worker)
 ```
 
 Coolify uses **Docker** with a custom multi-stage `Dockerfile` to build a production image with PHP 8.5, nginx, and the Laravel app. It then runs the container and routes traffic via **Traefik** (built-in reverse proxy with Let's Encrypt SSL).
@@ -183,7 +203,7 @@ In **Start Commands** (Nixpacks Laravel preset handles this, but verify):
 
 ```bash
 # Nixpacks runs php-fpm automatically.
-# Queue worker and scheduler are configured in step 9.
+# The queue worker is built into the Dockerfile image (see step 7.2).
 ```
 
 ### 5.5 Verify
@@ -237,19 +257,25 @@ php artisan view:cache
 
 > These run after each successful deploy inside the app container.
 
-### 7.2 Configure a queue worker
+### 7.2 Queue worker (built into the image)
 
-In Coolify → Application → **Settings** → **Simple Dockerfile** or **Workers** section:
-
-Add a **simple worker** with:
+No separate Coolify worker is needed. The `production` stage of the `Dockerfile` runs this under supervisord, as `www-data`, in the app container:
 
 ```bash
-php artisan queue:work --tries=3 --timeout=90 --max-time=3600
+php artisan queue:work --sleep=3 --tries=1 --timeout=80 --max-time=3600
 ```
 
-This runs as a sidecar container alongside the web container, sharing the same image.
+If you previously added a Coolify worker for this app, remove it.
+
+- `--tries=1`: a failed job is not retried automatically, because a retried courier job could book a shipment twice. Check `php artisan queue:failed`, confirm with the courier that nothing was booked, then `php artisan queue:retry <id>`.
+- Courier jobs run only for Ready to Ship fulfillments, one at a time per fulfillment. The EasyParcel booking is saved on the fulfillment as soon as the order is submitted, so it is never submitted twice. If a job died after booking, the row stays Ready to Ship with a tracking number: check EasyParcel (pay the order if needed), then mark it shipped, or clear the tracking number to rebook. If the submit call itself timed out, nothing is saved: check EasyParcel before dispatching again.
+- `--timeout=80` stays below `retry_after` (90 s, `config/queue.php`).
+- The worker waits 10 s before each start, and restarts itself if it exits (for example on the first boot, before migrations have run).
+- On redeploy, supervisord gives a running job up to 90 s to finish, but Docker's own stop timeout can cut this shorter.
 
 ### 7.3 Configure the scheduler
+
+> Nothing is currently scheduled (`routes/console.php`), so you can skip this step for now.
 
 Laravel's scheduler needs a cron entry. In Coolify → Application → **Settings** → **Cron Jobs**:
 
@@ -267,7 +293,7 @@ php artisan schedule:work
 
 ### 7.4 Verify
 
-After deploying, check the Coolify **Logs** tab for the worker container — you should see it waiting for jobs. Trigger a CSV import in the admin panel to confirm the queue picks it up.
+After deploying, check the app container's Coolify **Logs** tab: supervisord should report the `queue` program as running, and each processed job is logged there. Then confirm the `jobs` table drains (see the warning at the top for the count command).
 
 ---
 
@@ -301,13 +327,14 @@ STRIPE_WEBHOOK_SECRET=<whsec_...>
 ### Optional (for this app)
 
 ```env
-# Enable sandbox payment mode for staging
-SANDBOX_PAYMENT_MODE=true
-
 # GeoIP (for PPP pricing)
 # If using MaxMind, set the license key
 MAXMIND_LICENSE_KEY=
 ```
+
+> **Email:** `MAIL_MAILER=log` (the default set by `deploy-coolify.ps1`) sends nothing. To send real mail, set **Admin → Settings → Email / SMTP** to driver **SMTP** with a host; these saved settings then override the `MAIL_*` variables for all mail, in web requests and the queue worker (no restart needed). Port 465 uses implicit TLS. Any other driver, or a blank host, leaves the `MAIL_*` environment configuration in charge. The saved password is read at runtime, so `php artisan config:cache` does not store it.
+
+> **Payments:** sandbox payments never work in production (`APP_ENV=production`). `SettingsSeeder`, which runs after each deploy, only creates settings that are missing; it does not overwrite values saved in the admin panel.
 
 ### 8.1 Filament / Editor.js File Uploads (REQUIRED)
 
@@ -641,7 +668,7 @@ Ensure the MySQL database is linked to the app (step 6.2) and `DB_*` env vars ar
 ### Queue worker not processing jobs
 
 1. Check `QUEUE_CONNECTION=database` is set.
-2. Confirm the worker container is running (Coolify → Logs → worker).
+2. Confirm the `queue` program is running (app container → Coolify → Logs). The worker is part of the app container, not a separate one.
 3. Run `php artisan queue:failed` to see failed jobs.
 
 ### CSS/JS not loading (404)
@@ -706,8 +733,8 @@ An autonomous agent can run these in order. Each step is verifiable.
 [ ] 9. Create MySQL database resource; link to app
 [ ] 10. Set environment variables (APP_KEY, APP_URL, DB_*, STRIPE_*)
 [ ] 11. Set post-deployment command: migrate --force, storage:link, config:cache
-[ ] 12. Add queue worker: php artisan queue:work --tries=3
-[ ] 13. Add scheduler: php artisan schedule:work
+[ ] 12. Queue worker: nothing to add (built into the image)
+[ ] 13. Scheduler: nothing to add (no scheduled tasks yet)
 [ ] 14. Deploy; verify build logs are green
 [ ] 15. Run: php artisan db:seed --class=RolesSeeder --force
 [ ] 16. Create admin user via tinker

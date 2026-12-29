@@ -20,6 +20,7 @@ use Filament\Tables\Filters\Filter;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 
 class FulfillmentQueue extends Page implements HasSchemas, HasTable
 {
@@ -143,6 +144,7 @@ class FulfillmentQueue extends Page implements HasSchemas, HasTable
                     ->label('Dispatch Shipment')
                     ->icon('heroicon-o-paper-airplane')
                     ->color('primary')
+                    ->visible(fn (Fulfillment $record): bool => $record->status === 'ready_to_ship')
                     ->requiresConfirmation()
                     ->modalHeading('Dispatch shipment?')
                     ->modalDescription('This will queue a courier job for this fulfillment.')
@@ -169,23 +171,22 @@ class FulfillmentQueue extends Page implements HasSchemas, HasTable
                         ->color('primary')
                         ->requiresConfirmation()
                         ->modalHeading('Dispatch selected shipments?')
-                        ->modalDescription('This will queue courier jobs for all selected fulfillments.')
-                        ->action(function (Builder $query): void {
-                            $count = 0;
+                        ->modalDescription('This will queue courier jobs for the selected fulfillments that are ready to ship.')
+                        ->action(function (Collection $records): void {
+                            $ready = $records->where('status', 'ready_to_ship');
 
-                            $query->chunkById(100, function (iterable $records) use (&$count): void {
-                                foreach ($records as $record) {
-                                    ProcessCourierShipmentJob::dispatch($record->id);
-                                    $count++;
-                                }
-                            });
+                            $ready->each(fn (Fulfillment $record) => ProcessCourierShipmentJob::dispatch($record->id));
+
+                            $skipped = $records->count() - $ready->count();
 
                             Notification::make()
                                 ->title('Shipments queued')
-                                ->body("{$count} fulfillment(s) queued for courier dispatch.")
+                                ->body("{$ready->count()} fulfillment(s) queued for courier dispatch."
+                                    .($skipped > 0 ? " {$skipped} skipped (not ready to ship)." : ''))
                                 ->success()
                                 ->send();
-                        }),
+                        })
+                        ->deselectRecordsAfterCompletion(),
                 ]),
             ]);
     }

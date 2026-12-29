@@ -22,9 +22,9 @@
                 'step' => '01',
                 'icon' => '🎯',
                 'title' => 'Choose Your Series',
-                'desc' => "Pick by difficulty (Beginner → Advanced) and tactical theme. Each series is 100 hand-curated puzzles from the Lichess database — filtered by rating, theme, and length.",
+                'desc' => "Pick by difficulty (Beginner → Advanced) and tactical theme. Each series is a set of hand-curated puzzles from the Lichess database — filtered by rating, theme, and length.",
                 'features' => [
-                    ['♟', 'Filter by rating band — 800 to 2000+'],
+                    ['♟', 'Choose your level: Beginner to Advanced'],
                     ['🎯', 'Tactical themes: forks, pins, endgames'],
                     ['📦', 'Mix-and-match multiple series in bundles'],
                 ],
@@ -33,12 +33,12 @@
             [
                 'step' => '02',
                 'icon' => '♟',
-                'title' => 'Solve 100 Puzzles',
-                'desc' => "Play directly in your browser. Progress autosaves to localStorage — close the tab, pick up exactly where you left off. Undo and reset freely, no penalties.",
+                'title' => 'Solve Every Puzzle',
+                'desc' => "Play directly in your browser. Solved puzzles are saved to your account, and a half-finished puzzle is kept in your browser for up to a day. Undo and reset freely, no penalties.",
                 'features' => [
                     ['↩', 'Undo and reset without penalty'],
                     ['💡', 'Visual hint highlights the piece to move'],
-                    ['💾', 'Progress saved in your browser'],
+                    ['💾', 'Solved puzzles saved to your account'],
                 ],
                 'mockup' => 'puzzle-player',
             ],
@@ -46,7 +46,7 @@
                 'step' => '03',
                 'icon' => '✦',
                 'title' => 'Unlock Your Digital Sticker',
-                'desc' => "The moment you finish puzzle #100, a unique sticker drops into your Hall of Fame — instantly. A permanent record of the tactical theme you just mastered.",
+                'desc' => "The moment you finish the last puzzle, a unique sticker drops into your Hall of Fame — instantly. A permanent record of the series you finished.",
                 'features' => [
                     ['⚡', 'Instant sticker unlock on completion'],
                     ['🖼', 'Hall of Fame collection grows with each series'],
@@ -58,9 +58,9 @@
                 'step' => '04',
                 'icon' => '🏅',
                 'title' => 'Earn Your Physical Medal',
-                'desc' => "Claim your medal in-app. We custom-make and ship it worldwide. Each medal is a unique design tied to the series you completed — a real trophy for your real wall.",
+                'desc' => "Claim your medal in-app. We custom-make it and ship it within Malaysia. Each medal is a unique design tied to the series you completed — a real trophy for your real wall.",
                 'features' => [
-                    ['🌍', 'Worldwide shipping — 80+ countries'],
+                    ['🌍', 'Shipped within Malaysia'],
                     ['🏛', 'Custom-designed medals per series'],
                     ['📦', 'Tracking number emailed when shipped'],
                 ],

@@ -23,7 +23,7 @@
                                 🏅
                             </div>
                             <div class="text-center mt-4">
-                                <div class="font-display font-bold text-sm">Winter 2026 Medal</div>
+                                <div class="font-display font-bold text-sm">Finisher Medal</div>
                                 <div class="text-white/50 text-xs mt-0.5">Custom-designed</div>
                             </div>
                         </div>
@@ -49,13 +49,13 @@
                     A real medal.<br>A permanent sticker.
                 </h2>
                 <p class="text-white/70 text-lg leading-relaxed mb-8 max-w-lg">
-                    Finish all 100 puzzles and your digital sticker unlocks instantly — collected in your Hall of Fame forever. Then we custom-make and ship your physical medal worldwide. Real proof of real mastery.
+                    Finish every puzzle in a series and your digital sticker unlocks instantly — collected in your Hall of Fame forever. Then we custom-make and ship your physical medal within Malaysia. Hints are allowed — finish the series and the medal is yours.
                 </p>
 
                 <div class="space-y-4 mb-8">
                     @foreach([
-                        ['⚡', 'Instant digital unlock', 'Sticker appears in your Hall of Fame the moment you finish puzzle #100'],
-                        ['🌍', 'Worldwide medal shipping', 'We ship to 80+ countries with courier tracking'],
+                        ['⚡', 'Instant digital unlock', 'Sticker appears in your Hall of Fame the moment you finish the last puzzle'],
+                        ['🌍', 'Medal shipping', 'Shipped within Malaysia with courier tracking'],
                         ['🏆', 'Build your collection', 'Every completed series adds a unique medal + sticker to your trophy case'],
                     ] as $feature)
                         <div class="flex items-start gap-4 group">

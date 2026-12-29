@@ -46,8 +46,8 @@
                     <p class="mt-1 font-display text-lg font-black text-neutral-900">Design</p>
                 </div>
                 <div>
-                    <p class="text-xs font-bold uppercase tracking-widest text-neutral-500">Free</p>
-                    <p class="mt-1 font-display text-lg font-black text-neutral-900">Shipping</p>
+                    <p class="text-xs font-bold uppercase tracking-widest text-neutral-500">Limited</p>
+                    <p class="mt-1 font-display text-lg font-black text-neutral-900">Stock</p>
                 </div>
             </div>
         </div>
@@ -75,9 +75,9 @@
             @endif
 
             <div class="mt-8 rounded-2xl bg-white p-5 shadow-warm ring-1 ring-neutral-900/10">
-                <p class="text-sm font-bold text-neutral-900">Hand-crafted and shipped with care.</p>
+                <p class="text-sm font-bold text-neutral-900">Custom designed, in limited stock.</p>
                 <p class="mt-1 text-sm leading-relaxed text-neutral-600">
-                    Each medal is produced in small batches. Once you've finished the challenge, your medal is dispatched from our fulfillment center with tracked shipping to your door.
+                    We keep a limited number of each medal and restock over time. Once you've finished the challenge and requested your medal, we send it from our warehouse and email you the tracking number.
                 </p>
             </div>
         </div>

@@ -27,14 +27,16 @@ The table displays fulfillments filtered to `Ready to Ship` and `Shipped` status
 
 ### Per Row
 
-- **Dispatch Shipment** — Queues a `ProcessCourierShipmentJob` for the fulfillment. Requires confirmation. Use this when a medal is packed and ready to hand off to the courier.
+- **Dispatch Shipment** — Queues a `ProcessCourierShipmentJob` for the fulfillment. Requires confirmation. Shown only for Ready to Ship rows. Use this when a medal is packed and ready to hand off to the courier.
 - **Open Fulfillment** — Opens the full fulfillment edit page where you can add tracking details, update status, etc.
 
 ### Bulk Actions
 
 Select multiple rows using the checkboxes, then:
 
-- **Dispatch Selected** — Queues courier jobs for all selected fulfillments at once. Requires confirmation.
+- **Dispatch Selected** — Queues courier jobs for the selected Ready to Ship fulfillments; others are skipped. Requires confirmation.
+
+A courier job never books twice: if a row already has a tracking number it is left alone and a warning is logged. Check the courier account, then mark it shipped or clear the tracking number to rebook.
 
 ## Workflow
 

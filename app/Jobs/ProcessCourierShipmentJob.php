@@ -11,6 +11,7 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Throwable;
@@ -23,6 +24,11 @@ class ProcessCourierShipmentJob implements ShouldQueue
     use SerializesModels;
 
     /**
+     * Never retried: a second attempt could book a second real shipment.
+     */
+    public int $tries = 1;
+
+    /**
      * Create a new job instance.
      */
     public function __construct(
@@ -30,15 +36,54 @@ class ProcessCourierShipmentJob implements ShouldQueue
     ) {}
 
     /**
+     * How long the booking claim lasts if the worker is killed mid-job. Must
+     * stay longer than the worker timeout (80s).
+     */
+    private const LOCK_SECONDS = 180;
+
+    /**
      * Execute the job.
      */
     public function handle(): void
+    {
+        // Only one job at a time may work on a fulfillment, so two jobs can
+        // never both book a courier.
+        $lock = Cache::lock("courier-shipment:{$this->fulfillmentId}", self::LOCK_SECONDS);
+
+        if (! $lock->get()) {
+            Log::info('ProcessCourierShipmentJob: Another job is already processing this fulfillment.', [
+                'fulfillment_id' => $this->fulfillmentId,
+            ]);
+
+            return;
+        }
+
+        try {
+            $this->process();
+        } finally {
+            $lock->release();
+        }
+    }
+
+    /**
+     * Read the fulfillment (only after the lock is held) and dispatch it.
+     */
+    protected function process(): void
     {
         $fulfillment = Fulfillment::with(['enrollment.user', 'enrollment.challenge'])->find($this->fulfillmentId);
 
         if (! $fulfillment) {
             Log::warning('ProcessCourierShipmentJob: Fulfillment not found.', [
                 'fulfillment_id' => $this->fulfillmentId,
+            ]);
+
+            return;
+        }
+
+        if ($fulfillment->status !== 'ready_to_ship') {
+            Log::info('ProcessCourierShipmentJob: Skipped, fulfillment is not ready to ship.', [
+                'fulfillment_id' => $fulfillment->id,
+                'status' => $fulfillment->status,
             ]);
 
             return;
@@ -53,9 +98,18 @@ class ProcessCourierShipmentJob implements ShouldQueue
                 'fulfillment_id' => $fulfillment->id,
             ]);
 
-            $fulfillment->update([
-                'courier' => 'manual',
-                'status' => 'ready_to_ship',
+            if (blank($fulfillment->courier)) {
+                $fulfillment->update(['courier' => 'manual']);
+            }
+
+            return;
+        }
+
+        if (filled($fulfillment->tracking_number)) {
+            Log::warning('ProcessCourierShipmentJob: A booking or tracking number already exists, not booking again. Check the courier account, then mark it shipped, or clear the tracking number to rebook.', [
+                'fulfillment_id' => $fulfillment->id,
+                'courier' => $fulfillment->courier,
+                'tracking_number' => $fulfillment->tracking_number,
             ]);
 
             return;
@@ -72,7 +126,7 @@ class ProcessCourierShipmentJob implements ShouldQueue
         try {
             $result = match ($provider) {
                 'easyparcel' => $this->dispatchEasyParcel($fulfillment, $courier, $hq),
-                'dhl' => $this->dispatchDhl($fulfillment, $courier, $hq),
+                'dhl' => throw new \RuntimeException('DHL dispatch is not supported. Choose EasyParcel or None in Admin > Settings > Courier.'),
                 default => throw new \InvalidArgumentException("Unsupported courier provider: {$provider}"),
             };
 
@@ -194,6 +248,20 @@ class ProcessCourierShipmentJob implements ShouldQueue
         $trackingNumber = $parcelNumber;
         $trackingUrl = 'https://www.easyparcel.com/en-my/tracking/?no='.$parcelNumber;
 
+        // Record the booking before paying: if this job dies from here on, a
+        // later run sees it and does not submit a second order.
+        $fulfillment->update([
+            'courier' => 'easyparcel',
+            'tracking_number' => $parcelNumber ?: $orderNumber,
+            'tracking_url' => $trackingUrl,
+        ]);
+
+        Log::info('ProcessCourierShipmentJob: EasyParcel order submitted.', [
+            'fulfillment_id' => $fulfillment->id,
+            'order_number' => $orderNumber,
+            'parcel_number' => $parcelNumber,
+        ]);
+
         if ((bool) ($courier['auto_pay'] ?? false)) {
             $payResponse = $service->payOrder($orderNumber);
             $payResult = $payResponse['result'][0] ?? null;
@@ -217,27 +285,6 @@ class ProcessCourierShipmentJob implements ShouldQueue
             'order_number' => $orderNumber,
             'parcel_number' => $parcelNumber,
             'service_id' => $serviceId,
-        ];
-    }
-
-    /**
-     * Dispatch a shipment via DHL (stub).
-     *
-     * @return array<string, mixed>
-     */
-    protected function dispatchDhl(Fulfillment $fulfillment, array $courier, array $hq): array
-    {
-        Log::info('ProcessCourierShipmentJob: DHL dispatch stub executed.', [
-            'fulfillment_id' => $fulfillment->id,
-            'sandbox' => $courier['sandbox_mode'] ?? false,
-            'hq' => $hq['name'] ?? null,
-        ]);
-
-        $trackingNumber = 'DHL'.strtoupper(uniqid());
-
-        return [
-            'tracking_number' => $trackingNumber,
-            'tracking_url' => 'https://www.dhl.com/us-en/home/tracking/tracking-express.html?submit=1&tracking-id='.$trackingNumber,
         ];
     }
 

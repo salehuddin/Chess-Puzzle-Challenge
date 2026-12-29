@@ -17,7 +17,7 @@
             Ready to Earn Your<br>First Medal?
         </h2>
         <p class="reveal text-neutral-900/70 text-lg lg:text-xl leading-relaxed mb-10 max-w-2xl mx-auto" style="--reveal-delay: 200ms;">
-            Join over 1,200 chess enthusiasts who are solving puzzles and building their trophy case — one medal at a time.
+            Solve puzzles and build your trophy case — one medal at a time.
         </p>
         <div class="reveal flex flex-col sm:flex-row gap-3 justify-center" style="--reveal-delay: 300ms;">
             @auth

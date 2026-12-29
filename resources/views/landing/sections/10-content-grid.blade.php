@@ -17,13 +17,14 @@
 
             {{-- Card 1: Bundles (or generic CTA if no live bundles) --}}
             @if($bundles->isNotEmpty())
+                @php $bestSaving = $bundles->max(fn ($bundle) => $bundle->savingMyr()); @endphp
                 <a href="{{ url('/challenges#bundles') }}" class="reveal group bg-neutral-900 text-white rounded-3xl p-8 hover:-translate-y-2 transition-all duration-400 ring-1 ring-neutral-900 hover:ring-brand/40 block relative overflow-hidden"
                    style="--reveal-delay: 0ms;">
                     <div class="absolute bottom-0 right-0 w-32 h-32 bg-brand/10 rounded-full blur-3xl group-hover:bg-brand/20 transition-colors"></div>
                     <div class="relative">
                         <div class="w-12 h-12 rounded-2xl bg-brand text-neutral-900 flex items-center justify-center text-2xl mb-4 group-hover:scale-110 group-hover:rotate-6 transition-transform">🎁</div>
                         <h3 class="font-display text-2xl font-black mb-1">Bundles</h3>
-                        <p class="text-white/60 text-sm mb-4 leading-relaxed">Multiple series, one purchase — save up to 25%.</p>
+                        <p class="text-white/60 text-sm mb-4 leading-relaxed">Multiple series, one purchase{{ $bestSaving > 0 ? ' — save up to MYR '.number_format($bestSaving, 2) : '' }}.</p>
                         <div class="text-brand font-bold text-sm flex items-center gap-1 group-hover:gap-2 transition-all">Explore bundles →</div>
                     </div>
                 </a>
@@ -32,7 +33,7 @@
                    style="--reveal-delay: 0ms;">
                     <div class="w-12 h-12 rounded-2xl bg-brand text-neutral-900 flex items-center justify-center text-2xl mb-4 group-hover:scale-110 group-hover:rotate-6 transition-transform">🎁</div>
                     <h3 class="font-display text-2xl font-black mb-1">Bundles</h3>
-                    <p class="text-white/60 text-sm mb-4 leading-relaxed">Combine multiple series and save — coming soon.</p>
+                    <p class="text-white/60 text-sm mb-4 leading-relaxed">Multiple series in one purchase — coming soon.</p>
                     <div class="text-brand font-bold text-sm flex items-center gap-1 group-hover:gap-2 transition-all">Learn more →</div>
                 </a>
             @endif
@@ -72,7 +73,9 @@
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-6">
                         <div>
                             <div class="flex items-center gap-2 mb-2">
-                                <span class="bg-brand text-neutral-900 text-xs font-black px-2 py-0.5 rounded uppercase tracking-wider">Save More</span>
+                                @if($bundles->first()->savingMyr() > 0)
+                                    <span class="bg-brand text-neutral-900 text-xs font-black px-2 py-0.5 rounded uppercase tracking-wider">Save MYR {{ number_format($bundles->first()->savingMyr(), 2) }}</span>
+                                @endif
                                 <span class="text-xs text-neutral-400 font-semibold uppercase tracking-wider">Featured Bundle</span>
                             </div>
                             <h3 class="font-display text-2xl font-black text-neutral-900 mb-1">{{ $bundles->first()->name }}</h3>

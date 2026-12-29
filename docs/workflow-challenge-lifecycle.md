@@ -15,8 +15,8 @@ page**.
 | # | Activity | Who | Page |
 | :-: | :--- | :--- | :--- |
 | 0.1 | Register / confirm an admin account | Admin | `/register` → `/admin/login` |
-| 0.2 | Configure payment mode (sandbox on/off) — `SANDBOX_PAYMENT_MODE` | Admin | `.env` / Coolify env |
-| 0.3 | Configure courier provider (none / EasyParcel / DHL), API keys, HQ address, parcel defaults | Admin | Admin → **Settings** (`app/Filament/Pages/Settings.php`) |
+| 0.2 | Configure payment mode (sandbox on/off; always off in production) | Admin | Admin → Settings → Payments |
+| 0.3 | Configure courier provider (none / EasyParcel), API keys, HQ address, parcel defaults | Admin | Admin → **Settings** (`app/Filament/Pages/Settings.php`) |
 
 ---
 
@@ -90,7 +90,7 @@ record is created (status `pending`), and a pending **Review** row is created.
 | 5.2 | Address saved → fulfillment moves **pending → ready_to_ship** (reserves stock) | Player (auto) | `/medal-request/{enrollment}` |
 | 5.3 | Review / work the fulfillment queue (ready-to-ship & shipped) | Admin / Fulfillment / Editor | Admin → **Operations → Fulfillment Queue** (`FulfillmentQueue`) |
 | 5.4 | Dispatch one or many shipments → queues a courier job | Admin / Fulfillment / Editor | **Fulfillment Queue → Dispatch Shipment / Dispatch Selected** |
-| 5.5 | Courier job creates tracking (EasyParcel/DHL) → fulfillment **shipped**; medal stock **decremented** | System (queue; `ProcessCourierShipmentJob`) | background (`app/Jobs/ProcessCourierShipmentJob.php`) |
+| 5.5 | Courier job creates tracking (EasyParcel) → fulfillment **shipped**; medal stock **decremented** | System (queue; `ProcessCourierShipmentJob`) | background (`app/Jobs/ProcessCourierShipmentJob.php`) |
 | 5.6 | Manually update courier / tracking # / URL if no courier provider | Admin / Fulfillment / Editor | **Fulfillment Queue → Open Fulfillment**, or **Fulfillments → edit** |
 | 5.7 | Mark shipment **delivered** | Admin / Fulfillment / Editor | **Fulfillments → edit**, or **Challenges → [challenge] → Medal Status** (inline) |
 | 5.8 | Manage medal inventory: restock, adjust, view movement history | Admin / Fulfillment | Admin → **Operations → Medal Inventory** (`MedalInventory`) |
@@ -176,7 +176,7 @@ auto-behaviour), **triggers** (events, queued jobs, browser events), **in-app no
 | 4.7 | **Enrollment completed** | `PuzzlePlayer::finalizeIfEligible()` in a DB transaction: enrollment `completed` + `completed_at`, **Sticker unlocked**, **Fulfillment created** (`pending`), **Review created** (`pending`) | Player receives one merged **Challenge completed** notification covering sticker, medal request, and review availability | `EnrollmentObserver::updated` → `ChallengeCompletedNotification` | ✅ `challenge_completion` template | Shows in User Activity Timeline (`Completed …`, `Medal/sticker unlocked …`) |
 | 5.1–5.2 | Medal request / address | DB transaction sets fulfillment `ready_to_ship` + address snapshot (optionally saves to profile) | Browser toast via Livewire event `medal-requested`; staff receive **Medal request ready to ship** in Filament | Livewire event `medal-requested`; `FulfillmentObserver::created/updated` → `MedalRequestReadyNotification` | ✅ `medal_request_ready` template for `super_admin` / `fulfillment` | — |
 | 5.3–5.4 | Dispatch shipment(s) | Bulk/record action queues courier job | Filament "Shipment queued" toast | `ProcessCourierShipmentJob::dispatch()` (queued) | — | — |
-| 5.5 | **Courier dispatch (async)** | Job calls EasyParcel/DHL; on success sets fulfillment `shipped` + `shipped_at` + tracking, and **decrements medal stock** via `MedalInventoryService::decrementForShipment` | Player receives **Medal shipped** notification with tracking destination | `ProcessCourierShipmentJob` runs in queue; `FulfillmentObserver::updated` → `MedalShippedNotification`; failure logged and rethrown | ✅ `medal_shipped` template | Appears in User Activity Timeline (`Medal shipped …`); stock movement recorded |
+| 5.5 | **Courier dispatch (async)** | Job calls EasyParcel; on success sets fulfillment `shipped` + `shipped_at` + tracking, and **decrements medal stock** via `MedalInventoryService::decrementForShipment` | Player receives **Medal shipped** notification with tracking destination | `ProcessCourierShipmentJob` runs in queue; `FulfillmentObserver::updated` → `MedalShippedNotification`; failure logged and rethrown | ✅ `medal_shipped` template | Appears in User Activity Timeline (`Medal shipped …`); stock movement recorded |
 | 5.6–5.7 | Manual tracking update / deliver | Inline edit sets courier/#/URL; `status` → `delivered` sets `delivered_at` | Filament toast on errors; player receives **Medal delivered** notification | `FulfillmentObserver::updated` → `MedalDeliveredNotification` | ✅ `medal_delivered` template | Appears in User Activity Timeline (`Medal delivered …`) |
 | 5.8 | Restock / adjust inventory | `MedalInventoryService` records a `MedalStockMovement` (initial/restock/adjustment/return) in a DB transaction | Filament "Stock restocked"/"Stock adjusted" toast; movements modal | — | — | Movement is logged to `medal_stock_movements` with actor |
 | 5.9 | Inline medal status per challenge | Inline dropdown updates fulfillment status/delivered timestamp | Filament toast when no fulfillment | — | — | — |

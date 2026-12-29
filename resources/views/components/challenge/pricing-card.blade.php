@@ -47,7 +47,7 @@
         $status === 'active'    => "Continue solving puzzles where you left off.",
         $status === 'completed' => "You've conquered all puzzles and earned the sticker. Track your medal shipment or browse more challenges.",
         $status === 'pending'   => 'Your enrollment was created. Complete payment to unlock the puzzles.',
-        default                 => 'Create an account or sign in to enroll. Admin users can enroll instantly without payment.',
+        default                 => 'Create an account or sign in to enroll.',
     };
 
     $eyebrow = $status ? 'Enrollment' : 'Get Started';

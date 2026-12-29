@@ -7,6 +7,7 @@ use App\Models\Order;
 use App\Models\Puzzle;
 use App\Models\User;
 use App\Services\Settings;
+use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
 use Tests\TestCase;
@@ -103,5 +104,45 @@ class SandboxCheckoutFlowTest extends TestCase
         $this->actingAs($user)
             ->get('/checkout/'.Order::first()->id)
             ->assertRedirectToRoute('dashboard');
+    }
+
+    public function test_sandbox_payment_is_impossible_in_production(): void
+    {
+        $user = User::factory()->create();
+        $challenge = Challenge::factory()->create([
+            'price_usd' => 10,
+            'is_active' => true,
+        ]);
+        $originalEnv = $this->app['env'];
+
+        try {
+            $this->app['env'] = 'production';
+            // CSRF is only skipped automatically in the testing environment.
+            $this->withoutMiddleware(PreventRequestForgery::class);
+
+            $this->assertFalse(Settings::isPaymentSandbox());
+
+            $this->actingAs($user)
+                ->get("/challenges/{$challenge->slug}/enroll")
+                ->assertRedirectToRoute('dashboard')
+                ->assertSessionHas('status', 'Your order has been saved, but online payment is not open yet.');
+
+            $order = Order::firstOrFail();
+
+            $this->actingAs($user)
+                ->get("/checkout/{$order->id}")
+                ->assertRedirectToRoute('dashboard');
+
+            $this->actingAs($user)
+                ->post("/checkout/{$order->id}/pay")
+                ->assertRedirectToRoute('dashboard')
+                ->assertSessionHas('status', 'Online payment is not open yet. Your order has been saved.');
+
+            $this->assertSame('pending', $order->refresh()->status);
+            $this->assertNull($order->paid_at);
+            $this->assertDatabaseCount('enrollments', 0);
+        } finally {
+            $this->app['env'] = $originalEnv;
+        }
     }
 }

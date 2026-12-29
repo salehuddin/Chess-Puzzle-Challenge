@@ -22,9 +22,9 @@
     $placeholderFaqs = [
         ['question' => 'How do I start the challenge?', 'answer' => 'Once you enroll, your puzzles unlock immediately. Open the first puzzle from your dashboard and start solving.'],
         ['question' => 'How long do I have to finish?', 'answer' => 'There is no time limit. Take a week or take a year — your enrollment stays open until you complete every puzzle.'],
-        ['question' => 'When will I receive my medal?', 'answer' => 'Your physical medal is dispatched within 3-5 business days of completing the final puzzle. You will receive a tracking link by email.'],
+        ['question' => 'When will I receive my medal?', 'answer' => 'Once you solve the final puzzle, you can request your medal and we will send it from our warehouse. You will receive a tracking number by email when it ships.'],
         ['question' => 'Can I replay puzzles I have already solved?', 'answer' => 'Yes. Once a puzzle is solved it stays accessible from your progress page. You can revisit it any time for practice.'],
-        ['question' => 'What happens if I get stuck on a puzzle?', 'answer' => 'Each puzzle includes hint options. You can also revisit earlier puzzles or reach out in our community forum for guidance.'],
+        ['question' => 'What happens if I get stuck on a puzzle?', 'answer' => 'Use the hint button to highlight the piece to move, or undo and reset to try again. You can also revisit earlier puzzles.'],
     ];
 
     $enrollUrl    = route('challenges.enroll', ['challenge' => $challenge], absolute: false);

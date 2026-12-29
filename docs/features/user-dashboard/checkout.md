@@ -14,7 +14,7 @@ The checkout page handles payment for challenge and bundle purchases. It's where
 ## Payment Methods
 
 - **Stripe** — Real card processing. Requires Stripe to be configured in Settings.
-- **Sandbox Mode** — A dummy "Pay" button for development and demos. No real money is charged. Enabled/disabled in Settings → Payments.
+- **Sandbox Mode** — A dummy "Pay" button for development and demos. No real money is charged. Enabled/disabled in Settings → Payments. Never available in production; while it is off, buyers are told online payment is not open yet.
 
 ## Order Summary
 

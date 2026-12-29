@@ -19,7 +19,7 @@
                         <div class="bg-white rounded-xl ring-1 ring-neutral-900/5 p-3 flex flex-col justify-between">
                             <span class="text-xs font-bold text-neutral-700">{{ $card }}</span>
                             <div class="flex items-center gap-1 mt-2">
-                                <span class="text-[10px] bg-brand text-neutral-900 px-1.5 py-0.5 rounded font-bold">100</span>
+                                <span class="text-[10px] bg-brand text-neutral-900 px-1.5 py-0.5 rounded font-bold">♟</span>
                                 <span class="text-[10px] text-neutral-400">puzzles</span>
                             </div>
                         </div>
@@ -36,7 +36,7 @@
                     @endfor
                 </div>
                 <div class="flex-1 flex flex-col justify-center gap-2">
-                    <div class="text-xs font-bold text-neutral-400 uppercase">Puzzle 47 / 100</div>
+                    <div class="text-xs font-bold text-neutral-400 uppercase">Sample puzzle</div>
                     <div class="w-full h-2 bg-neutral-200 rounded-full overflow-hidden">
                         <div class="h-full bg-brand" style="width: 47%"></div>
                     </div>
@@ -65,7 +65,7 @@
                     <div class="w-28 h-28 mx-auto rounded-full bg-brand flex items-center justify-center text-5xl shadow-warm-lg ring-4 ring-white/10">
                         🏅
                     </div>
-                    <div class="text-white font-display font-bold text-lg mt-4">Ultimate Winter 2026</div>
+                    <div class="text-white font-display font-bold text-lg mt-4">Finisher Medal</div>
                     <div class="text-white/60 text-xs mt-1">Custom physical medal</div>
                 </div>
             </div>

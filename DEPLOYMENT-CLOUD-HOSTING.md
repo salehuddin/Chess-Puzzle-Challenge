@@ -217,16 +217,13 @@ CACHE_STORE=database
 QUEUE_CONNECTION=database
 FILESYSTEM_DISK=local
 
-# Sandbox payment mode (no real Stripe charges)
-SANDBOX_PAYMENT_MODE=true
-
 # Stripe test keys (only needed if testing non-sandbox checkout)
 STRIPE_KEY=
 STRIPE_SECRET=
 STRIPE_WEBHOOK_SECRET=
 ```
 
-> **For pure testing**, `SANDBOX_PAYMENT_MODE=true` lets you "pay" without Stripe. Leave Stripe keys empty.
+> **For pure testing**, turn on **Enable sandbox payment mode** in Admin → Settings to "pay" without Stripe (no env var; it only works when `APP_ENV` is not `production`). Leave Stripe keys empty.
 
 ### Step 9 — Run migrations and seeders
 
@@ -376,7 +373,7 @@ If you used hPanel's Git integration (Step 5, Option B), you can enable **auto-d
 [ ] 6. npm ci && npm run build (or build locally + upload public/build/)
 [ ] 7. hPanel: set document root to the Laravel public/ folder
 [ ] 8. cp .env.example .env && php artisan key:generate
-[ ] 9. Edit .env: DB credentials, APP_URL, SANDBOX_PAYMENT_MODE=true
+[ ] 9. Edit .env: DB credentials, APP_URL
 [ ] 10. php artisan migrate --force
 [ ] 11. php artisan storage:link
 [ ] 12. php artisan db:seed --class=RolesSeeder --force

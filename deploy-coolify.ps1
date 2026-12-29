@@ -204,7 +204,7 @@ if ($DryRun) {
         name             = $APP_NAME
         description      = "Chess Puzzle Challenge Laravel application"
         dockerfile_location = "/Dockerfile"
-        is_auto_deploy_enabled = $true
+        is_auto_deploy_enabled = $false
         is_force_https_enabled = $true
         instant_deploy   = $false
     }
@@ -252,7 +252,6 @@ $envVars = @(
     @{ key = "QUEUE_CONNECTION";         value = "database" }
     @{ key = "CACHE_STORE";              value = "database" }
     @{ key = "MAIL_MAILER";              value = "log" }
-    @{ key = "SANDBOX_PAYMENT_MODE";     value = "true" }
     @{ key = "STRIPE_KEY";               value = "" }
     @{ key = "STRIPE_SECRET";            value = "" }
     @{ key = "STRIPE_WEBHOOK_SECRET";    value = "" }
@@ -272,6 +271,8 @@ if ($DryRun) {
 Write-Host ""
 Write-Host "[7/8] Setting post-deploy command and domain..." -ForegroundColor Yellow
 
+# The queue worker is built into the image (Dockerfile), so no Coolify worker is
+# needed. SettingsSeeder only creates settings that are missing.
 $postDeployCmd = "php artisan migrate --force && php artisan storage:link && php artisan db:seed --class=RolesSeeder --force && php artisan db:seed --class=SettingsSeeder --force && php artisan config:cache && php artisan route:cache && php artisan view:cache"
 
 if ($DryRun) {

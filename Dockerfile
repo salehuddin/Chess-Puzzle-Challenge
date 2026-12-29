@@ -7,7 +7,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     libzip-dev libonig-dev libxml2-dev libicu-dev \
     && docker-php-ext-configure gd --with-freetype --with-jpeg --with-webp \
     && docker-php-ext-install -j2 \
-        pdo_mysql bcmath gd zip intl \
+        pdo_mysql bcmath gd zip intl pcntl \
     && apt-get clean && rm -rf /var/lib/apt/lists/*
 
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
@@ -160,6 +160,31 @@ RUN mkdir -p /app/storage/framework/cache \
     && mkdir -p /app/public \
     && ln -sf /app/storage/app/public /app/public/storage \
     && chown -R www-data:www-data /app/storage /app/bootstrap/cache
+
+# Queue worker (production only; the dev stage defines its own above).
+# - sleep 10: throttles restarts, e.g. while the first deploy's post-deploy
+#   migrations have not run yet. startsecs=0 means supervisor never goes FATAL.
+# - tries=1: courier jobs book real shipments, so never retry them blindly.
+# - timeout=80 must stay below retry_after (90) in config/queue.php, and
+#   stopwaitsecs above timeout. Needs the pcntl extension (see base stage).
+RUN printf '%s\n' \
+    '' \
+    '[program:queue]' \
+    "command=sh -c 'sleep 10 && exec php artisan queue:work --sleep=3 --tries=1 --timeout=80 --max-time=3600'" \
+    'directory=/app' \
+    'user=www-data' \
+    'environment=HOME="/var/www",USER="www-data"' \
+    'autostart=true' \
+    'autorestart=true' \
+    'startsecs=0' \
+    'stopwaitsecs=90' \
+    'stopasgroup=true' \
+    'killasgroup=true' \
+    'stdout_logfile=/dev/stdout' \
+    'stdout_logfile_maxbytes=0' \
+    'stderr_logfile=/dev/stderr' \
+    'stderr_logfile_maxbytes=0' \
+    >> /etc/supervisor/conf.d/supervisord.conf
 
 COPY docker/entrypoint.sh /usr/local/bin/entrypoint.sh
 RUN chmod +x /usr/local/bin/entrypoint.sh

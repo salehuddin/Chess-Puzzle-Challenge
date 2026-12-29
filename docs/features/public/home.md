@@ -10,7 +10,6 @@ The main banner with:
 - A headline about solving puzzles and earning medals.
 - A call-to-action button to browse challenges.
 - A "How it works" link.
-- Social proof showing player count.
 
 ### Featured Challenges
 
@@ -29,5 +28,5 @@ A step-by-step explanation of the process:
 
 ## Related Files
 
-- `resources/views/welcome.blade.php` — The landing page template
+- `resources/views/landing/welcome-v2.blade.php` — The landing page template (sections in `resources/views/landing/sections/`)
 - `routes/web.php` — Route: `/`

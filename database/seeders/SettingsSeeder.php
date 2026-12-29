@@ -2,17 +2,19 @@
 
 namespace Database\Seeders;
 
+use App\Models\Setting;
 use App\Services\Settings;
 use Illuminate\Database\Seeder;
 
 class SettingsSeeder extends Seeder
 {
     /**
-     * Seed the application's settings.
+     * Seed the application's settings. Only missing groups are created, so
+     * re-running this after a deploy never overwrites live configuration.
      */
     public function run(): void
     {
-        Settings::set('smtp', [
+        $this->seedGroup('smtp', [
             'driver' => 'log',
             'host' => '',
             'port' => 587,
@@ -23,7 +25,7 @@ class SettingsSeeder extends Seeder
             'from_name' => config('app.name', 'Chess Puzzle Challenge'),
         ]);
 
-        Settings::set('email_templates', [
+        $this->seedGroup('email_templates', [
             'welcome' => [
                 'subject' => 'Welcome to {{platform_name}}!',
                 'title' => 'Welcome, {{user_name}}',
@@ -103,7 +105,7 @@ class SettingsSeeder extends Seeder
             ],
         ]);
 
-        Settings::set('hq_addresses', [
+        $this->seedGroup('hq_addresses', [
             [
                 'name' => 'Main Headquarters',
                 'contact_name' => 'Chess Puzzle Challenge',
@@ -119,7 +121,7 @@ class SettingsSeeder extends Seeder
             ],
         ]);
 
-        Settings::set('courier', [
+        $this->seedGroup('courier', [
             'provider' => 'none',
             'api_key' => '',
             'api_secret' => '',
@@ -136,18 +138,18 @@ class SettingsSeeder extends Seeder
             'fallback_phone' => '',
         ]);
 
-        Settings::set('stripe', [
+        $this->seedGroup('stripe', [
             'enabled' => false,
             'public_key' => '',
             'secret_key' => '',
             'webhook_secret' => '',
         ]);
 
-        Settings::set('payments', [
-            'sandbox_mode' => true,
+        $this->seedGroup('payments', [
+            'sandbox_mode' => ! app()->isProduction(),
         ]);
 
-        Settings::set('seo', [
+        $this->seedGroup('seo', [
             'site_title' => config('app.name', 'Chess Puzzle Challenge'),
             'meta_description' => '',
             'keywords' => '',
@@ -155,10 +157,22 @@ class SettingsSeeder extends Seeder
             'og_image_url' => '',
         ]);
 
-        Settings::set('logging', [
+        $this->seedGroup('logging', [
             'default_channel' => 'stack',
             'log_level' => 'debug',
             'retention_days' => 14,
         ]);
+    }
+
+    /**
+     * Create a settings group only if it does not exist yet.
+     */
+    private function seedGroup(string $group, array $value): void
+    {
+        if (Setting::where('key', $group)->exists()) {
+            return;
+        }
+
+        Settings::set($group, $value);
     }
 }

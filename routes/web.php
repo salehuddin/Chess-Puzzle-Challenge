@@ -18,13 +18,20 @@ use App\Livewire\PuzzlePlayer;
 use App\Models\Bundle;
 use App\Models\Challenge;
 use App\Models\Enrollment;
+use App\Models\Review;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
     $challenges = Challenge::active()->withCount('puzzles')->take(6)->get();
     $bundles = Bundle::active()->with('challenges')->take(3)->get();
 
-    return view('landing.welcome-v2', compact('challenges', 'bundles'));
+    $reviews = Review::submitted()->public()
+        ->whereNotNull('body')->where('body', '!=', '')
+        ->with(['user:id,name', 'challenge:id,name'])
+        ->orderByDesc('is_featured')->latest('submitted_at')
+        ->take(6)->get();
+
+    return view('landing.welcome-v2', compact('challenges', 'bundles', 'reviews'));
 })->name('home');
 
 Route::redirect('/new', '/', 301)->name('landing.new');
@@ -33,10 +40,11 @@ Route::get('/challenges', ChallengeIndex::class)->name('challenges.index');
 Route::get('/challenges/{challenge:slug}', ChallengeShow::class)->name('challenges.show');
 Route::get('/challenges/{challenge:slug}/enroll', ChallengeEnrollmentController::class)->name('challenges.enroll');
 Route::get('/bundles/{bundle:slug}/enroll', BundleEnrollmentController::class)->name('bundles.enroll');
-Route::view('/mockups/single-challenge', 'mockups.single-challenge')->name('mockups.single-challenge');
 
-Route::get('/docs', [DocController::class, 'index'])->name('docs.index');
-Route::get('/docs/{path}', [DocController::class, 'show'])->where('path', '.+')->name('docs.show');
+Route::middleware(['auth', 'staff'])->group(function () {
+    Route::get('/docs', [DocController::class, 'index'])->name('docs.index');
+    Route::get('/docs/{path}', [DocController::class, 'show'])->where('path', '.+')->name('docs.show');
+});
 
 Route::get('/dashboard', Dashboard::class)
     ->middleware(['auth', 'verified'])

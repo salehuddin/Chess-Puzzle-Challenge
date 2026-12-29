@@ -147,7 +147,7 @@
     <section id="bundles" class="py-20 lg:py-28 bg-white">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="text-center mb-12">
-                <span class="inline-block text-neutral-500 font-bold text-xs uppercase tracking-[0.2em] mb-3">Best Value</span>
+                <span class="inline-block text-neutral-500 font-bold text-xs uppercase tracking-[0.2em] mb-3">Buy Together</span>
                 <h2 class="font-display text-4xl lg:text-5xl font-black text-neutral-900">Challenge Bundles</h2>
             </div>
 
@@ -158,10 +158,12 @@
                         $ownedCount = collect($bundleChallengeIds)->filter(fn ($id) => isset($enrollmentStatuses[$id]))->count();
                     @endphp
                     <div wire:key="bundle-{{ $bundle->id }}" class="relative bg-white rounded-2xl ring-1 ring-neutral-900/10 shadow-warm overflow-hidden hover:shadow-warm-lg hover:-translate-y-1 transition-all duration-300 p-8 flex flex-col">
-                        {{-- Save More ribbon (chartreuse) --}}
-                        <div class="absolute top-5 right-0 bg-neutral-900 text-brand text-xs font-black px-4 py-1.5 rounded-l-full uppercase tracking-wider">
-                            🎉 Save More
-                        </div>
+                        {{-- Saving ribbon, only when the bundle is really cheaper --}}
+                        @if($bundle->savingMyr() > 0)
+                            <div class="absolute top-5 right-0 bg-neutral-900 text-brand text-xs font-black px-4 py-1.5 rounded-l-full uppercase tracking-wider">
+                                🎉 Save MYR {{ number_format($bundle->savingMyr(), 2) }}
+                            </div>
+                        @endif
 
                         <div class="flex items-center gap-3 mb-3">
                             <div class="w-10 h-10 rounded-xl bg-neutral-100 flex items-center justify-center text-xl">🎁</div>

@@ -204,7 +204,8 @@ class EasyParcelService
             'bulk' => [$params],
         ];
 
-        return Http::timeout(30)
+        // Up to three calls per job must fit inside the worker's 80s timeout.
+        return Http::timeout(20)
             ->connectTimeout(10)
             ->asForm()
             ->post($url, $payload);

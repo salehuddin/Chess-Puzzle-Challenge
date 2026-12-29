@@ -80,7 +80,7 @@ new class extends Component
                     
                     <div class="mb-6">
                         <p class="text-lg font-black text-stone-900 mb-1">Join the challenge</p>
-                        <p class="text-sm text-stone-500 font-medium tracking-wide">Sign in or register to enroll. Admins enroll instantly without payment.</p>
+                        <p class="text-sm text-stone-500 font-medium tracking-wide">Sign in or register to enroll.</p>
                     </div>
 
                     <div class="space-y-3">
@@ -91,7 +91,6 @@ new class extends Component
                             <a href="{{ $enrollUrl }}" class="btn btn-primary w-full btn-lg gap-2 shadow-warm">
                                 {{ auth()->user()->isAdmin() ? 'Enroll as Admin' : 'Enroll Now' }} <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
                             </a>
-                            <p class="text-xs text-stone-500 text-center">Admins bypass purchase; regular users start with a pending enrollment.</p>
                         @endguest
                     </div>
                 </div>

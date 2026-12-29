@@ -51,6 +51,6 @@ class BundleEnrollmentController extends Controller
         }
 
         return redirect()->route('dashboard')
-            ->with('status', 'Your bundle order has been created. Complete payment to unlock all challenges.');
+            ->with('status', 'Your bundle order has been saved, but online payment is not open yet.');
     }
 }

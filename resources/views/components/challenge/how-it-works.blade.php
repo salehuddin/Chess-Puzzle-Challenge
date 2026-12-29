@@ -41,11 +41,11 @@
             'step' => '01',
             'icon' => '🎯',
             'title' => 'Pick this challenge',
-            'desc' => "You've landed on the {$levelLabel} track of Chess Puzzle Challenge. {$puzzleTotal} hand-curated {$puzzleWord}, filtered by rating band and tactical theme, ready for you to tackle.",
+            'desc' => "You've landed on the {$levelLabel} track of Chess Puzzle Challenge. {$puzzleTotal} hand-curated {$puzzleWord} from the Lichess database, ready for you to tackle.",
             'features' => [
                 [$levelIcon, "Level: {$levelLabel}"],
                 ['♟', "{$puzzleTotal} {$puzzleWord} — hand-picked from Lichess"],
-                ['🎯', 'Single tactical theme, focused practice'],
+                ['🎯', 'Focused tactical practice'],
             ],
         ],
         [
@@ -56,14 +56,14 @@
             'features' => [
                 ['↩', 'Undo and reset without penalty'],
                 ['💡', 'Visual hint highlights the piece to move'],
-                ['💾', 'Progress autosaves to your account'],
+                ['💾', 'Solved puzzles are saved to your account'],
             ],
         ],
         [
             'step' => '03',
             'icon' => '✦',
             'title' => 'Unlock your sticker',
-            'desc' => "The moment you finish the last puzzle, your unique digital sticker drops into your Hall of Fame — proof you mastered the {$levelLabel} tactical theme of {$name}.",
+            'desc' => "The moment you finish the last puzzle, your unique digital sticker drops into your Hall of Fame — a record that you finished {$name}.",
             'features' => [
                 ['⚡', 'Instant sticker unlock on completion'],
                 ['🖼', 'Sticker is unique to this challenge'],
@@ -74,9 +74,9 @@
             'step' => '04',
             'icon' => '🏅',
             'title' => 'Claim your medal',
-            'desc' => "Request your medal in-app. We custom-make and ship it worldwide. The design is unique to {$name} — a real trophy for your real wall, tied to the theme you just mastered.",
+            'desc' => "Request your medal in-app. We custom-make it and ship it within Malaysia. The design is unique to {$name} — a real trophy for your real wall, tied to the series you finished.",
             'features' => [
-                ['🌍', 'Worldwide shipping — 80+ countries'],
+                ['🌍', 'Shipped within Malaysia'],
                 ['🏛', 'Custom-designed medal for this series'],
                 ['📦', 'Tracking number emailed when shipped'],
             ],
@@ -114,7 +114,7 @@
                             <div class="h-2 overflow-hidden rounded-full bg-neutral-200">
                                 <div class="h-full bg-brand" style="width: 35%"></div>
                             </div>
-                            <p class="text-xs text-neutral-500">Puzzle 35 / {{ $puzzleTotal }}</p>
+                            <p class="text-xs text-neutral-500">Puzzle {{ (int) ceil($puzzleTotal * 0.35) }} / {{ $puzzleTotal }}</p>
                         </div>
                     </div>
                 @elseif($i === 2 && $stickerArtworkUrl)

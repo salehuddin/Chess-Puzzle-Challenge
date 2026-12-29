@@ -13,7 +13,7 @@
             <div class="reveal-left">
                 <span class="inline-block text-brand font-bold text-xs uppercase tracking-[0.2em] mb-3">The Puzzles</span>
                 <h2 class="font-display text-4xl lg:text-5xl font-black text-neutral-900 mb-5 leading-tight">
-                    100 curated puzzles.<br>Your pace, your level.
+                    Curated puzzles.<br>Your pace, your level.
                 </h2>
                 <p class="text-neutral-600 text-lg leading-relaxed mb-8 max-w-lg">
                     Each series is built from the Lichess puzzle database — filtered by rating, theme and length. No filler, no random moves — just deliberate practice on the patterns that actually win games.
@@ -21,7 +21,7 @@
 
                 <div class="space-y-4 mb-8">
                     @foreach([
-                        ['🎯', 'Filter by rating', 'Series from 800 to 2000+ — meet your skill where it actually is'],
+                        ['🎯', 'Pick your level', 'Beginner to Advanced series — meet your skill where it actually is'],
                         ['♟', 'Theme-focused curation', 'Each series targets one tactic — forks, pins, endgames — until you see it everywhere'],
                         ['↩', 'Practice-friendly', 'Undo and reset without penalty; visual hint shows the piece to move'],
                     ] as $feature)
@@ -53,7 +53,7 @@
 
                     <div class="relative bg-white rounded-3xl shadow-warm-lg ring-1 ring-neutral-900/5 p-6 w-full max-w-md">
                         <div class="flex items-center justify-between mb-4">
-                            <div class="text-xs font-bold text-neutral-400 uppercase tracking-wider">Puzzle 47 of 100</div>
+                            <div class="text-xs font-bold text-neutral-400 uppercase tracking-wider">Sample puzzle</div>
                             <div class="text-xs font-bold text-brand flex items-center gap-1">
                                 <span class="w-1.5 h-1.5 rounded-full bg-brand animate-pulse-soft"></span> In Progress
                             </div>

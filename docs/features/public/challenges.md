@@ -17,7 +17,7 @@ Each challenge card displays:
 ## Bundle Cards
 
 Bundles appear below the challenges section with:
-- A "Best Value" badge.
+- A "Save MYR X" ribbon, shown only when the bundle costs less than its challenges bought separately.
 - Bundle name and description.
 - List of included challenges (with ownership indicators).
 - Pricing and a "Buy Bundle" button.

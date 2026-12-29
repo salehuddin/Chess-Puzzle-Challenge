@@ -27,13 +27,8 @@
 
             {{-- Left: Copy (short Clay-style H1) --}}
             <div class="reveal-left">
-                <div class="inline-flex items-center gap-2 bg-brand text-neutral-900 text-xs font-black px-3 py-1.5 rounded-full mb-6 uppercase tracking-widest">
-                    <span class="w-1.5 h-1.5 rounded-full bg-neutral-900 animate-pulse-soft"></span>
-                    Winter 2026 Series
-                </div>
-
                 <h1 class="font-display text-5xl lg:text-7xl font-black text-neutral-900 leading-[1.05] tracking-tight mb-6">
-                    Solve 100 Puzzles.<br>
+                    Solve the Series.<br>
                     Earn a<br>
                     <span class="relative inline-block">
                         <span class="relative z-10">Real Medal.</span>
@@ -42,7 +37,7 @@
                 </h1>
 
                 <p class="text-lg lg:text-xl text-neutral-600 leading-relaxed mb-8 max-w-lg">
-                    Work through 100 curated puzzles from the Lichess database. Complete the series and we'll ship you a <strong class="text-neutral-900">custom-designed physical medal</strong> — plus a digital sticker for your Hall of Fame.
+                    Work through a curated series of puzzles from the Lichess database. Complete the series and we'll ship you a <strong class="text-neutral-900">custom-designed physical medal</strong> — plus a digital sticker for your Hall of Fame.
                 </p>
 
                 {{-- Top effects line (Conqueror "Top 3 Effects" pattern) --}}
@@ -64,19 +59,6 @@
                     </a>
                 </div>
 
-                {{-- Social proof --}}
-                <div class="flex items-center gap-4">
-                    <div class="flex -space-x-2">
-                        @foreach(['🟢','🔵','🟠','🟣','🔴'] as $color)
-                            <div class="w-9 h-9 rounded-full border-2 border-white bg-neutral-200 flex items-center justify-center text-xs font-bold text-neutral-600 transition-transform hover:scale-125 hover:z-10 cursor-default">
-                                {{ chr(65 + $loop->index) }}
-                            </div>
-                        @endforeach
-                    </div>
-                    <p class="text-sm text-neutral-600">
-                        <span class="font-bold text-neutral-900">1,200+</span> chess players have already joined
-                    </p>
-                </div>
             </div>
 
             {{-- Right: Chartreuse + Black Chess Board --}}
@@ -117,15 +99,15 @@
                     <div class="absolute -bottom-6 -left-8 bg-white rounded-2xl shadow-warm-lg px-5 py-3 flex items-center gap-3 ring-1 ring-neutral-900/5 animate-float">
                         <span class="text-3xl">🏅</span>
                         <div>
-                            <p class="text-xs text-neutral-500 font-medium uppercase tracking-wider">Latest achievement</p>
-                            <p class="text-sm font-bold text-neutral-900">Winter Beginner Medal</p>
+                            <p class="text-xs text-neutral-500 font-medium uppercase tracking-wider">Your reward</p>
+                            <p class="text-sm font-bold text-neutral-900">Finisher Medal</p>
                         </div>
                     </div>
 
                     {{-- Floating puzzle count badge (neutral-900 bg with chartreuse text) --}}
                     <div class="absolute -top-4 -right-6 bg-neutral-900 text-brand rounded-2xl shadow-warm-lg px-4 py-2.5 text-center ring-1 ring-white/10 hover:scale-110 transition-transform duration-300 cursor-default">
-                        <p class="text-2xl font-black leading-none">100</p>
-                        <p class="text-xs font-bold mt-0.5">Puzzles</p>
+                        <p class="text-2xl font-black leading-none">♟</p>
+                        <p class="text-xs font-bold mt-0.5">Tactics</p>
                     </div>
                 </div>
             </div>

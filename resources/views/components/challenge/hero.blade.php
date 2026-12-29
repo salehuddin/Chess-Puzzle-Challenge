@@ -94,7 +94,7 @@
                     <span class="text-neutral-600">·</span>
                     <span class="inline-flex items-center gap-2">
                         <span class="h-1.5 w-1.5 rounded-full bg-orange-400"></span>
-                        Global shipping
+                        Shipped within Malaysia
                     </span>
                 </div>
             </div>

@@ -14,6 +14,19 @@ abstract class LifecycleNotification extends Notification implements ShouldQueue
     use Queueable;
 
     /**
+     * Retried here because the production worker runs with --tries=1. Each
+     * channel is its own queued job, so a mail retry never repeats the database entry.
+     */
+    public int $tries = 3;
+
+    /**
+     * Seconds to wait before each retry, so mail survives a brief outage.
+     *
+     * @var array<int, int>
+     */
+    public array $backoff = [60, 300];
+
+    /**
      * @param  array<string, mixed>  $data
      */
     public function __construct(

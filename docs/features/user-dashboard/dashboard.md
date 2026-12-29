@@ -42,5 +42,4 @@ A list of all orders placed by the player:
 
 - `app/Livewire/Dashboard.php` — The Livewire component
 - `resources/views/livewire/dashboard.blade.php` — The dashboard template
-- `resources/views/dashboard.blade.php` — The page wrapper
 - `routes/web.php` — Route definition

@@ -22,7 +22,6 @@ use Filament\Schemas\Components\Tabs\Tab;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Illuminate\Mail\Mailer;
-use Illuminate\Support\Facades\Http;
 use Stripe\Balance;
 use Stripe\Exception\ApiConnectionException;
 use Stripe\Exception\AuthenticationException;
@@ -61,12 +60,29 @@ class Settings extends Page implements HasForms
             'smtp' => SettingsService::smtp(),
             'email_templates' => SettingsService::emailTemplates(),
             'hq_addresses' => SettingsService::hqAddresses(),
-            'courier' => SettingsService::courier(),
+            'courier' => $this->courierFormState(),
             'stripe' => SettingsService::stripe(),
-            'payments' => SettingsService::payments(),
+            'payments' => ['sandbox_mode' => SettingsService::isPaymentSandbox()],
             'seo' => SettingsService::seo(),
             'logging' => SettingsService::logging(),
         ]);
+    }
+
+    /**
+     * DHL is no longer supported, so a stored "dhl" provider shows as manual
+     * instead of failing validation on save.
+     *
+     * @return array<string, mixed>
+     */
+    protected function courierFormState(): array
+    {
+        $courier = SettingsService::courier();
+
+        if (($courier['provider'] ?? null) === 'dhl') {
+            $courier['provider'] = 'none';
+        }
+
+        return $courier;
     }
 
     public function form(Schema $schema): Schema
@@ -675,8 +691,10 @@ HTML;
                             ->options([
                                 'none' => 'None (manual fulfillment)',
                                 'easyparcel' => 'EasyParcel',
-                                'dhl' => 'DHL',
                             ])
+                            ->helperText(fn (): ?string => (SettingsService::courier()['provider'] ?? null) === 'dhl'
+                                ? 'DHL is saved but no longer supported. Saving switches to manual fulfillment unless you choose EasyParcel.'
+                                : null)
                             ->default('none')
                             ->required()
                             ->live(),
@@ -807,8 +825,11 @@ HTML;
                     ->schema([
                         Toggle::make('payments.sandbox_mode')
                             ->label('Enable sandbox payment mode')
-                            ->helperText('Use this for local development and demos. No real money is charged.')
-                            ->default(true)
+                            ->helperText(fn (): string => app()->isProduction()
+                                ? 'Has no effect in production: sandbox payments are always disabled on the live site.'
+                                : 'Use this for local development and demos. No real money is charged.')
+                            ->disabled(fn (): bool => app()->isProduction())
+                            ->default(fn (): bool => ! app()->isProduction())
                             ->live(),
 
                         ViewField::make('payments_sandbox_notice')
@@ -935,7 +956,6 @@ HTML;
         try {
             $result = match ($provider) {
                 'easyparcel' => $this->testEasyParcel($apiKey, $apiSecret, $sandbox),
-                'dhl' => $this->testDhl($apiKey, $apiSecret, $sandbox),
                 default => throw new \RuntimeException("Unknown provider: {$provider}"),
             };
 
@@ -978,49 +998,6 @@ HTML;
         return [
             'success' => false,
             'message' => 'EasyParcel API error: '.($response['error_remark'] ?? 'Unknown error').' (code '.($response['error_code'] ?? 'N/A').')',
-        ];
-    }
-
-    /**
-     * @return array{success: bool, message: string}
-     */
-    protected function testDhl(string $apiKey, string $apiSecret, bool $sandbox): array
-    {
-        $baseUrl = $sandbox
-            ? 'https://api-sandbox.dhl.com/'
-            : 'https://api-eu.dhl.com/';
-
-        $response = Http::timeout(15)
-            ->connectTimeout(10)
-            ->withBasicAuth($apiKey, $apiSecret)
-            ->get($baseUrl.'track/shipments', [
-                'trackingNumber' => 'TEST',
-            ]);
-
-        if ($response->successful()) {
-            return [
-                'success' => true,
-                'message' => 'DHL API connection successful. Credentials are valid.',
-            ];
-        }
-
-        if ($response->unauthorized()) {
-            return [
-                'success' => false,
-                'message' => 'DHL API rejected the credentials (HTTP 401). Check your API key and secret.',
-            ];
-        }
-
-        if ($response->status() === 404) {
-            return [
-                'success' => true,
-                'message' => 'DHL API connection successful. Credentials are valid (tracking lookup returned 404 as expected for a test number).',
-            ];
-        }
-
-        return [
-            'success' => false,
-            'message' => 'DHL API returned HTTP '.$response->status().'. '.($response->body() ?: 'Check your credentials and API endpoint.'),
         ];
     }
 

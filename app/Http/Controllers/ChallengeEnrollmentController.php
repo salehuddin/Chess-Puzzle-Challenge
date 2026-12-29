@@ -71,6 +71,6 @@ class ChallengeEnrollmentController extends Controller
         }
 
         return redirect()->route('dashboard')
-            ->with('status', 'Your enrollment has been created. Complete payment to start playing.');
+            ->with('status', 'Your order has been saved, but online payment is not open yet.');
     }
 }
