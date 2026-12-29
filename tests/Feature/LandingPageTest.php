@@ -32,6 +32,39 @@ class LandingPageTest extends TestCase
         $response->assertSee('Shipped within Malaysia');
     }
 
+    public function test_home_cards_label_free_and_paid_rewards_correctly(): void
+    {
+        $free = Challenge::factory()->create(['name' => 'Free Home Challenge', 'is_active' => true, 'price_myr' => 0, 'price_usd' => 0, 'description' => 'A free set.']);
+        $paid = Challenge::factory()->create(['name' => 'Paid Home Challenge', 'is_active' => true, 'price_myr' => 79.90, 'price_usd' => 19.99, 'description' => 'A paid set.']);
+
+        $html = $this->get('/')->assertOk()->getContent();
+
+        $this->assertStringContainsString('Paid challenges earn a unique physical medal shipped within Malaysia; free ones earn a digital sticker.', $html);
+        $this->assertStringContainsString('Free challenges earn the digital sticker only.', $html);
+
+        preg_match('/'.preg_quote($free->name, '/').'<\/h3>(.*?)id="btn-challenge-'.$free->id.'"/s', $html, $freeCard);
+        $this->assertNotEmpty($freeCard, 'Free home card not found.');
+        $this->assertStringContainsString('Digital sticker', $freeCard[1]);
+        $this->assertStringNotContainsString('ONE-TIME', $freeCard[1]);
+
+        preg_match('/'.preg_quote($paid->name, '/').'<\/h3>(.*?)id="btn-challenge-'.$paid->id.'"/s', $html, $paidCard);
+        $this->assertNotEmpty($paidCard, 'Paid home card not found.');
+        $this->assertStringContainsString('ONE-TIME', $paidCard[1]);
+        $this->assertStringNotContainsString('Digital sticker', $paidCard[1]);
+    }
+
+    public function test_home_faq_matches_the_play_screen_rules(): void
+    {
+        $this->get('/')
+            ->assertOk()
+            ->assertSee('Any checkmate counts as the solution')
+            ->assertSee('Hints are free')
+            ->assertSee('you can show the solution in every challenge')
+            ->assertSee('unless the challenge sets another number')
+            ->assertDontSee('visual hint highlights the piece to move')
+            ->assertDontSee('the piece to move will be highlighted');
+    }
+
     public function test_bundles_show_their_real_saving(): void
     {
         $this->makeBundle(price: 150, challengePrices: [100, 89.50]);

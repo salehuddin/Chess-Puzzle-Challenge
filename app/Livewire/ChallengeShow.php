@@ -8,43 +8,60 @@ use App\Services\ChallengeContentRenderer;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Livewire\Attributes\Locked;
 use Livewire\Component;
 
 class ChallengeShow extends Component
 {
+    #[Locked]
     public Challenge $challenge;
 
     /**
      * @var array<int, array<string, mixed>>
      */
+    #[Locked]
     public array $videos = [];
 
     /**
      * @var array<int, string>
      */
+    #[Locked]
     public array $imageGallery = [];
 
     /**
      * @var array<int, string>
      */
+    #[Locked]
     public array $medalImages = [];
 
+    #[Locked]
     public string $contentHtml = '';
 
+    #[Locked]
     public ?string $posterImageUrl = null;
 
+    #[Locked]
     public ?string $medalArtworkUrl = null;
 
+    #[Locked]
     public ?string $stickerArtworkUrl = null;
 
+    #[Locked]
     public ?array $userEnrollment = null;
 
     public function mount(Challenge $challenge)
     {
+        abort_unless($challenge->isVisibleTo(auth()->user()), 404);
+
         $this->challenge = $challenge;
         $this->challenge->loadCount('puzzles');
         $this->hydrateDisplayData();
         $this->loadUserEnrollment();
+    }
+
+    public function hydrate(): void
+    {
+        abort_unless($this->challenge->isVisibleTo(auth()->user()), 404);
     }
 
     public function render()
@@ -192,10 +209,12 @@ class ChallengeShow extends Component
         $enrollment = Enrollment::query()
             ->whereBelongsTo($user)
             ->where('challenge_id', $this->challenge->id)
-            ->with(['orderItem.order:id,status'])
+            ->with(['orderItem.order:id,status,total_amount'])
             ->first();
 
-        if (! $enrollment) {
+        // An unpaid 0 order for a free challenge counts as not enrolled yet,
+        // so the page offers to start it rather than to pay.
+        if (! $enrollment || $enrollment->orderItem?->order?->unpaidFreeChallenge()) {
             $this->userEnrollment = null;
 
             return;
@@ -213,6 +232,7 @@ class ChallengeShow extends Component
             'id' => $enrollment->id,
             'status' => $status,
             'order_id' => $enrollment->orderItem?->order?->id,
+            'earns_medal' => $enrollment->earnsMedal(),
         ];
     }
 }

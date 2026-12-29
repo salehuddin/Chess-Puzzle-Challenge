@@ -1,6 +1,6 @@
 # Challenges Listing
 
-The Browse Challenges page shows all available challenges and bundles for players to explore and enroll in.
+The Browse Challenges page shows all available challenges and bundles for players to explore and enroll in. The intro says: "Paid challenges earn a physical medal; free ones earn a digital sticker." A challenge is free when at least one price is set and every price set is 0.
 
 ## Challenge Cards
 
@@ -12,7 +12,7 @@ Each challenge card displays:
 - **Name** — The challenge title.
 - **Description** — A short summary of the challenge.
 - **Puzzle count** — How many puzzles are in the challenge.
-- **Medal badge** — Indicates a physical medal reward.
+- **Reward label** — "Physical medal" for a paid challenge, "Digital sticker" for a free challenge.
 - **Pricing** — Rendered with `<x-ui.price>`: RM first, with "or USD" below when both prices exist.
 - **Enrollment status** — If the logged-in user is enrolled, a solid `<x-ui.badge>` shows the status (In Progress, Completed, Payment Pending), and the card button changes to "Continue playing", "Complete payment", or "View challenge".
 

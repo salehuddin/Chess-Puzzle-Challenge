@@ -1,6 +1,4 @@
-@import 'chessground/assets/chessground.base.css';
-@import 'chessground/assets/chessground.brown.css';
-@import 'chessground/assets/chessground.cburnett.css';
+@import '../js/board/board.css';
 
 /* Make puzzle rows look clickable when they carry preview data. */
 .fi-ta-row:has([data-preview-id]),
@@ -8,8 +6,13 @@
     cursor: pointer;
 }
 
-/* Ensure board has a visible surface in Filament modals before Chessground paint. */
-.cg-wrap {
+/* The board takes its size from this box. */
+.cpc-preview-panel__board-frame {
     width: 100%;
-    height: 100%;
+    max-width: 26rem;
+}
+
+.cpc-preview-panel__board {
+    width: 100%;
+    aspect-ratio: 1;
 }

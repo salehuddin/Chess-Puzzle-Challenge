@@ -205,11 +205,79 @@ class Challenge extends Model
     }
 
     /**
+     * Scope to challenges the public may see. See isAvailable().
+     */
+    public function scopeAvailable(Builder $query): Builder
+    {
+        return $query->where($query->qualifyColumn('is_active'), true)
+            ->where($query->qualifyColumn('status'), 'published');
+    }
+
+    /**
      * Scope to only active challenges.
      */
     public function scopeActive(Builder $query): Builder
     {
         return $query->where('is_active', true);
+    }
+
+    /**
+     * Free means at least one price is set and every price that is set is 0
+     * (the same rule as x-ui.price). No price at all means "not priced yet".
+     */
+    public function isFree(): bool
+    {
+        $prices = array_filter(
+            [$this->price_myr, $this->price_usd],
+            fn ($price) => $price !== null && $price !== '',
+        );
+
+        // A negative price is a mistake, not a free challenge.
+        return $prices !== [] && array_filter($prices, fn ($price) => (float) $price !== 0.0) === [];
+    }
+
+    public function awardsMedal(): bool
+    {
+        return ! $this->isFree();
+    }
+
+    /**
+     * Public means published and switched on. Only public challenges are listed
+     * or open for enrollment; scopeAvailable() is the same rule as a query.
+     */
+    public function isAvailable(): bool
+    {
+        return $this->hiddenReason() === null;
+    }
+
+    /**
+     * Why the public cannot see this challenge, or null when it can.
+     */
+    public function hiddenReason(): ?string
+    {
+        return match (true) {
+            $this->status === 'archived' => 'Archived',
+            $this->status !== 'published' => 'Draft',
+            ! $this->is_active => 'Switched off',
+            default => null,
+        };
+    }
+
+    /**
+     * Staff and players who are already enrolled keep the page of a hidden challenge.
+     */
+    public function isVisibleTo(?User $user): bool
+    {
+        return $this->isAvailable()
+            || ($user !== null && ($user->isStaff() || $user->enrollments()->where('challenge_id', $this->id)->exists()));
+    }
+
+    /**
+     * A link that is safe to share with anyone.
+     */
+    public function publicUrl(): string
+    {
+        return $this->isAvailable() ? route('challenges.show', $this) : route('challenges.index');
     }
 
     /**
@@ -225,14 +293,10 @@ class Challenge extends Model
     }
 
     /**
-     * The default autosolve threshold when mode is strict_autosolve and no value is set.
+     * Wrong moves after which the player may see the solution, in every mode.
      */
-    public function effectiveAutosolveThreshold(): ?int
+    public function effectiveAutosolveThreshold(): int
     {
-        if (! $this->puzzle_navigation_mode->allowsAutoSolve()) {
-            return null;
-        }
-
-        return $this->autosolve_threshold ?? 5;
+        return $this->autosolve_threshold ?? 3;
     }
 }

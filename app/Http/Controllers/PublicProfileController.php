@@ -17,10 +17,10 @@ class PublicProfileController extends Controller
         $user->load([
             'stickers' => fn ($query) => $query
                 ->whereNotNull('unlocked_at')
-                ->with('challenge:id,name,slug,sticker_artwork'),
+                ->with('challenge:id,name,slug,sticker_artwork,status,is_active'),
             'enrollments' => fn ($query) => $query
                 ->where('status', 'completed')
-                ->with('challenge:id,name,slug,sticker_artwork')
+                ->with('challenge:id,name,slug,sticker_artwork,status,is_active')
                 ->latest('completed_at'),
         ]);
 

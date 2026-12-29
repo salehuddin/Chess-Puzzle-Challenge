@@ -40,6 +40,9 @@ jobs:
       - name: Build assets (Vite manifest is needed when composer boots the app)
         run: npm run build
 
+      - name: Run JavaScript tests
+        run: npm test
+
       - name: Install PHP dependencies
         run: composer install --no-interaction --prefer-dist
 

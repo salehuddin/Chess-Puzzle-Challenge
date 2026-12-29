@@ -24,7 +24,7 @@ A four-step explanation of the process:
 1. Choose your challenge.
 2. Solve every puzzle.
 3. Unlock your digital sticker.
-4. Earn your physical medal — custom designed, kept in limited stock that is replenished, and sent from our warehouse within Malaysia with a tracking number.
+4. Earn your physical medal (paid challenges) — custom designed, kept in limited stock that is replenished, and sent from our warehouse within Malaysia with a tracking number. Free challenges earn the digital sticker only.
 
 ### The Puzzles
 
@@ -32,7 +32,7 @@ Feature block describing curated puzzles from the Lichess database, with a sampl
 
 ### The Reward
 
-Dark section explaining the digital sticker and the physical medal, with a single "Browse Challenges" button.
+Dark section explaining the digital sticker and the physical medal, with a single "Browse Challenges" button. It notes that paid challenges earn the medal, free challenges earn the digital sticker only, hints are free, and Show solution still counts as solved.
 
 ### Featured Challenges
 
@@ -40,6 +40,7 @@ A preview of available challenges with:
 - Level badge (`<x-ui.level-badge>`), name and description.
 - Puzzle count.
 - Pricing via `<x-ui.price>` (RM, with "or USD" below).
+- Paid challenges show the "ONE-TIME" badge; free challenges show "Digital sticker".
 - A "View challenge" button.
 
 ### More To Explore
@@ -52,7 +53,7 @@ Public reviews only; hidden when there are none, and centred when there is only 
 
 ### FAQ
 
-Common questions, including shipping within Malaysia and how medals are sent.
+Common questions, including shipping within Malaysia and how medals are sent. Copy explains any checkmate solves, hints are free, Show solution is offered after 3 wrong tries (or the challenge's own number) in every challenge and still counts, and free challenges earn a sticker only.
 
 ### Final call to action
 

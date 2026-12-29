@@ -1,8 +1,13 @@
 import puzzlePlayer from './puzzle-player';
 
 function puzzlePreviewPanel(initialPuzzle = null) {
+    // preview: true keeps the player away from the server and from saved progress.
+    const player = puzzlePlayer({ preview: true });
+    const destroyPlayer = player.destroy;
+    let onSelect = null;
+
     return {
-        ...puzzlePlayer(),
+        ...player,
         selected: initialPuzzle,
 
         init() {
@@ -13,7 +18,7 @@ function puzzlePreviewPanel(initialPuzzle = null) {
                 }
             });
 
-            window.addEventListener('puzzle-preview-select', (event) => {
+            onSelect = (event) => {
                 const payload = event.detail;
                 if (!payload?.id || !payload?.fen || !payload?.moves) {
                     return;
@@ -22,23 +27,26 @@ function puzzlePreviewPanel(initialPuzzle = null) {
                 this.loadSelectedPuzzle(payload);
                 this.applyRowHighlight(payload.id);
                 this.syncPreviewQuery(payload.id);
-            });
+            };
+            window.addEventListener('puzzle-preview-select', onSelect);
+        },
+
+        destroy() {
+            window.removeEventListener('puzzle-preview-select', onSelect);
+            destroyPlayer.call(this);
         },
 
         loadSelectedPuzzle(payload) {
             this.selected = payload;
-            this.ready = false;
 
+            // The board element appears with the panel, one tick later.
             this.$nextTick(() => {
-                this.initPlayer(
-                    payload.fen,
-                    payload.moves,
-                    payload.lichessId,
-                    null,
-                    false,
-                    'board-preview-client',
-                    600,
-                );
+                this.load({
+                    id: payload.id,
+                    fen: payload.fen,
+                    moves: payload.moves,
+                    number: payload.lichessId,
+                });
             });
         },
 

@@ -46,7 +46,7 @@ class PuzzlePlayerNavigationModesTest extends TestCase
 
         $this->assertSame(NavigationMode::Strict, $challenge->puzzle_navigation_mode);
         $this->assertNull($challenge->effectiveSkipTokenCount());
-        $this->assertNull($challenge->effectiveAutosolveThreshold());
+        $this->assertSame(3, $challenge->effectiveAutosolveThreshold());
     }
 
     public function test_strict_skip_uses_default_skip_token_count_when_unset(): void
@@ -64,7 +64,7 @@ class PuzzlePlayerNavigationModesTest extends TestCase
             'puzzle_navigation_mode' => NavigationMode::StrictAutosolve->value,
         ]);
 
-        $this->assertSame(5, $challenge->effectiveAutosolveThreshold());
+        $this->assertSame(3, $challenge->effectiveAutosolveThreshold());
     }
 
     public function test_enrollment_skip_helpers_return_null_in_non_skip_modes(): void
@@ -131,18 +131,17 @@ class PuzzlePlayerNavigationModesTest extends TestCase
         $this->assertTrue($skipped->isSkipped());
     }
 
-    public function test_strict_mode_blocks_skip_attempt_and_solve_with_help(): void
+    public function test_strict_mode_blocks_skip_but_allows_solve_with_help(): void
     {
         [$user, $challenge, $puzzles, $enrollment] = $this->makePlayerSetup(NavigationMode::Strict);
 
         $component = Livewire::actingAs($user)->test(PuzzlePlayer::class, ['enrollment' => $enrollment]);
 
-        $token = $component->get('completionToken');
-
-        $component->call('skipPuzzle', $puzzles[0]->id, $token);
-        $component->call('solveWithHelp', $puzzles[0]->id, $token);
-
+        $component->call('skipPuzzle', $puzzles[0]->id);
         $this->assertSame(0, PuzzleProgress::count());
+
+        $component->call('solveWithHelp', $puzzles[0]->id);
+        $this->assertTrue(PuzzleProgress::sole()->solved_with_help);
     }
 
     public function test_free_mode_allows_selecting_arbitrary_unsolved_puzzle(): void
@@ -198,12 +197,11 @@ class PuzzlePlayerNavigationModesTest extends TestCase
 
         $component = Livewire::actingAs($user)->test(PuzzlePlayer::class, ['enrollment' => $enrollment]);
 
-        $token = $component->get('completionToken');
         $this->assertSame(3, $component->get('skipTokensTotal'));
         $this->assertSame(3, $component->get('skipTokensRemaining'));
 
         // Skip puzzle 1.
-        $component->call('skipPuzzle', $puzzles[0]->id, $token);
+        $component->call('skipPuzzle', $puzzles[0]->id);
 
         // First puzzle should now be skipped in DB, current puzzle should be puzzle 2.
         $this->assertNotNull(PuzzleProgress::where('puzzle_id', $puzzles[0]->id)->whereNotNull('skipped_at')->first());
@@ -261,8 +259,7 @@ class PuzzlePlayerNavigationModesTest extends TestCase
             ->assertSet('currentPuzzleId', $puzzles[0]->id);
 
         // Now mark the puzzle solved properly.
-        $token = $component->get('completionToken');
-        $component->call('completeChallenge', $token);
+        $component->call('solvePuzzle', $puzzles[0]->id);
 
         // Should now be complete.
         $this->assertSame('completed', $enrollment->fresh()->status);
@@ -274,9 +271,7 @@ class PuzzlePlayerNavigationModesTest extends TestCase
 
         $component = Livewire::actingAs($user)->test(PuzzlePlayer::class, ['enrollment' => $enrollment]);
 
-        $token = $component->get('completionToken');
-
-        $component->call('solveWithHelp', $puzzles[0]->id, $token);
+        $component->call('solveWithHelp', $puzzles[0]->id);
 
         $progress = PuzzleProgress::where('puzzle_id', $puzzles[0]->id)->first();
         $this->assertNotNull($progress);
@@ -292,10 +287,9 @@ class PuzzlePlayerNavigationModesTest extends TestCase
         [$user, $challenge, $puzzles, $enrollment] = $this->makePlayerSetup(NavigationMode::StrictAutosolve);
 
         $component = Livewire::actingAs($user)->test(PuzzlePlayer::class, ['enrollment' => $enrollment]);
-        $token = $component->get('completionToken');
 
-        $component->call('recordAttempt', $puzzles[0]->id, $token)
-            ->call('recordAttempt', $puzzles[0]->id, $token);
+        $component->call('recordAttempt', $puzzles[0]->id)
+            ->call('recordAttempt', $puzzles[0]->id);
 
         $progress = PuzzleProgress::where('puzzle_id', $puzzles[0]->id)->first();
         $this->assertSame(2, $progress->attempts);
@@ -307,38 +301,34 @@ class PuzzlePlayerNavigationModesTest extends TestCase
         [$user, $challenge, $puzzles, $enrollment] = $this->makePlayerSetup(NavigationMode::Strict);
 
         $component = Livewire::actingAs($user)->test(PuzzlePlayer::class, ['enrollment' => $enrollment]);
-        $token = $component->get('completionToken');
 
-        $component->call('recordHint', $puzzles[0]->id, $token)
-            ->call('recordHint', $puzzles[0]->id, $token)
-            ->call('recordHint', $puzzles[0]->id, $token);
+        $component->call('recordHint', $puzzles[0]->id)
+            ->call('recordHint', $puzzles[0]->id)
+            ->call('recordHint', $puzzles[0]->id);
 
         $progress = PuzzleProgress::where('puzzle_id', $puzzles[0]->id)->first();
         $this->assertSame(3, $progress->hints_used);
     }
 
-    public function test_token_verification_rejects_puzzles_outside_the_current_puzzle(): void
+    public function test_strict_mode_refuses_a_puzzle_beyond_the_next_one(): void
     {
         [$user, $challenge, $puzzles, $enrollment] = $this->makePlayerSetup(NavigationMode::Strict);
 
         $component = Livewire::actingAs($user)->test(PuzzlePlayer::class, ['enrollment' => $enrollment]);
-        $token = $component->get('completionToken');
 
-        // Calling solvePuzzle with a different puzzleId should not create a progress row.
-        $component->call('solvePuzzle', $puzzles[1]->id, $token);
+        // Puzzle 2 is locked until puzzle 1 is solved.
+        $component->call('solvePuzzle', $puzzles[1]->id);
 
         $this->assertSame(0, PuzzleProgress::count());
     }
 
-    public function test_complete_challenge_with_help_flows_to_completion(): void
+    public function test_solving_the_last_puzzle_with_help_completes_the_challenge(): void
     {
         [$user, $challenge, $puzzles, $enrollment] = $this->makePlayerSetup(NavigationMode::StrictAutosolve, puzzleCount: 1);
 
         $component = Livewire::actingAs($user)->test(PuzzlePlayer::class, ['enrollment' => $enrollment]);
-        $token = $component->get('completionToken');
 
-        // Final puzzle → use completeChallengeWithHelp.
-        $component->call('completeChallengeWithHelp', $token)
+        $component->call('solveWithHelp', $puzzles[0]->id)
             ->assertSet('isComplete', true);
 
         $progress = PuzzleProgress::where('puzzle_id', $puzzles[0]->id)->first();
@@ -369,10 +359,8 @@ class PuzzlePlayerNavigationModesTest extends TestCase
         $component->assertSet('currentPuzzleId', $puzzles[1]->id)
             ->assertSet('skipTokensRemaining', 0);
 
-        $token = $component->get('completionToken');
-
         // Attempt to skip puzzle 2 — should be denied.
-        $component->call('skipPuzzle', $puzzles[1]->id, $token)
+        $component->call('skipPuzzle', $puzzles[1]->id)
             ->assertDispatched('skip-denied');
 
         // No new skipped row for puzzle 2.
@@ -406,11 +394,8 @@ class PuzzlePlayerNavigationModesTest extends TestCase
             ->assertSet('isComplete', false)
             ->assertSet('currentPuzzleId', $puzzles[0]->id);
 
-        $token = $component->get('completionToken');
-
-        // Solve the skipped-unsolved puzzle via the "final puzzle" flow,
-        // because there's now exactly one unsolved puzzle remaining.
-        $component->call('completeChallenge', $token)
+        // Solving the last unsolved puzzle completes the challenge.
+        $component->call('solvePuzzle', $puzzles[0]->id)
             ->assertSet('isComplete', true);
 
         $progress = PuzzleProgress::where('puzzle_id', $puzzles[0]->id)->first();

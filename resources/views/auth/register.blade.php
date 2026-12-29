@@ -3,7 +3,7 @@
 
     <div class="mb-6">
         <h1 class="font-display text-3xl font-black text-neutral-900">Create account</h1>
-        <p class="mt-2 text-sm text-neutral-600">An account is free. You pay per challenge.</p>
+        <p class="mt-2 text-sm text-neutral-600">An account is free. You only pay for paid challenges.</p>
     </div>
 
     <form method="POST" action="{{ route('register') }}" class="space-y-4">

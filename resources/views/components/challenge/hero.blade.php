@@ -10,8 +10,9 @@
         backLabel   (string)        — text for the back link.
         posterImageUrl (string|null)— hero background poster (covers the section with low opacity).
         badgePuzzles (int)          — count of puzzles (rendered in a secondary badge).
-        orderLabel  (string)        — "Sequential order" / "Free order" / etc.
+        orderLabel  (string)        — "Solve in order" / "Any order".
         mediaImages (array)         — list of media carousel image URLs (poster + medal + gallery).
+        awardsMedal (bool)          — true for paid challenges (medal + shipping shown); false = sticker only.
 
     Slot: extra badges (e.g. "Early access").
 --}}
@@ -26,6 +27,7 @@
     'badgePuzzles' => 0,
     'orderLabel' => '',
     'mediaImages' => [],
+    'awardsMedal' => true,
 ])
 
 @php
@@ -79,20 +81,27 @@
                 @endif
 
                 <div class="mt-8 flex flex-wrap items-center gap-3 text-sm text-white/80">
-                    <span class="inline-flex items-center gap-2">
-                        <span class="h-1.5 w-1.5 rounded-full bg-brand"></span>
-                        Physical medal shipped
-                    </span>
-                    <span class="text-white/40" aria-hidden="true">·</span>
-                    <span class="inline-flex items-center gap-2">
-                        <span class="h-1.5 w-1.5 rounded-full bg-brand"></span>
-                        Sticker on completion
-                    </span>
-                    <span class="text-white/40" aria-hidden="true">·</span>
-                    <span class="inline-flex items-center gap-2">
-                        <span class="h-1.5 w-1.5 rounded-full bg-brand"></span>
-                        Shipped within Malaysia
-                    </span>
+                    @if($awardsMedal)
+                        <span class="inline-flex items-center gap-2">
+                            <span class="h-1.5 w-1.5 rounded-full bg-brand"></span>
+                            Physical medal shipped
+                        </span>
+                        <span class="text-white/40" aria-hidden="true">·</span>
+                        <span class="inline-flex items-center gap-2">
+                            <span class="h-1.5 w-1.5 rounded-full bg-brand"></span>
+                            Sticker on completion
+                        </span>
+                        <span class="text-white/40" aria-hidden="true">·</span>
+                        <span class="inline-flex items-center gap-2">
+                            <span class="h-1.5 w-1.5 rounded-full bg-brand"></span>
+                            Shipped within Malaysia
+                        </span>
+                    @else
+                        <span class="inline-flex items-center gap-2">
+                            <span class="h-1.5 w-1.5 rounded-full bg-brand"></span>
+                            Digital sticker on completion
+                        </span>
+                    @endif
                 </div>
             </div>
 

@@ -6,16 +6,21 @@ use App\Models\Enrollment;
 use App\Models\Fulfillment;
 use Illuminate\Support\Facades\DB;
 use Livewire\Attributes\Layout;
+use Livewire\Attributes\Locked;
 use Livewire\Component;
 
 class MedalRequest extends Component
 {
+    #[Locked]
     public Enrollment $enrollment;
 
+    #[Locked]
     public $challenge;
 
+    #[Locked]
     public ?Fulfillment $fulfillment = null;
 
+    #[Locked]
     public bool $alreadyRequested = false;
 
     public string $addressLine1 = '';
@@ -34,23 +39,50 @@ class MedalRequest extends Component
 
     public function mount(Enrollment $enrollment): void
     {
-        if (auth()->id() !== $enrollment->user_id) {
-            abort(403);
-        }
-
-        if ($enrollment->status !== 'completed') {
-            abort(403);
-        }
-
         $this->enrollment = $enrollment;
+        $this->guardPlayer();
+
+        if ($reason = $enrollment->lockedReason()) {
+            session()->flash('status', $reason);
+            $this->redirect(route('enrollments.show', $enrollment));
+
+            return;
+        }
+
         $this->challenge = $enrollment->challenge()->withCount('puzzles')->first();
         $this->fulfillment = Fulfillment::where('enrollment_id', $enrollment->id)->first();
+
+        if (! $enrollment->earnsMedal()) {
+            $this->refuseStickerOnly();
+
+            return;
+        }
 
         if ($this->fulfillment && $this->fulfillment->status !== 'pending') {
             $this->alreadyRequested = true;
         }
 
         $this->prefillAddress();
+    }
+
+    /**
+     * Checked on every request: the player may have switched accounts.
+     */
+    public function hydrate(): void
+    {
+        $this->guardPlayer();
+
+        abort_if($this->enrollment->lockedReason() !== null, 403);
+    }
+
+    private function guardPlayer(): void
+    {
+        abort_unless(
+            auth()->id() !== null
+                && auth()->id() === $this->enrollment->user_id
+                && $this->enrollment->status === 'completed',
+            403,
+        );
     }
 
     protected function prefillAddress(): void
@@ -93,17 +125,38 @@ class MedalRequest extends Component
         ];
     }
 
+    protected function refuseStickerOnly(): void
+    {
+        session()->flash('status', $this->enrollment->challenge->awardsMedal()
+            ? 'There is no medal request for this enrollment.'
+            : 'This free challenge earns a digital sticker only, so there is no medal to request.');
+
+        $this->redirect(route('enrollments.show', $this->enrollment));
+    }
+
     public function requestMedal(): void
     {
-        $validated = $this->validate();
-
-        if ($this->alreadyRequested) {
-            $this->redirect(route('dashboard'), navigate: true);
+        if (! $this->enrollment->earnsMedal()) {
+            $this->refuseStickerOnly();
 
             return;
         }
 
-        DB::transaction(function () use ($validated) {
+        $validated = $this->validate();
+
+        $requested = DB::transaction(function () use ($validated): bool {
+            // Read again under lock: staff, or another tab, may have moved it on.
+            Enrollment::query()->lockForUpdate()->findOrFail($this->enrollment->id);
+            $fulfillment = Fulfillment::where('enrollment_id', $this->enrollment->id)->lockForUpdate()->first()
+                ?? new Fulfillment(['enrollment_id' => $this->enrollment->id]);
+
+            if ($fulfillment->exists && $fulfillment->status !== 'pending') {
+                $this->fulfillment = $fulfillment;
+                $this->alreadyRequested = true;
+
+                return false;
+            }
+
             $user = auth()->user();
 
             if ($this->saveToProfile) {
@@ -125,19 +178,19 @@ class MedalRequest extends Component
                 'country' => $validated['country'],
             ];
 
-            $fulfillment = Fulfillment::firstOrNew([
-                'enrollment_id' => $this->enrollment->id,
-            ]);
-
             $fulfillment->status = 'ready_to_ship';
             $fulfillment->address_snapshot = $addressSnapshot;
             $fulfillment->save();
 
             $this->fulfillment = $fulfillment->fresh();
             $this->alreadyRequested = true;
+
+            return true;
         });
 
-        $this->dispatch('medal-requested');
+        if ($requested) {
+            $this->dispatch('medal-requested');
+        }
 
         $this->redirect(route('dashboard'), navigate: true);
     }

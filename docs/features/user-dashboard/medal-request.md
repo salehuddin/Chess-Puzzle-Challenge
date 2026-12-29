@@ -1,6 +1,6 @@
 # Medal Request
 
-The medal request page allows players to submit or update their shipping address for medal fulfillment after completing a challenge.
+The medal request page allows players to submit or update their shipping address for medal fulfillment after completing a **paid** challenge. A free challenge earns the digital sticker only and never creates a fulfillment record. Who gets a medal is decided when the challenge is completed: anyone who paid (an order item with `line_total` > 0), otherwise only if the challenge had a price at that moment. A later price change neither adds nor removes a medal. Enrolling in a free challenge unlocks it at once and opens the play screen, with no checkout, even while online payment is closed; paid challenges still need payment.
 
 ## How It Works
 

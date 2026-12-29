@@ -1,0 +1,74 @@
+/* Library styles plus our board theme ("cpc"). Imported by the player page and the admin preview. */
+@import 'cm-chessboard/assets/chessboard.css';
+@import 'cm-chessboard/assets/extensions/markers/markers.css';
+@import 'cm-chessboard/assets/extensions/promotion-dialog/promotion-dialog.css';
+
+.cm-chessboard.cpc .board .square.white {
+    fill: #ececea;
+}
+
+.cm-chessboard.cpc .board .square.black {
+    fill: #a3a3a0;
+}
+
+.cm-chessboard.cpc .board .border {
+    fill: #fafafa;
+    stroke: none;
+}
+
+.cm-chessboard.cpc .board .border-inner {
+    fill: #a3a3a0;
+    stroke: #737373;
+    stroke-width: 0.5%;
+}
+
+.cm-chessboard.cpc .coordinates {
+    pointer-events: none;
+    user-select: none;
+}
+
+.cm-chessboard.cpc .coordinates .coordinate {
+    fill: #262626;
+    font-family: Inter, system-ui, sans-serif;
+    font-weight: 700;
+}
+
+/* Last move: a filled lime square. Hint: a dark-edged lime ring. Shape differs, not just colour. */
+.cm-chessboard.cpc .markers .marker.cpc-last {
+    fill: #b7ff00;
+    fill-opacity: 0.6;
+}
+
+.cm-chessboard.cpc .markers .marker.cpc-hint-edge {
+    fill: none;
+    stroke: #111111;
+    stroke-width: 4.4px;
+}
+
+.cm-chessboard.cpc .markers .marker.cpc-hint {
+    fill: none;
+    stroke: #b7ff00;
+    stroke-width: 2.4px;
+}
+
+.cm-chessboard.cpc .markers .marker.marker-dot {
+    fill: #111111;
+    opacity: 0.45;
+}
+
+.cm-chessboard.cpc .markers .marker.marker-bevel {
+    fill: #111111;
+    opacity: 0.55;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    svg.cm-chessboard .promotion-dialog-group rect,
+    svg.cm-chessboard .promotion-dialog-group g[data-piece] {
+        animation: none;
+    }
+}
+
+/* The library appends the dragged piece to the body. */
+.cm-chessboard-draggable-piece {
+    z-index: 100;
+}

@@ -71,7 +71,7 @@
                             </div>
                             <h3 class="font-display text-2xl font-black text-neutral-900 mb-1">{{ $bundles->first()->name }}</h3>
                             <p class="text-neutral-500 text-sm leading-relaxed mb-3">{{ $bundles->first()->description }}</p>
-                            <p class="text-xs text-neutral-600">Each medal ships individually as you complete each challenge.</p>
+                            <p class="text-xs text-neutral-600">Each paid challenge's medal ships individually as you complete it; free challenges earn a digital sticker.</p>
                         </div>
                         <div class="shrink-0 text-right">
                             <x-ui.price class="mb-3" size="lg" :myr="$bundles->first()->price_myr" :usd="$bundles->first()->price_usd" />

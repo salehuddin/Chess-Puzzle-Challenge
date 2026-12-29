@@ -1,4 +1,7 @@
 <x-slot name="title">{{ $challenge->name }} — Chess Puzzle Challenge</x-slot>
+@if(! $challenge->awardsMedal())
+    <x-slot name="description">Free chess puzzle challenge. Solve the puzzles and earn a digital sticker.</x-slot>
+@endif
 
 @php
     $levelData = match (true) {
@@ -8,23 +11,36 @@
         default                                                    => ['♟', 'Challenge', 'badge-primary'],
     };
 
+    $awardsMedal   = $challenge->awardsMedal();
     $rules         = is_array($challenge->rules) ? $challenge->rules : [];
     $puzzleTotal   = max((int) ($challenge->puzzles_count ?? $challenge->puzzle_count ?? 0), 0);
     $timeLimit     = (int) ($rules['time_limit_minutes'] ?? 0);
-    $orderLabel    = ($rules['order'] ?? 'sequential') === 'sequential' ? 'Sequential order' : 'Free order';
+    $orderLabel    = $challenge->puzzle_navigation_mode?->allowsFreeOrder() ? 'Any order' : 'Solve in order';
     $description   = (string) ($challenge->description ?? '');
     $hasDescription = trim(strip_tags($description)) !== '';
     $termsHtml     = (string) ($challenge->terms_and_conditions ?? '');
     $hasTerms      = trim(strip_tags($termsHtml)) !== '';
     $faqItems      = is_array($challenge->faq) ? $challenge->faq : [];
 
+    // A free challenge must not promise a medal or shipping anywhere on its page.
+    if (! $awardsMedal) {
+        $faqItems = array_values(array_filter($faqItems, function ($item) {
+            $text = is_array($item)
+                ? (string) ($item['question'] ?? '').' '.(string) ($item['answer'] ?? '')
+                : '';
+
+            return ! preg_match('/\b(medal|medals|ship|ships|shipped|shipping|warehouse|courier|tracking|delivery|delivered)\b/i', $text);
+        }));
+    }
+
     // Placeholder FAQ shown when the challenge has no FAQ authored yet.
     $placeholderFaqs = [
-        ['question' => 'How do I start the challenge?', 'answer' => 'Once you enroll, your puzzles unlock immediately. Open the first puzzle from your dashboard and start solving.'],
+        ['question' => 'How do I start the challenge?', 'answer' => 'Once you enroll, open the first puzzle from your dashboard and start solving.'],
         ['question' => 'How long do I have to finish?', 'answer' => 'There is no time limit. Take a week or take a year — your enrollment stays open until you complete every puzzle.'],
-        ['question' => 'When will I receive my medal?', 'answer' => 'Once you solve the final puzzle, you can request your medal and we will send it from our warehouse. You will receive a tracking number by email when it ships.'],
-        ['question' => 'Can I replay puzzles I have already solved?', 'answer' => 'Yes. Once a puzzle is solved it stays accessible from your progress page. You can revisit it any time for practice.'],
-        ['question' => 'What happens if I get stuck on a puzzle?', 'answer' => 'Use the hint button to highlight the piece to move, or undo and reset to try again. You can also revisit earlier puzzles.'],
+        $awardsMedal
+            ? ['question' => 'When will I receive my medal?', 'answer' => 'Once you solve the final puzzle, you can request your medal and we will send it from our warehouse. You will receive a tracking number by email when it ships.']
+            : ['question' => 'What do I earn when I finish?', 'answer' => 'The moment you solve the final puzzle, your digital sticker unlocks in your Hall of Fame.'],
+        ['question' => 'What happens if I get stuck on a puzzle?', 'answer' => 'Use the free hint button if you need a nudge. Any checkmate counts as the solution. After a few wrong tries you can show the solution — it still counts as solved.'],
     ];
 
     $enrollUrl    = route('challenges.enroll', ['challenge' => $challenge], absolute: false);
@@ -43,23 +59,28 @@
 
     $heroMedia = array_values(array_filter([
         $posterImageUrl,
-        $medalArtworkUrl,
+        $awardsMedal ? $medalArtworkUrl : null,
         ...$imageGallery,
     ]));
 
     $status     = $userEnrollment['status'] ?? null;
+    // A finished enrollment keeps its own result, whatever the price is now.
+    $medalDue   = $status === 'completed' ? $userEnrollment['earns_medal'] : $awardsMedal;
     $stickyCtaLabel = match (true) {
         $status === 'active'    => 'Continue playing',
-        $status === 'pending'   => 'Complete payment',
+        $status === 'pending'   => $awardsMedal ? 'Complete payment' : 'Start for free',
         $status === 'completed' => 'View details',
-        default                 => $isGuest ? 'Get started' : ($isAdmin ? 'Enroll as admin' : 'Enroll now'),
+        default                 => $isGuest
+            ? 'Get started'
+            : ($awardsMedal ? ($isAdmin ? 'Enroll as admin' : 'Enroll now') : 'Start for free'),
     };
     $stickyCtaHref = match (true) {
-        $status === 'active' && $playUrl     => $playUrl,
-        $status === 'pending' && $checkoutUrl => $checkoutUrl,
-        $status === 'completed' && $trackUrl  => $trackUrl,
-        $isGuest                              => $registerUrl,
-        default                              => $enrollUrl,
+        $status === 'active' && $playUrl       => $playUrl,
+        $status === 'pending' && ! $awardsMedal => $enrollUrl,
+        $status === 'pending' && $checkoutUrl  => $checkoutUrl,
+        $status === 'completed' && $trackUrl   => $trackUrl,
+        $isGuest                               => $registerUrl,
+        default                                => $enrollUrl,
     };
     $stickySecondaryLabel = match (true) {
         $status === null && $isGuest         => 'Log in',
@@ -79,19 +100,29 @@
     };
     $stickyTitle = match (true) {
         $status === 'active'    => "You're enrolled.",
-        $status === 'pending'   => 'Finish your enrollment',
+        $status === 'pending'   => $awardsMedal ? 'Finish your enrollment' : 'Free to play',
         $status === 'completed' => 'Challenge completed!',
         default                 => $isGuest ? 'Ready to play?' : 'Ready to start?',
     };
     $stickySubtitle = match (true) {
         $status === 'active'    => 'Pick up where you left off.',
-        $status === 'pending'   => 'Complete payment to unlock the puzzles.',
-        $status === 'completed' => 'Track your medal shipment or browse more.',
-        default                 => 'Enroll in this challenge to start solving.',
+        $status === 'pending'   => $awardsMedal
+            ? 'Complete payment to unlock the puzzles.'
+            : 'No payment needed. Start playing right away.',
+        $status === 'completed' => $medalDue
+            ? 'Track your medal shipment or browse more.'
+            : 'Your digital sticker is in your Hall of Fame.',
+        default                 => $awardsMedal
+            ? 'Enroll in this challenge to start solving.'
+            : 'Free to play. No payment needed.',
     };
 @endphp
 
 <div>
+    @if(! $challenge->isAvailable() && auth()->user()?->isStaff())
+        <p class="border-b border-neutral-900/10 bg-brand px-4 py-2 text-center text-sm font-semibold text-neutral-900">{{ $challenge->hiddenReason() }}, only staff can see this</p>
+    @endif
+
     {{-- 1. Hero (black) --------------------------------------------------- --}}
     <x-challenge.hero
         :name="$challenge->name"
@@ -102,6 +133,7 @@
         :badgePuzzles="$puzzleTotal"
         :orderLabel="$orderLabel"
         :mediaImages="$heroMedia"
+        :awardsMedal="$awardsMedal"
     />
 
     {{-- 2. Stats trio (white) --------------------------------------------- --}}
@@ -112,6 +144,7 @@
             :timeLimit="$timeLimit"
             :priceMyr="$challenge->price_myr"
             :priceUsd="$challenge->price_usd"
+            :awardsMedal="$awardsMedal"
         />
     </x-challenge.section>
 
@@ -121,7 +154,7 @@
             id="journey"
             eyebrow="The journey"
             heading="What this challenge is about"
-            sub="Step-by-step: each puzzle is a checkpoint on your way to the medal."
+            :sub="$awardsMedal ? 'Step-by-step: each puzzle is a checkpoint on your way to the medal.' : 'Step-by-step: each puzzle is a checkpoint on your way to the sticker.'"
             :bg="'mist'"
             :contained="false"
         >
@@ -152,7 +185,7 @@
     @endif
 
     {{-- 5. Medal showcase (BLACK — the visual centerpiece) ---------------- --}}
-    @if($medalArtworkUrl || $medalImages !== [])
+    @if($awardsMedal && ($medalArtworkUrl || $medalImages !== []))
         <x-challenge.section
             id="medal"
             eyebrow="The prize"
@@ -182,8 +215,8 @@
     <x-challenge.section
         id="how-it-works"
         eyebrow="How it works"
-        :heading="'Four steps. One medal.'"
-        :sub="'From enrolling in '.($challenge->name ?? 'this challenge').' to holding your finished medal — here is the journey.'"
+        :heading="$awardsMedal ? 'Four steps. One medal.' : 'Three steps. One sticker.'"
+        :sub="$awardsMedal ? 'From enrolling in '.($challenge->name ?? 'this challenge').' to holding your finished medal — here is the journey.' : 'From enrolling in '.($challenge->name ?? 'this challenge').' to unlocking your digital sticker — here is the journey.'"
         :bg="'white'"
     >
         <x-challenge.how-it-works
@@ -195,7 +228,9 @@
             :stickerArtworkUrl="$stickerArtworkUrl"
             :medalArtworkUrl="$medalArtworkUrl"
             :posterImageUrl="$posterImageUrl"
-            :enrollHref="'#enroll'"
+            :enrollHref="$awardsMedal ? '#enroll' : $stickyCtaHref"
+            :awardsMedal="$awardsMedal"
+            :ctaLabel="$awardsMedal ? 'Enroll now' : $stickyCtaLabel"
         />
     </x-challenge.section>
 
@@ -204,7 +239,7 @@
         id="enroll"
         eyebrow="Enroll"
         :heading="$userEnrollment ? 'Your enrollment' : 'Join this challenge'"
-        sub="One-time payment. We ship the medal when you finish."
+        :sub="$awardsMedal ? 'One-time payment. We ship the medal when you finish.' : 'Free to play. No payment needed. Solve every puzzle and earn your digital sticker.'"
         :bg="'brand'"
     >
         <x-challenge.pricing-card
@@ -221,6 +256,7 @@
             :isAdmin="$isAdmin"
             :priceMyr="$challenge->price_myr"
             :priceUsd="$challenge->price_usd"
+            :awardsMedal="$medalDue"
             variant="brand"
         />
     </x-challenge.section>

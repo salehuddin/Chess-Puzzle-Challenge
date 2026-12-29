@@ -24,6 +24,7 @@ class ChallengeFactory extends Factory
         return [
             'name' => $name,
             'slug' => Str::slug($name),
+            'status' => 'published',
             'sku' => 'CH-'.Str::upper(Str::random(8)),
             'description' => fake()->paragraph(2),
             'medal_artwork' => null,

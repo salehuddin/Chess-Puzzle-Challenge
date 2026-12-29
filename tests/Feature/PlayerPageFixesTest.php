@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Livewire\EnrolledChallenge;
 use App\Models\Challenge;
 use App\Models\Enrollment;
+use App\Models\Fulfillment;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\Puzzle;
@@ -65,6 +66,7 @@ class PlayerPageFixesTest extends TestCase
         $challenge->puzzles()->attach(Puzzle::factory()->create(), ['sequence' => 1]);
         $active = $this->enroll($user, $challenge);
         $completed = $this->enroll($user, Challenge::factory()->create(), 'completed');
+        Fulfillment::create(['enrollment_id' => $completed->id, 'status' => 'pending']);
 
         $pages = [
             route('dashboard') => 'Dashboard',

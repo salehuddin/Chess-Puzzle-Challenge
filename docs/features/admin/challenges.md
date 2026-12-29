@@ -1,6 +1,6 @@
 # Challenge Management
 
-Challenges are the core product. Each challenge is a series of chess puzzles that a player works through. Completing a challenge earns a physical medal shipped to the player's door. This page covers how to create, configure, and manage challenges in the admin panel.
+Challenges are the core product. Each challenge is a series of chess puzzles that a player works through. A paid challenge earns a physical medal shipped to the player's door; a free challenge (at least one price set and every price set 0) earns the digital sticker only. This page covers how to create, configure, and manage challenges in the admin panel.
 
 ## Creating a Challenge
 
@@ -10,6 +10,8 @@ Challenges are the core product. Each challenge is a series of chess puzzles tha
    - **Slug** — Auto-generated from the name. Used in URLs. Must be unique.
    - **SKU** — Auto-generated as `CHAL-00001`, `CHAL-00002`, etc. You can override it if needed.
    - **Description** — A short summary of the challenge. Appears on the Browse Challenges cards and the challenge detail page.
+   - **Price** — USD and MYR. 0 in both makes the challenge free.
+   - **Who can see it** and **How players move through the puzzles** — see below.
 3. Click **Create**.
 
 After creation, you'll land on the **Details** tab where you can configure the rest.
@@ -22,10 +24,11 @@ Each challenge has six sub-pages accessible via tabs at the top:
 
 The main configuration page. Fields include:
 
-- **Name / Slug / Status** — Core identity. Set status to `Published` when ready to go live.
-- **Active** — Toggle to make the challenge visible on the public site. Inactive challenges are hidden from listings.
+- **Name / Slug** — Core identity.
+- **Who can see it** — **Status** (Draft, Published, Archived) and the **Switched on** toggle. A challenge is public only when it is Published and switched on. Otherwise it is left off every public list, cannot be enrolled in, and its page returns 404, except for staff and players already enrolled. A bundle containing it is hidden too.
+- **How players move through the puzzles** — Puzzle order, skips allowed, and wrong moves before "Show solution" (3 when empty).
 - **Puzzle Count** — Auto-calculated from attached puzzles. You can't edit this directly.
-- **Pricing** — USD and MYR prices displayed on the storefront.
+- **Pricing** — USD and MYR prices displayed on the storefront. Setting a price to 0 while at least one price is set and every set price is 0 makes the challenge free (`Challenge::isFree()`): it earns the digital sticker only and its public page drops the medal and shipping copy.
 - **Meta Title / Meta Description** — SEO fields for the challenge page.
 - **Description** — The short summary text.
 - **Visual Assets** — Upload poster image, medal artwork, medal gallery images, and sticker artwork.
@@ -83,7 +86,7 @@ Performance metrics for the challenge with a configurable date range:
 
 The main Challenges page shows a table with:
 
-- Name, description, medal/sticker artwork thumbnails, pricing (USD/MYG), puzzle count, and active status.
+- Name, description, medal/sticker artwork thumbnails, pricing (USD/MYG), puzzle count, and whether each challenge is public (or why it is hidden).
 - Columns are toggleable — click the column toggle to show/hide description, slug, or timestamps.
 - Each row has a **Manage** dropdown with quick links to Details, Analytics, Content, Puzzles, Players, and Medal Status.
 - Bulk delete is available via checkboxes.

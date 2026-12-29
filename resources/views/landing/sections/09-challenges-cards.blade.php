@@ -12,8 +12,8 @@
         <div class="reveal flex flex-col md:flex-row md:items-end justify-between mb-12 gap-4">
             <div>
                 <span class="inline-block text-brand font-bold text-xs uppercase tracking-[0.2em] mb-3">Current Challenges</span>
-                <h2 class="font-display text-4xl lg:text-5xl font-black text-white">Earn These Medals</h2>
-                <p class="text-white/70 mt-2 text-lg">Each challenge = its own puzzle set · unique medal · digital sticker · shipped within Malaysia.</p>
+                <h2 class="font-display text-4xl lg:text-5xl font-black text-white">Earn Your Reward</h2>
+                <p class="text-white/70 mt-2 text-lg">Paid challenges earn a unique physical medal shipped within Malaysia; free ones earn a digital sticker.</p>
             </div>
             <a href="{{ url('/challenges') }}" class="btn bg-white text-neutral-900 hover:bg-brand hover:text-neutral-900 shrink-0 border-0 group transition-all duration-300">
                 View All Challenges
@@ -62,7 +62,11 @@
 
                         <div class="flex items-center justify-between mb-5 pt-4 border-t border-neutral-100">
                             <x-ui.price :myr="$challenge->price_myr" :usd="$challenge->price_usd" />
-                            <span class="badge badge-outline border-neutral-300 text-neutral-600 text-xs">ONE-TIME</span>
+                            @if($challenge->awardsMedal())
+                                <span class="badge badge-outline border-neutral-300 text-neutral-600 text-xs">ONE-TIME</span>
+                            @else
+                                <span class="badge badge-outline border-neutral-300 text-neutral-600 text-xs">Digital sticker</span>
+                            @endif
                         </div>
 
                         <a href="{{ url('/challenges/'.$challenge->slug) }}" id="btn-challenge-{{ $challenge->id }}" class="btn btn-primary w-full gap-2 group">

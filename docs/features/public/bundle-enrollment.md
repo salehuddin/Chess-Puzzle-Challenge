@@ -2,6 +2,10 @@
 
 The bundle enrollment flow handles purchasing a bundle, which includes multiple challenges at a discounted price.
 
+## Availability
+
+A bundle is shown, and its link works, only while it is active and every challenge in it is public. Otherwise the link leads back to Browse Challenges with a message. Staff may still enroll, for testing.
+
 ## Flow
 
 1. Player clicks "Buy bundle" on the Browse Challenges page.

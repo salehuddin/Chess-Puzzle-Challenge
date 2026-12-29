@@ -22,6 +22,10 @@ class CheckoutController extends Controller
             return $this->redirectAfterPayment($order);
         }
 
+        if ($challenge = $order->unpaidFreeChallenge()) {
+            return redirect()->route('challenges.enroll', $challenge);
+        }
+
         // With payments closed the view shows a notice and no pay button; pay() enforces it.
         $order->load('items');
 
@@ -38,6 +42,10 @@ class CheckoutController extends Controller
 
         if ($order->status !== 'pending') {
             return $this->redirectAfterPayment($order);
+        }
+
+        if ($challenge = $order->unpaidFreeChallenge()) {
+            return redirect()->route('challenges.enroll', $challenge);
         }
 
         if (! Settings::isPaymentSandbox()) {

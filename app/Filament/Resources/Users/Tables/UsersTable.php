@@ -29,7 +29,7 @@ class UsersTable
                 $query->select('users.*')->addSelect([
                     'paid_orders_count' => Order::selectRaw('COUNT(*)')
                         ->whereColumn('user_id', 'users.id')
-                        ->where('status', 'paid'),
+                        ->paidWithMoney(),
                     'lifetime_spent_usd' => Order::selectRaw('COALESCE(SUM(total_amount), 0)')
                         ->whereColumn('user_id', 'users.id')
                         ->where('status', 'paid')
@@ -125,8 +125,8 @@ class UsersTable
                     ->trueLabel('With paid orders')
                     ->falseLabel('Without paid orders')
                     ->queries(
-                        true: fn ($query) => $query->whereHas('orders', fn ($q) => $q->where('status', 'paid')),
-                        false: fn ($query) => $query->whereDoesntHave('orders', fn ($q) => $q->where('status', 'paid')),
+                        true: fn ($query) => $query->whereHas('orders', fn ($q) => $q->paidWithMoney()),
+                        false: fn ($query) => $query->whereDoesntHave('orders', fn ($q) => $q->paidWithMoney()),
                         blank: fn ($query) => $query,
                     ),
             ])

@@ -41,11 +41,13 @@ class BundleForm
                     TextInput::make('price_usd')
                         ->required()
                         ->numeric()
+                        ->minValue(0)
                         ->prefix('$')
                         ->default(0.0),
                     TextInput::make('price_myr')
                         ->required()
                         ->numeric()
+                        ->minValue(0)
                         ->prefix('RM')
                         ->default(0.0),
                     Toggle::make('is_active')

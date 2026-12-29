@@ -3,16 +3,17 @@
 namespace App\Filament\Resources\Challenges\Tables;
 
 use App\Filament\Resources\Challenges\ChallengeResource;
+use App\Models\Challenge;
 use Filament\Actions\Action;
 use Filament\Actions\ActionGroup;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
-use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\ImageColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Number;
 
 class ChallengesTable
 {
@@ -24,10 +25,15 @@ class ChallengesTable
                 TextColumn::make('name')
                     ->searchable()
                     ->weight('bold'),
+                TextColumn::make('visibility')
+                    ->label('Public?')
+                    ->badge()
+                    ->state(fn (Challenge $record): string => $record->isAvailable() ? 'Public' : 'Hidden: '.mb_strtolower($record->hiddenReason()))
+                    ->color(fn (Challenge $record): string => $record->isAvailable() ? 'success' : 'gray'),
                 TextColumn::make('description')
                     ->limit(60)
                     ->searchable()
-                    ->toggleable(),
+                    ->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('slug')
                     ->searchable()
                     ->toggleable(isToggledHiddenByDefault: true),
@@ -36,19 +42,19 @@ class ChallengesTable
                 ImageColumn::make('sticker_artwork')
                     ->circular(),
                 TextColumn::make('price_usd')
-                    ->numeric()
-                    ->money('USD')
+                    ->formatStateUsing(fn (mixed $state, Challenge $record): string => $record->isFree() ? 'Free' : Number::currency((float) $state, 'USD'))
+                    ->badge(fn (Challenge $record): bool => $record->isFree())
+                    ->color(fn (Challenge $record): ?string => $record->isFree() ? 'success' : null)
                     ->sortable(),
                 TextColumn::make('price_myr')
-                    ->numeric()
-                    ->money('MYR')
+                    ->formatStateUsing(fn (mixed $state, Challenge $record): string => $record->isFree() ? 'Free' : Number::currency((float) $state, 'MYR'))
+                    ->badge(fn (Challenge $record): bool => $record->isFree())
+                    ->color(fn (Challenge $record): ?string => $record->isFree() ? 'success' : null)
                     ->sortable(),
                 TextColumn::make('puzzles_count')
                     ->label('Puzzles count')
                     ->numeric()
                     ->sortable(),
-                IconColumn::make('is_active')
-                    ->boolean(),
                 TextColumn::make('created_at')
                     ->dateTime()
                     ->sortable()

@@ -3,6 +3,13 @@
 This folder contains documentation for every feature and page in the application.
 Each feature has its own markdown file with a consistent template structure so the team can fill in details as the project evolves.
 
+## Current behavior notes (2026-12-29)
+
+- **Board:** the play screen uses **cm-chessboard** (MIT) with the **Wikimedia chess piece set** (CC BY-SA 3.0). Chessground and Staunty are not used or shipped.
+- **Solving:** any legal checkmate solves a puzzle (otherwise the stored move is required). The player picks the promotion piece. Wrong moves cost nothing, name no piece or square, and do not cover the board. Hints are free, and **Show solution** is offered in every navigation mode after `autosolve_threshold` wrong moves (default 3) and still counts as solved. There are no proof tokens. A solve is saved at once, and solving the last puzzle completes the challenge. Theme tags appear only after a puzzle is solved.
+- **Free challenges:** a challenge is free when at least one price is set and every price set is 0. A free challenge earns a **digital sticker only**; it does not promise or create a physical medal. Paid challenges (or enrollments with a paid order line / existing fulfillment) still earn the medal.
+- **Free enrollment:** enrolling in a free challenge unlocks it at once and opens the play screen, with no checkout, even while online payment is closed. Paid challenges still require payment.
+
 ## Documentation Structure
 
 ### Public / Marketing

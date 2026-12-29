@@ -1,6 +1,6 @@
 <x-landing-layout :has-reviews="$reviews->isNotEmpty()">
     <x-slot name="title">Chess Puzzle Challenge — Solve the Challenge. Earn a Real Medal.</x-slot>
-    <x-slot name="description">Work through a curated challenge built from Lichess puzzles. Complete the challenge and earn a custom-designed physical medal sent from our warehouse within Malaysia — plus a digital sticker for your Hall of Fame.</x-slot>
+    <x-slot name="description">Work through a curated challenge built from Lichess puzzles. Paid challenges earn a custom-designed physical medal sent from our warehouse within Malaysia — plus a digital sticker for your Hall of Fame; free challenges earn a digital sticker only.</x-slot>
 
     {{-- Scroll-reveal Intersection Observer script --}}
     @push('scripts')

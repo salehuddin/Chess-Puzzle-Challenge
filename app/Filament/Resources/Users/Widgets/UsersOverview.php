@@ -25,7 +25,7 @@ class UsersOverview extends BaseWidget
         $newThisWeek = User::query()->where('created_at', '>=', now()->subDays(7))->count();
 
         $payingUsers = Order::query()
-            ->where('status', 'paid')
+            ->paidWithMoney()
             ->distinct('user_id')
             ->count('user_id');
 

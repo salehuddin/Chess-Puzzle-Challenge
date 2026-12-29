@@ -12,7 +12,7 @@
         : null;
 @endphp
 
-<div style="position: sticky; top: 1rem;" x-data="puzzlePreviewPanel(@js($initialPuzzlePayload))" x-init="init()">
+<div style="position: sticky; top: 1rem;" x-data="puzzlePreviewPanel(@js($initialPuzzlePayload))">
     <template x-if="!selected">
         <div class="cpc-preview-panel cpc-preview-panel--empty">
             <h3 class="cpc-preview-panel__title">Puzzle Preview</h3>
@@ -37,39 +37,24 @@
                 <code class="cpc-preview-panel__fen-code" x-text="selected.fen"></code>
             </div>
 
-            <p class="cpc-preview-panel__hint">Interact with the board exactly as a user would. This environment is isolated and does not trigger subscription completion markers.</p>
+            <p class="cpc-preview-panel__hint">Interact with the board exactly as a user would. Nothing you do here is saved.</p>
 
             <div class="cpc-preview-panel__board-row">
                 <div class="cpc-preview-panel__board-frame">
-                    <div id="board-preview-client" x-ref="board" wire:ignore class="w-full h-full"></div>
+                    <div x-ref="board" wire:ignore class="cpc-preview-panel__board"></div>
                 </div>
 
                 <div class="cpc-preview-panel__side">
-                    <div x-show="!ready" class="cpc-preview-panel__loading">Loading puzzle UI...</div>
-                    <template x-if="puzzleError">
-                        <div class="cpc-preview-panel__error" x-text="puzzleErrorMessage"></div>
-                    </template>
-                    <div x-show="ready && !puzzleError" x-cloak class="w-full text-center">
+                    <div x-show="dataError" x-cloak class="cpc-preview-panel__error" x-text="dataError"></div>
+                    <div x-show="!dataError" class="w-full text-center">
                         <p class="cpc-preview-panel__turn">
-                            Find the best move for
-                            <span class="cpc-preview-panel__turn-chip"
-                                  :class="playerColor === 'white' ? 'cpc-preview-panel__turn-chip--white' : 'cpc-preview-panel__turn-chip--black'"
-                                  x-text="playerColor === 'white' ? 'White' : 'Black'">
-                            </span>
+                            <span x-text="solved ? 'Solved' : `Find the best move for ${playerColor === 'w' ? 'White' : 'Black'}`"></span>
                         </p>
-                        <template x-if="lastOpponentMove">
-                            <div class="cpc-preview-panel__opponent">
-                                <div class="cpc-preview-panel__opponent-label">
-                                    <span class="cpc-preview-panel__opponent-dot"></span>
-                                    <span>Opponent Played</span>
-                                </div>
-                                <div class="cpc-preview-panel__opponent-move" x-text="lastOpponentMove"></div>
-                            </div>
-                        </template>
+                        <p x-show="opponentMove" x-cloak class="cpc-preview-panel__opponent">
+                            Opponent played <span class="cpc-preview-panel__opponent-move" x-text="opponentMove"></span>
+                        </p>
+                        <p x-show="message" x-cloak x-text="message" role="status"></p>
                     </div>
-                    <template x-if="showError">
-                        <div class="cpc-preview-panel__error" x-text="lastMoveError"></div>
-                    </template>
                 </div>
             </div>
         </div>

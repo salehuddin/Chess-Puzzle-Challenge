@@ -306,3 +306,16 @@
         color: rgb(17 17 17);
     }
 }
+
+/* ── Play screen ───────────────────────────────────────────────────── */
+@keyframes board-shake {
+    0%, 100% { transform: translateX(0); }
+    20%, 60% { transform: translateX(-6px); }
+    40%, 80% { transform: translateX(6px); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .board-shake {
+        animation: board-shake 0.35s ease-in-out;
+    }
+}

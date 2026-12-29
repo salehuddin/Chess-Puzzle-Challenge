@@ -73,14 +73,14 @@
 
                 @if($cardCount === 0)
                     <x-ui.empty-state title="No challenges yet" icon="♟">
-                        Pick a challenge, solve its puzzles, and earn a digital sticker and a physical medal.
+                        Pick a challenge, solve its puzzles, and earn a digital sticker. Paid challenges also come with a physical medal.
                         <x-slot name="actions">
                             <a href="{{ route('challenges.index') }}" class="btn btn-primary">Browse challenges</a>
                         </x-slot>
                     </x-ui.empty-state>
                 @endif
 
-                @foreach(['active' => ['In progress', $activeCards], 'pending' => ['Awaiting payment', $pendingCards], 'finished' => ['Completed', $completedCards]] as $section => [$heading, $cards])
+                @foreach(['active' => ['In progress', $activeCards], 'unstarted' => ['Ready to start', $unstartedCards], 'pending' => ['Awaiting payment', $pendingCards], 'locked' => ['Locked', $lockedCards], 'finished' => ['Completed', $completedCards]] as $section => [$heading, $cards])
                     @continue($cards->isEmpty())
 
                     @php $single = $cards->count() === 1; @endphp
@@ -114,6 +114,10 @@
                                                     <div class="h-full rounded-full bg-brand" style="width: {{ $percent }}%"></div>
                                                 </div>
                                                 <p class="mt-2 text-sm text-neutral-600">{{ $card->solved_puzzles_count }} / {{ $total }} puzzles · {{ $percent }}%</p>
+                                            @elseif($section === 'unstarted')
+                                                <x-ui.badge class="mt-2">Free</x-ui.badge>
+                                            @elseif($section === 'locked')
+                                                <x-ui.badge tone="error" class="mt-2">{{ $card->status === 'refunded' ? 'Refunded' : 'Payment failed' }}</x-ui.badge>
                                             @elseif($section === 'pending')
                                                 <x-ui.badge tone="warning" class="mt-2">Pending payment</x-ui.badge>
                                                 <p class="mt-2 text-sm text-neutral-600">Ordered {{ $card->created_at->format('M j, Y') }}</p>
@@ -129,6 +133,8 @@
                                     <div @class(['mt-auto flex flex-col gap-2', 'sm:mt-0 sm:w-56 sm:shrink-0' => $single])>
                                         @if($section === 'active')
                                             <a href="{{ route('play', $card->enrollment_id) }}" class="btn btn-primary">{{ $card->solved_puzzles_count > 0 ? 'Continue playing' : 'Start challenge' }}</a>
+                                        @elseif($section === 'unstarted')
+                                            <a href="{{ route('challenges.enroll', $card->challenge) }}" class="btn btn-primary">Start challenge</a>
                                         @elseif($section === 'pending')
                                             @if($canPay)
                                                 <a href="{{ route('checkout.show', $card->order_id) }}" class="btn btn-primary">Complete payment</a>
@@ -199,7 +205,9 @@
 
                         @if($order->status === 'pending')
                             <div class="flex flex-wrap items-center gap-3 border-t border-neutral-200 pt-4">
-                                @if($canPay)
+                                @if($freeChallenge = $order->unpaidFreeChallenge())
+                                    <a href="{{ route('challenges.enroll', $freeChallenge) }}" class="btn btn-primary">Start challenge</a>
+                                @elseif($canPay)
                                     <a href="{{ route('checkout.show', $order) }}" class="btn btn-primary">Complete payment</a>
                                 @else
                                     <a href="{{ route('checkout.show', $order) }}" class="btn btn-outline">View order</a>

@@ -4,7 +4,8 @@
     "type": "module",
     "scripts": {
         "build": "vite build",
-        "dev": "vite"
+        "dev": "vite",
+        "test": "node --test tests/js/*.test.js"
     },
     "devDependencies": {
         "@tailwindcss/forms": "^0.5.2",
@@ -38,7 +39,7 @@
         "@editorjs/warning": "^1.4.1",
         "canvas-confetti": "^1.9.4",
         "chess.js": "^1.4.0",
-        "chessground": "^9.2.1",
+        "cm-chessboard": "8.15.8",
         "daisyui": "^5.5.19"
     }
 }

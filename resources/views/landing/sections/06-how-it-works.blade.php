@@ -34,10 +34,11 @@
                 'step' => '02',
                 'icon' => '♟',
                 'title' => 'Solve Every Puzzle',
-                'desc' => "Play directly in your browser. Solved puzzles are saved to your account, and a half-finished puzzle is kept in your browser for up to a day. Undo and reset freely, no penalties.",
+                'desc' => "Play directly in your browser. Any checkmate counts as the solution. Solved puzzles are saved to your account the moment you solve them — undo and reset freely, no penalties.",
                 'features' => [
                     ['↩', 'Undo and reset without penalty'],
-                    ['💡', 'Visual hint highlights the piece to move'],
+                    ['💡', 'Free hints when you need a nudge'],
+                    ['🔎', 'Show the solution after a few wrong tries — it still counts'],
                     ['💾', 'Solved puzzles saved to your account'],
                 ],
                 'mockup' => 'puzzle-player',
@@ -58,10 +59,10 @@
                 'step' => '04',
                 'icon' => '🏅',
                 'title' => 'Earn Your Physical Medal',
-                'desc' => "Claim your medal in-app. Medals are custom designed, kept in limited stock that we replenish, and sent from our warehouse within Malaysia with a tracking number. Each medal is a unique design tied to the challenge you completed — a real trophy for your real wall.",
+                'desc' => "Paid challenges earn the physical medal: claim it in-app and it is sent from our warehouse within Malaysia with a tracking number. Medals are custom designed and kept in limited stock that we replenish. Free challenges earn the digital sticker only.",
                 'features' => [
-                    ['🌍', 'Shipped within Malaysia'],
-                    ['🏛', 'Custom-designed medals per challenge'],
+                    ['🌍', 'Paid challenges shipped within Malaysia'],
+                    ['🏛', 'Custom-designed medals per paid challenge'],
                     ['📦', 'Tracking number emailed when shipped'],
                 ],
                 'mockup' => 'medal',
@@ -73,7 +74,7 @@
     <div class="lg:hidden relative z-10 text-center mb-12 max-w-2xl mx-auto px-4 sm:px-6">
         <span class="inline-block text-neutral-500 font-bold text-xs uppercase tracking-[0.2em] mb-3">How A Challenge Works</span>
         <h2 class="font-display text-4xl font-black text-neutral-900 mb-4">Four steps. One medal.</h2>
-        <p class="text-neutral-500 text-lg">From choosing your challenge to holding your medal — here's the journey.</p>
+        <p class="text-neutral-500 text-lg">From choosing your challenge to your reward — here's the journey.</p>
     </div>
 
     {{-- Mobile: normal stacked cards --}}
@@ -116,7 +117,7 @@
             <div class="text-center mb-10 max-w-2xl shrink-0">
                 <span class="inline-block text-neutral-500 font-bold text-xs uppercase tracking-[0.2em] mb-3">How A Challenge Works</span>
                 <h2 class="font-display text-4xl lg:text-5xl font-black text-neutral-900 mb-4">Four steps. One medal.</h2>
-                <p class="text-neutral-500 text-lg">From choosing your challenge to holding your medal — here's the journey.</p>
+                <p class="text-neutral-500 text-lg">From choosing your challenge to your reward — here's the journey.</p>
             </div>
 
             {{-- Card stack area: cards slide in from below, stack on top (z-index) --}}

@@ -53,6 +53,18 @@ class UserActivityTimeline extends Widget
             ->get();
 
         foreach ($orders as $order) {
+            if ($order->status === 'paid' && (float) $order->total_amount <= 0) {
+                $events->push([
+                    'datetime' => $order->paid_at ?? $order->created_at,
+                    'icon' => 'heroicon-o-gift',
+                    'color' => 'success',
+                    'title' => 'Started a free challenge',
+                    'description' => 'Order #'.$order->id,
+                ]);
+
+                continue;
+            }
+
             $events->push([
                 'datetime' => $order->created_at,
                 'icon' => 'heroicon-o-shopping-cart',

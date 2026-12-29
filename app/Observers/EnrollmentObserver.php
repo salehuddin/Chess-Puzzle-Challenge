@@ -18,6 +18,8 @@ class EnrollmentObserver
     public function updated(Enrollment $enrollment): void
     {
         if ($enrollment->wasChanged('status') && $enrollment->status === 'completed') {
+            // Before the notification, which says whether there is a medal.
+            $enrollment->recordMedal();
             $enrollment->user->notify(new ChallengeCompletedNotification($enrollment));
         }
     }

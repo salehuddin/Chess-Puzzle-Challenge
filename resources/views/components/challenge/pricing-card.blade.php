@@ -15,6 +15,7 @@
         isGuest       (bool)   — true if no authenticated user.
         isAdmin       (bool)   — true if the current user is an admin (admin-bypass label).
         variant       (string) — 'default' (light, on white) or 'brand' (dark card, on the brand section).
+        awardsMedal   (bool)   — false for free challenges (sticker only; no payment or shipment wording).
 
     Renders a different heading/sub-text and button set per status.
     No Livewire — the parent passes the resolved URLs in.
@@ -34,13 +35,14 @@
     'variant' => 'default',
     'priceMyr' => null,
     'priceUsd' => null,
+    'awardsMedal' => true,
 ])
 
 @php
     $status = $userEnrollment['status'] ?? null;
 
     $heading = match (true) {
-        $status === 'pending'   => 'Complete your payment',
+        $status === 'pending'   => $awardsMedal ? 'Complete your payment' : 'Free to play',
         $status === 'active'    => "You're enrolled!",
         $status === 'completed' => 'Challenge completed!',
         default                 => null, // The page section already has this heading.
@@ -48,12 +50,18 @@
 
     $body = match (true) {
         $status === 'active'    => "Continue solving puzzles where you left off.",
-        $status === 'completed' => "You've conquered all puzzles and earned the sticker. Track your medal shipment or browse more challenges.",
-        $status === 'pending'   => 'Your enrollment was created. Complete payment to unlock the puzzles.',
-        default                 => $isGuest ? 'Create an account or log in to enroll.' : 'Enroll to unlock the puzzles.',
+        $status === 'completed' => $awardsMedal
+            ? "You've conquered all puzzles and earned the sticker. Track your medal shipment or browse more challenges."
+            : "You've conquered all puzzles and earned the sticker. Browse more challenges.",
+        $status === 'pending'   => $awardsMedal
+            ? 'Your enrollment was created. Complete payment to unlock the puzzles.'
+            : 'Free to play. No payment needed. Start playing right away.',
+        default                 => $awardsMedal
+            ? ($isGuest ? 'Create an account or log in to enroll.' : 'Enroll to unlock the puzzles.')
+            : 'Free to play. No payment needed.'.($isGuest ? ' Create an account or log in to start.' : ''),
     };
 
-    $eyebrow = $status ? 'Enrollment' : 'One-time payment';
+    $eyebrow = $status ? 'Enrollment' : ($awardsMedal ? 'One-time payment' : 'Free to play');
 
     $isBrand = $variant === 'brand';
 @endphp
@@ -113,6 +121,12 @@
                     'btn btn-outline w-full sm:w-auto',
                     'border-white/30 text-white hover:bg-white/10' => $isBrand,
                 ])>Log in</a>
+            @elseif($status === 'pending' && ! $awardsMedal)
+                <a href="{{ $enrollUrl }}" @class([
+                    'btn w-full sm:w-auto',
+                    'btn-brand' => $isBrand,
+                    'btn-primary' => ! $isBrand,
+                ])>Start for free</a>
             @elseif($status === 'pending' && $checkoutUrl)
                 <a href="{{ $checkoutUrl }}" @class([
                     'btn w-full sm:w-auto',
@@ -160,7 +174,7 @@
                     'btn-brand' => $isBrand,
                     'btn-primary' => ! $isBrand,
                 ])>
-                    {{ $isAdmin ? 'Enroll as admin' : 'Enroll now' }}
+                    {{ $awardsMedal ? ($isAdmin ? 'Enroll as admin' : 'Enroll now') : 'Start for free' }}
                 </a>
             @endif
         </div>

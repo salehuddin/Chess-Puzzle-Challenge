@@ -20,7 +20,7 @@ class HallOfFame extends Component
 
         // A sticker stays in the collection even if its challenge is later retired.
         $challenges = Challenge::query()
-            ->where(fn ($query) => $query->where('is_active', true)->orWhereIn('id', $earnedAt->keys()))
+            ->where(fn ($query) => $query->available()->orWhereIn('id', $earnedAt->keys()))
             ->orderBy('id')
             ->get()
             ->sortByDesc(fn (Challenge $challenge) => $earnedAt->get($challenge->id)?->getTimestamp() ?? 0)

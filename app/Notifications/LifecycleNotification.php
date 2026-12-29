@@ -55,7 +55,7 @@ abstract class LifecycleNotification extends Notification implements ShouldQueue
     public function toDatabase(object $notifiable): array
     {
         return collect($this->data)
-            ->except('replacements')
+            ->except('replacements', 'button_text')
             ->all();
     }
 
@@ -77,7 +77,7 @@ abstract class LifecycleNotification extends Notification implements ShouldQueue
             ->view('mail.lifecycle-notification', [
                 'title' => $replace($template['title'] ?? $this->data['title']),
                 'body' => $replace($template['body'] ?? $this->data['body']),
-                'buttonText' => $replace($template['button_text'] ?? ''),
+                'buttonText' => $replace($template['button_text'] ?? $this->data['button_text'] ?? ''),
                 'url' => $this->data['url'] ?? url('/dashboard'),
             ]);
     }

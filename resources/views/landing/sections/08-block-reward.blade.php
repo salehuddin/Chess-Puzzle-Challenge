@@ -49,14 +49,14 @@
                     A real medal.<br>A permanent sticker.
                 </h2>
                 <p class="text-white/70 text-lg leading-relaxed mb-8 max-w-lg">
-                    Finish every puzzle in a challenge and your digital sticker unlocks instantly — collected in your Hall of Fame forever. Then we send your physical medal from our warehouse within Malaysia. Medals are custom designed, kept in limited stock that we replenish, and every shipment comes with a tracking number. Hints are allowed — finish the challenge and the medal is yours.
+                    Finish every puzzle in a challenge and your digital sticker unlocks instantly — collected in your Hall of Fame forever. Paid challenges also earn a physical medal: custom designed, kept in limited stock that we replenish, and sent from our warehouse within Malaysia with a tracking number. Free challenges earn the digital sticker only. Hints are free, and after several wrong tries you can show the solution — it still counts as solved.
                 </p>
 
                 <div class="space-y-4 mb-8">
                     @foreach([
                         ['⚡', 'Instant digital unlock', 'Sticker appears in your Hall of Fame the moment you finish the last puzzle'],
-                        ['🌍', 'Medal shipping', 'Shipped within Malaysia with courier tracking'],
-                        ['🏆', 'Build your collection', 'Every completed challenge adds a unique medal + sticker to your trophy case'],
+                        ['🌍', 'Medal shipping', 'Paid challenges ship within Malaysia with courier tracking; free challenges earn the digital sticker only'],
+                        ['🏆', 'Build your collection', 'Every completed challenge adds a sticker to your Hall of Fame; paid challenges add a medal too'],
                     ] as $feature)
                         <div class="flex items-start gap-4 group">
                             <div class="w-10 h-10 rounded-xl bg-white/5 group-hover:bg-brand group-hover:text-neutral-900 flex items-center justify-center text-lg shrink-0 transition-all duration-300">{{ $feature[0] }}</div>

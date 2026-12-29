@@ -21,12 +21,14 @@ enum NavigationMode: string
 
     public function description(): string
     {
-        return match ($this) {
+        $mode = match ($this) {
             self::Strict => 'Player must solve puzzle N before puzzle N+1 unlocks. No skipping. Purest experience.',
             self::Free => 'Player can solve any puzzle in any order. Progress grid is clickable. Completion requires all solved.',
             self::StrictSkip => 'Strict ordering, but the player receives a limited number of skip tokens. Skipped puzzles can be revisited later and must be solved to complete the challenge.',
-            self::StrictAutosolve => 'Strict ordering. After K failed attempts, the player may reveal the solution. The puzzle counts as solved-with-help (distinct on the progress grid).',
+            self::StrictAutosolve => 'Strict ordering with the solution reveal. It plays the same as Strict, because every mode offers the reveal.',
         };
+
+        return $mode.' In every mode the player may show the solution after the set number of wrong moves; the puzzle then counts as solved with help.';
     }
 
     public function allowsFreeOrder(): bool

@@ -14,14 +14,14 @@ class ChallengeIndex extends Component
 
     public function render()
     {
-        $challengesQuery = Challenge::query()->withCount('puzzles');
+        $challengesQuery = Challenge::available()->withCount('puzzles');
 
         if ($this->filter !== 'all') {
             $challengesQuery->where('name', 'like', "%{$this->filter}%");
         }
 
         $challenges = $challengesQuery->get();
-        $bundles = Bundle::active()->with('challenges')->get();
+        $bundles = Bundle::available()->with('challenges')->get();
 
         $enrollmentStatuses = $this->loadEnrollmentStatuses(
             $challenges->pluck('id')->merge($bundles->flatMap->challenges->pluck('id'))->unique()
@@ -49,8 +49,10 @@ class ChallengeIndex extends Component
         return Enrollment::query()
             ->whereBelongsTo($user)
             ->whereIn('challenge_id', $challengeIds->all())
-            ->with(['orderItem.order:id,status'])
+            ->with(['orderItem.order:id,status,total_amount'])
             ->get()
+            // An unpaid 0 order for a free challenge counts as not enrolled yet.
+            ->reject(fn (Enrollment $enrollment) => $enrollment->orderItem?->order?->unpaidFreeChallenge() !== null)
             ->mapWithKeys(function (Enrollment $enrollment): array {
                 $orderStatus = $enrollment->orderItem?->order?->status ?? 'pending';
 

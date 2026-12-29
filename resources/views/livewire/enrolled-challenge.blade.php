@@ -1,10 +1,15 @@
 <x-slot name="title">{{ $challenge->name }} status — Chess Puzzle Challenge</x-slot>
 
 @php
+    $earnsMedal = $enrollment->earnsMedal();
+    $startFree = $derivedStatus === 'pending' && $enrollment->orderItem?->order?->unpaidFreeChallenge() !== null;
+
     [$statusTone, $statusLabel] = match ($derivedStatus) {
-        'pending' => ['warning', 'Awaiting payment'],
+        'pending' => $startFree ? ['neutral', 'Ready to start'] : ['warning', 'Awaiting payment'],
+        'failed' => ['error', 'Payment failed'],
+        'refunded' => ['neutral', 'Refunded'],
         'active' => ['neutral', 'In progress'],
-        'completed' => ['success', 'Completed'],
+        'completed' => ['success', $earnsMedal ? 'Completed' : 'Sticker earned'],
         'medal_pending' => ['brand', 'Medal to claim'],
         'preparing' => ['neutral', 'Being prepared'],
         'shipped' => ['dark', $fulfillment?->delivered_at || $fulfillment?->status === 'delivered' ? 'Delivered' : 'Shipped'],
@@ -13,15 +18,19 @@
 
     // The one next step for this page: [heading, text, button label, link].
     $orderId = $enrollment->orderItem?->order_id;
+    $isLocked = in_array($derivedStatus, ['failed', 'refunded'], true);
+    $hasNoPuzzles = $totalPuzzles === 0;
     $nextStep = match (true) {
+        $derivedStatus === 'active' && $hasNoPuzzles => null,
         $derivedStatus === 'active' => ['Pick up where you left off', 'Your progress is saved.', 'Continue playing', route('play', $enrollment)],
+        $startFree => ['Ready when you are', 'This challenge is free.', 'Start challenge', route('challenges.enroll', $challenge)],
         $derivedStatus === 'pending' && $orderId !== null => [
             'Your spot is reserved',
             $canPay ? 'Complete payment to start playing.' : "Online payment isn't open yet.",
             $canPay ? 'Complete payment' : 'View order',
             route('checkout.show', $orderId),
         ],
-        $derivedStatus === 'medal_pending', $derivedStatus === 'completed' && ! $fulfillment => ['You finished the challenge', 'Confirm your shipping address to claim your physical medal.', 'Claim your medal', route('medal-request', $enrollment)],
+        $derivedStatus === 'medal_pending', $derivedStatus === 'completed' && $earnsMedal && ! $fulfillment => ['You finished the challenge', 'Confirm your shipping address to claim your physical medal.', 'Claim your medal', route('medal-request', $enrollment)],
         $derivedStatus === 'shipped' && filled($fulfillment?->tracking_url) => ['Track your medal', 'Follow it on the courier website.', 'Track package', $fulfillment->tracking_url],
         default => null,
     };
@@ -52,7 +61,7 @@
     ];
 
     $steps = [
-        ['purchased', 'Purchased', $derivedStatus !== 'pending'],
+        ['purchased', 'Purchased', ! in_array($derivedStatus, ['pending', 'failed', 'refunded'], true)],
         ['completed', $derivedStatus === 'active' ? 'In progress' : 'Challenge completed', $isFinished],
         ['preparing', 'Preparing', in_array($derivedStatus, ['preparing', 'shipped'], true)],
         ['shipped', $statusLabel === 'Delivered' ? 'Delivered' : 'Shipped', $derivedStatus === 'shipped'],
@@ -140,7 +149,7 @@
                             <p class="text-sm text-neutral-600">Unlocked {{ $sticker->unlocked_at->format('M j, Y') }}</p>
                             <a href="{{ route('hall-of-fame') }}" class="mt-2 inline-flex min-h-6 items-center text-sm font-semibold text-neutral-700 underline underline-offset-4 hover:text-neutral-900" wire:navigate>View in Hall of Fame</a>
                         @else
-                            <p class="text-sm text-neutral-600">Solve all {{ $totalPuzzles }} puzzles to unlock this sticker.</p>
+                            <p class="text-sm text-neutral-600">{{ $hasNoPuzzles ? 'The puzzles for this challenge are not ready yet.' : 'Solve all '.$totalPuzzles.' puzzles to unlock this sticker.' }}</p>
                         @endif
                     </div>
                 </div>
@@ -148,7 +157,27 @@
         </div>
 
         <div class="min-w-0 space-y-6 lg:col-span-2">
-            {{-- Medal --}}
+            {{-- Medal; a free challenge has none --}}
+            @if($isLocked)
+            <x-ui.card>
+                <h2 class="mb-2 text-xl font-bold text-neutral-900">{{ $statusLabel }}</h2>
+                <p class="text-sm text-neutral-600">{{ $enrollment->lockedReason() }}</p>
+            </x-ui.card>
+            @elseif(! $earnsMedal && $challenge->awardsMedal())
+            <x-ui.card>
+                <h2 class="mb-2 text-xl font-bold text-neutral-900">Your medal</h2>
+                <p class="text-sm text-neutral-600">There is no medal request for this enrollment.</p>
+            </x-ui.card>
+            @elseif(! $earnsMedal)
+            <x-ui.card>
+                <h2 class="mb-2 text-xl font-bold text-neutral-900">Your reward</h2>
+                <p class="text-sm text-neutral-600">{{ match (true) {
+                    $derivedStatus === 'pending' => 'Start the challenge to unlock the puzzles.',
+                    $isStickerEarned => 'You finished this free challenge. Its reward is the digital sticker.',
+                    default => 'Solve every puzzle to earn the digital sticker. This free challenge has no physical medal.',
+                } }}</p>
+            </x-ui.card>
+            @else
             <x-ui.card>
                 <h2 class="mb-5 text-xl font-bold text-neutral-900">Your medal</h2>
 
@@ -196,6 +225,7 @@
                     </div>
                 </div>
             </x-ui.card>
+            @endif
 
             {{-- Review --}}
             @if($isFinished)

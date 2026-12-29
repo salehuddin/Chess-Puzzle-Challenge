@@ -25,10 +25,10 @@ class Dashboard extends Component
             ->whereBelongsTo($user)
             ->with([
                 'challenge' => fn ($query) => $query
-                    ->select('id', 'name', 'slug', 'poster_image', 'medal_artwork')
+                    ->select('id', 'name', 'slug', 'poster_image', 'medal_artwork', 'sticker_artwork', 'price_myr', 'price_usd')
                     ->withCount('puzzles'),
                 'fulfillment',
-                'orderItem.order:id,user_id,status,created_at',
+                'orderItem.order:id,user_id,status,total_amount,created_at',
             ])
             ->latest()
             ->get();
@@ -48,10 +48,14 @@ class Dashboard extends Component
         return $enrollments->map(function (Enrollment $enrollment) use ($progress): object {
             $order = $enrollment->orderItem?->order;
             $fulfillment = $enrollment->fulfillment;
+            $earnsMedal = $enrollment->earnsMedal();
 
             $status = match (true) {
-                $order?->status === 'pending' => 'pending',
+                // Nothing to pay: the player only has to start it.
+                $order?->unpaidFreeChallenge() !== null => 'unstarted',
                 in_array($fulfillment?->status, ['shipped', 'delivered'], true) => 'shipped',
+                $order?->status === 'pending' => 'pending',
+                in_array($order?->status, ['failed', 'refunded'], true) => $order->status,
                 $enrollment->status === 'completed' || $fulfillment?->status === 'ready_to_ship' => 'completed',
                 default => 'active',
             };
@@ -63,7 +67,7 @@ class Dashboard extends Component
                 $fulfillment?->status === 'delivered' => 'Delivered',
                 $fulfillment?->status === 'shipped' => 'Shipped',
                 $fulfillment?->status === 'ready_to_ship' => 'Being prepared',
-                default => 'Completed',
+                default => $earnsMedal ? 'Completed' : 'Sticker earned',
             };
 
             return (object) [
@@ -77,7 +81,8 @@ class Dashboard extends Component
                 'solved_puzzles_count' => (int) ($progress->get($enrollment->challenge_id)?->solved_count ?? 0),
                 'last_played_at' => (string) $progress->get($enrollment->challenge_id)?->last_played_at,
                 'finished_label' => $finishedLabel,
-                'artwork' => $enrollment->challenge->poster_image ?: $enrollment->challenge->medal_artwork,
+                'artwork' => $enrollment->challenge->poster_image
+                    ?: ($earnsMedal ? $enrollment->challenge->medal_artwork : $enrollment->challenge->sticker_artwork),
                 'enrollment_id' => $enrollment->id,
                 'order_id' => $order?->id,
                 'medal_request_pending' => $medalRequestPending,
@@ -119,8 +124,10 @@ class Dashboard extends Component
             'cardCount' => $cards->count(),
             // The sandbox is the only payment provider so far.
             'canPay' => Settings::isPaymentSandbox(),
+            'unstartedCards' => $cards->where('status', 'unstarted')->values(),
             'pendingCards' => $cards->where('status', 'pending')->values(),
             'activeCards' => $cards->where('status', 'active')->sortByDesc('last_played_at')->values(),
+            'lockedCards' => $cards->whereIn('status', ['failed', 'refunded'])->values(),
             'completedCards' => $cards->whereIn('status', ['completed', 'shipped'])->values(),
             'pendingMedalRequests' => $cards->where('medal_request_pending', true)->values(),
             'orders' => $this->buildOrdersData(),

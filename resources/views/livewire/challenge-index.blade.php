@@ -12,7 +12,7 @@
             <h1 class="font-display text-4xl lg:text-5xl font-black text-neutral-900 mb-4">Browse Challenges</h1>
             <p class="text-lg text-neutral-600 max-w-2xl mx-auto">
                 Filter by difficulty or grab a bundle deal for multiple challenges.
-                Complete a challenge to earn its physical medal.
+                Paid challenges earn a physical medal; free ones earn a digital sticker.
             </p>
         </div>
     </section>
@@ -128,7 +128,11 @@
 
                                     <div class="grid grid-cols-2 gap-y-2 mb-5 text-sm text-neutral-600">
                                         <div class="flex items-center gap-2"><span>♟</span> <strong>{{ $displayPuzzleCount }}</strong> puzzles</div>
-                                        <div class="flex items-center gap-2"><span>🏅</span> Physical medal</div>
+                                        @if($challenge->awardsMedal())
+                                            <div class="flex items-center gap-2"><span>🏅</span> Physical medal</div>
+                                        @else
+                                            <div class="flex items-center gap-2"><span>✦</span> Digital sticker</div>
+                                        @endif
                                     </div>
 
                                     <div class="flex items-center justify-between mb-5 pt-4 border-t border-neutral-100">

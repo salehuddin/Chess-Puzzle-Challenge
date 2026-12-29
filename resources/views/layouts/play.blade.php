@@ -23,8 +23,11 @@
         <div class="h-1 bg-brand"></div>
 
         {{-- Page Content --}}
-        <main class="w-full max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-6">
-            <x-flash-status class="mb-4" />
+        <main class="w-full max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 py-2 sm:py-4">
+            {{-- Clears itself, so it never takes room from the board for long. --}}
+            <div x-data="{ show: true }" x-init="setTimeout(() => show = false, 5000)" x-show="show">
+                <x-flash-status class="mb-4" />
+            </div>
 
             {{ $slot }}
         </main>

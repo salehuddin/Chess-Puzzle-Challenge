@@ -7,35 +7,47 @@ use App\Models\PuzzleProgress;
 use App\Models\Review;
 use App\Services\Settings;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 use Livewire\Attributes\Layout;
+use Livewire\Attributes\Locked;
 use Livewire\Component;
 
 class EnrolledChallenge extends Component
 {
+    #[Locked]
     public Enrollment $enrollment;
 
+    #[Locked]
     public $challenge;
 
+    #[Locked]
     public $fulfillment;
 
+    #[Locked]
     public $review;
 
+    #[Locked]
     public $sticker;
 
+    #[Locked]
     public string $derivedStatus;
 
+    #[Locked]
     public int $totalPuzzles = 0;
 
+    #[Locked]
     public int $completedPuzzles = 0;
 
     /**
      * @var array<int, int>
      */
+    #[Locked]
     public array $orderedPuzzleIds = [];
 
     /**
      * @var array<int, int>
      */
+    #[Locked]
     public array $solvedPuzzleIds = [];
 
     /**
@@ -43,6 +55,7 @@ class EnrolledChallenge extends Component
      *
      * @var array<int, array{sequence: int, solved_at: Carbon|null}>
      */
+    #[Locked]
     public array $challengeProgress = [];
 
     // Inline review form state
@@ -67,7 +80,7 @@ class EnrolledChallenge extends Component
             'fulfillment',
             'review',
             'sticker',
-            'orderItem.order:id,user_id,status,created_at',
+            'orderItem.order:id,user_id,status,total_amount,created_at',
         ]);
 
         $this->challenge = $this->enrollment->challenge;
@@ -87,6 +100,14 @@ class EnrolledChallenge extends Component
             $this->reviewTitle = $this->review->title;
             $this->reviewBody = $this->review->body;
         }
+    }
+
+    /**
+     * Checked on every request: the player may have switched accounts.
+     */
+    public function hydrate(): void
+    {
+        abort_unless(auth()->id() === $this->enrollment->user_id, 403);
     }
 
     protected function loadProgress(): void
@@ -142,19 +163,23 @@ class EnrolledChallenge extends Component
             'reviewBody' => ['nullable', 'string', 'max:2000'],
         ]);
 
-        $review = $this->enrollment->review;
+        $review = DB::transaction(function () use ($validated): Review {
+            $review = Review::where('enrollment_id', $this->enrollment->id)->lockForUpdate()->first();
 
-        abort_if(! $review || $review->user_id !== auth()->id(), 403);
-        abort_if($review->status !== 'pending', 403);
+            abort_if(! $review || $review->user_id !== auth()->id(), 403);
+            abort_if($review->status !== 'pending', 403);
 
-        $review->update([
-            'puzzle_rating' => $validated['puzzleRating'],
-            'platform_rating' => $validated['platformRating'],
-            'title' => $validated['reviewTitle'],
-            'body' => $validated['reviewBody'],
-            'status' => 'submitted',
-            'submitted_at' => now(),
-        ]);
+            $review->update([
+                'puzzle_rating' => $validated['puzzleRating'],
+                'platform_rating' => $validated['platformRating'],
+                'title' => $validated['reviewTitle'],
+                'body' => $validated['reviewBody'],
+                'status' => 'submitted',
+                'submitted_at' => now(),
+            ]);
+
+            return $review;
+        });
 
         $this->review = $review->fresh();
         $this->reset(['puzzleRating', 'platformRating', 'reviewTitle', 'reviewBody']);

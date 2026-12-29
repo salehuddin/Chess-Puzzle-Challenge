@@ -90,24 +90,75 @@ class Enrollment extends Model
     }
 
     /**
+     * Whether this enrollment comes with a physical medal. Someone who paid, or
+     * who already has a fulfillment, gets one. Otherwise an active enrollment
+     * follows the challenge's current price, and a completed one is final: it
+     * has no medal, whatever the price becomes later.
+     *
+     * Reads challenge (price_myr, price_usd), orderItem.line_total and
+     * fulfillment: eager load those when calling this for a list.
+     */
+    public function earnsMedal(): bool
+    {
+        return $this->fulfillment !== null
+            || $this->wasPaidFor()
+            || ($this->status !== 'completed' && $this->challenge->awardsMedal());
+    }
+
+    /**
+     * Fixes the medal result at the moment of completion: creates the pending
+     * fulfillment if the player paid or the challenge awards a medal today.
+     */
+    public function recordMedal(): void
+    {
+        $this->load(['challenge', 'orderItem.order', 'fulfillment']);
+
+        if ($this->fulfillment === null && ($this->wasPaidFor() || $this->challenge->awardsMedal())) {
+            Fulfillment::query()->firstOrCreate(['enrollment_id' => $this->id], ['status' => 'pending']);
+            $this->load('fulfillment');
+        }
+    }
+
+    private function wasPaidFor(): bool
+    {
+        return (float) ($this->orderItem?->line_total ?? 0) > 0
+            && $this->orderItem->order?->status === 'paid';
+    }
+
+    /**
+     * Why the puzzles and the medal request are closed to this player, or null
+     * when they are open. An enrollment without an order (given by staff) is open.
+     */
+    public function lockedReason(): ?string
+    {
+        return match ($this->orderItem?->order?->status) {
+            'pending' => "The payment for this order isn't complete yet, so the puzzles are locked.",
+            'failed' => "The payment for this order didn't go through, so the puzzles are locked.",
+            'refunded' => 'This order was refunded, so the puzzles are locked.',
+            default => null,
+        };
+    }
+
+    /**
      * Single source of truth for the enrollment's display status.
      *
      * Consolidates the triply-duplicated logic that previously lived in
      * Dashboard::buildCards(), OrderTracking::buildTrackingData(), and
      * ChallengeShow::loadUserEnrollment() into one method on the model.
      *
-     * Returns one of: 'pending', 'active', 'completed', 'medal_pending',
-     * 'preparing', 'shipped'.
+     * Returns one of: 'pending', 'failed', 'refunded', 'active', 'completed',
+     * 'medal_pending', 'preparing', 'shipped'. A shipped medal stays shipped
+     * whatever happens to the order.
      */
     public function derivedStatus(): string
     {
-        $order = $this->orderItem?->order;
-
-        if ($order?->status === 'pending') {
-            return 'pending';
-        }
-
         $fulfillment = $this->fulfillment;
+        $orderStatus = $this->orderItem?->order?->status;
+
+        if (in_array($orderStatus, ['pending', 'failed', 'refunded'], true)
+            && ! in_array($fulfillment?->status, ['shipped', 'delivered'], true)) {
+            return $orderStatus;
+        }
 
         return match (true) {
             in_array($fulfillment?->status, ['shipped', 'delivered'], true) => 'shipped',

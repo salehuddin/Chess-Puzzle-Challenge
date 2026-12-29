@@ -86,7 +86,16 @@ class CommerceHierarchyService
             return;
         }
 
-        $enrollment->loadMissing('user', 'fulfillment');
+        // Staff can create an enrollment that is already completed.
+        if ($enrollment->wasRecentlyCreated) {
+            $enrollment->recordMedal();
+        }
+
+        $enrollment->loadMissing('user', 'challenge', 'orderItem')->load('fulfillment');
+
+        if (! $enrollment->earnsMedal()) {
+            return;
+        }
 
         $fulfillment = Fulfillment::query()->firstOrNew([
             'enrollment_id' => $enrollment->id,

@@ -68,6 +68,17 @@ class Bundle extends Model
     }
 
     /**
+     * Scope to bundles the public may buy: active, with no hidden challenge inside.
+     */
+    public function scopeAvailable(Builder $query): Builder
+    {
+        return $query->where($query->qualifyColumn('is_active'), true)
+            ->whereDoesntHave('challenges', fn (Builder $challenges) => $challenges->whereNot(
+                fn (Builder $challenge) => $challenge->available()
+            ));
+    }
+
+    /**
      * Scope to only active bundles.
      */
     public function scopeActive(Builder $query): Builder

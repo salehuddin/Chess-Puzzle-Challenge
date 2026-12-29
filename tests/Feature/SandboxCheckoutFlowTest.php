@@ -93,7 +93,7 @@ class SandboxCheckoutFlowTest extends TestCase
         Settings::set('payments', ['sandbox_mode' => false]);
 
         $user = User::factory()->create();
-        $challenge = Challenge::factory()->create([
+        $challenge = Challenge::factory()->hasAttached(Puzzle::factory(), ['sequence' => 1], 'puzzles')->create([
             'price_usd' => 10,
             'is_active' => true,
         ]);
@@ -116,7 +116,7 @@ class SandboxCheckoutFlowTest extends TestCase
     public function test_sandbox_payment_is_impossible_in_production(): void
     {
         $user = User::factory()->create();
-        $challenge = Challenge::factory()->create([
+        $challenge = Challenge::factory()->hasAttached(Puzzle::factory(), ['sequence' => 1], 'puzzles')->create([
             'price_usd' => 10,
             'is_active' => true,
         ]);

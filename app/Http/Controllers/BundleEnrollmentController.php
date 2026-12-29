@@ -16,6 +16,17 @@ class BundleEnrollmentController extends Controller
     {
         $user = $request->user();
 
+        // Staff may still enroll in a hidden bundle, to test it.
+        if (! $user?->isStaff() && ! Bundle::available()->whereKey($bundle->id)->exists()) {
+            return redirect()->route('challenges.index')
+                ->with('status', "Sorry, that bundle isn't available right now.");
+        }
+
+        if ($bundle->challenges()->whereDoesntHave('puzzles')->exists()) {
+            return redirect()->route('challenges.index')
+                ->with('status', "Sorry, that bundle has a challenge with no puzzles yet, so you can't buy it. Please check back soon.");
+        }
+
         if (! $user) {
             return redirect()->route('register', [
                 'redirect_to' => route('bundles.enroll', $bundle, absolute: false),

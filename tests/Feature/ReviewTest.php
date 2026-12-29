@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Livewire\PuzzlePlayer;
 use App\Models\Challenge;
 use App\Models\Enrollment;
+use App\Models\Puzzle;
 use App\Models\Review;
 use App\Models\User;
 use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
@@ -46,7 +47,7 @@ class ReviewTest extends TestCase
     public function test_submit_review_flips_status_to_submitted_and_sets_submitted_at(): void
     {
         $user = User::factory()->create();
-        $challenge = Challenge::factory()->create();
+        $challenge = Challenge::factory()->hasAttached(Puzzle::factory(), ['sequence' => 1], 'puzzles')->create();
 
         $enrollment = Enrollment::create([
             'user_id' => $user->id,
@@ -82,7 +83,7 @@ class ReviewTest extends TestCase
     public function test_submit_review_rejects_invalid_ratings(): void
     {
         $user = User::factory()->create();
-        $challenge = Challenge::factory()->create();
+        $challenge = Challenge::factory()->hasAttached(Puzzle::factory(), ['sequence' => 1], 'puzzles')->create();
 
         $enrollment = Enrollment::create([
             'user_id' => $user->id,

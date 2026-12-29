@@ -22,10 +22,11 @@ use App\Models\Review;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
-    $challenges = Challenge::active()->withCount('puzzles')->take(6)->get();
-    $bundles = Bundle::active()->with('challenges')->take(3)->get();
+    $challenges = Challenge::available()->withCount('puzzles')->take(6)->get();
+    $bundles = Bundle::available()->with('challenges')->take(3)->get();
 
     $reviews = Review::submitted()->public()
+        ->whereHas('challenge', fn ($query) => $query->available())
         ->whereNotNull('body')->where('body', '!=', '')
         ->with(['user:id,name', 'challenge:id,name'])
         ->orderByDesc('is_featured')->latest('submitted_at')

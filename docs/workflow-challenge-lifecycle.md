@@ -25,8 +25,8 @@ page**.
 | # | Activity | Who | Page |
 | :-: | :--- | :--- | :--- |
 | 1.1 | Create challenge: name, slug, SKU, description | Admin / Editor | Admin → **Challenges → New Challenge** (`ChallengeResource` create) |
-| 1.2 | Set progression policy: navigation mode (strict sequential / free order / strict-skip tokens / strict-autosolve), skip-token count, autosolve threshold | Admin / Editor | Create Challenge form; **Challenges → [challenge] → Details** |
-| 1.3 | Complete details: status (draft/published/archived), **Active** toggle, USD/MYR price, meta/description, poster + medal artwork + medal gallery + sticker artwork | Admin / Editor | **Challenges → [challenge] → Details** |
+| 1.2 | Set progression policy: navigation mode (strict sequential / free order / skip tokens / etc.), skip-token count, autosolve threshold (default **3** wrong moves when unset; Show solution is offered in every mode) | Admin / Editor | Create Challenge form; **Challenges → [challenge] → Details** |
+| 1.3 | Complete details: status (draft/published/archived), **Active** toggle, USD/MYR price (a challenge is **free** when at least one price is set and every price set is 0), meta/description, poster + medal artwork + medal gallery + sticker artwork | Admin / Editor | **Challenges → [challenge] → Details** |
 | 1.4 | Set medal shipping dimensions (weight/length/width/height) | Admin / Editor | **Challenges → [challenge] → Details** |
 | 1.5 | Set initial medal inventory: stock on hand, reorder threshold, reorder quantity | Admin / Editor | **Challenges → [challenge] → Details** |
 | 1.6 | Write content: EditorJS blocks, image gallery, videos, T&Cs, FAQ | Admin / Editor | **Challenges → [challenge] → Content** |
@@ -54,14 +54,16 @@ page**.
 | :-: | :--- | :--- | :--- |
 | 3.1 | Register / log in | Player | `/register`, `/login` |
 | 3.2 | Browse the challenge store | Player | `/challenges` (`ChallengeIndex`), `/` (home) |
-| 3.3 | View a single challenge (content, gallery, videos, medal, pricing, FAQ) | Player | `/challenges/{slug}` (`ChallengeShow`) |
-| 3.4 | Start enrollment / go to checkout | Player | `/challenges/{slug}/enroll` (`ChallengeEnrollmentController`) or `/bundles/{slug}/enroll` |
+| 3.3 | View a single challenge (content, gallery, videos, reward, pricing, FAQ). Paid challenges show the medal and shipping copy; free challenges show the sticker only ("Free to play", three steps ending with the sticker) | Player | `/challenges/{slug}` (`ChallengeShow`) |
+| 3.4 | Start enrollment / go to checkout. **Free challenges unlock at once and open the play screen, with no checkout**, even while online payment is closed. Paid challenges still need payment. The button is "Start for free" for signed-in players and "Get started" for guests ("Free to play. No payment needed.") | Player | `/challenges/{slug}/enroll` (`ChallengeEnrollmentController`) or `/bundles/{slug}/enroll` |
 | 3.5 | (Bundle) Purchase a bundle covering multiple challenges | Player | `/bundles/{slug}/enroll` (`BundleEnrollmentController`) |
-| 3.6 | Complete sandbox payment → order becomes **paid** | Player | `/checkout/{order}` (`CheckoutController`); pay at `/checkout/{order}/pay` |
+| 3.6 | Complete sandbox payment → order becomes **paid** (paid challenges only; free challenges skip checkout and activate immediately) | Player | `/checkout/{order}` (`CheckoutController`); pay at `/checkout/{order}/pay` |
 
 **Under the hood (payment confirmation):** `CommerceHierarchyService::syncFromOrder()` creates an
 **Enrollment** (status `active`, `activated_at` set) for every challenge in the order (including
-all bundle members). The enrollment is now ready to play.
+all bundle members). The enrollment is now ready to play. For a **free challenge**, enrolling
+activates the enrollment immediately and redirects to the play screen — no checkout even while
+online payment is closed. Paid challenges still need payment.
 
 ---
 
@@ -69,20 +71,30 @@ all bundle members). The enrollment is now ready to play.
 
 | # | Activity | Who | Page |
 | :-: | :--- | :--- | :--- |
-| 4.1 | Open player for the enrollment | Player | `/play/{enrollment}` (`PuzzlePlayer`) |
-| 4.2 | Solve puzzles sequentially (or free-order from the grid) | Player | `/play/{enrollment}` |
-| 4.3 | Use hints / wrong-move attempts (counted server-side) | Player | `/play/{enrollment}` |
-| 4.4 | In strict-skip mode: spend a skip token to pass a puzzle and revisit it later | Player | `/play/{enrollment}` |
-| 4.5 | In strict-autosolve mode: reveal solution after the attempt threshold (marks "solved with help") | Player | `/play/{enrollment}` |
-| 4.6 | View solve history, puzzle grid, and progress | Player | `/play/{enrollment}` (More info panel) |
-| 4.7 | Complete the final puzzle → enrollment flips to **completed** | Player (auto) | `/play/{enrollment}` (auto-finalize) |
+| 4.1 | Open player for the enrollment. Board: **cm-chessboard** (MIT) with the **Wikimedia piece set** (CC BY-SA 3.0); no Chessground | Player | `/play/{enrollment}` (`PuzzlePlayer`) |
+| 4.2 | Solve puzzles within the mode's order rule. **Any legal checkmate solves the puzzle**, even if it is not the stored move; otherwise the stored move is required. Promotion opens a picker; a wrong piece is a wrong move. A solve is saved to the account at once. No proof tokens | Player | `/play/{enrollment}` |
+| 4.3 | Hints (free) and wrong moves (recorded accurately; a wrong move costs nothing, names no piece or square, and does not cover the board) | Player | `/play/{enrollment}` |
+| 4.4 | In skip-token mode: spend a skip token to pass a puzzle and revisit it later | Player | `/play/{enrollment}` |
+| 4.5 | **Show solution** in every navigation mode after `autosolve_threshold` wrong moves (default **3** when unset); it still counts as solved (`solved_with_help`) | Player | `/play/{enrollment}` |
+| 4.6 | View solve history, puzzle grid, and progress. Theme tags show only after a puzzle is solved. The signed-in owner of an active enrollment may mark a puzzle solved within the mode's order rule; repeating is harmless | Player | `/play/{enrollment}` (More info panel) |
+| 4.7 | Solve the final puzzle → enrollment flips to **completed** immediately, with no separate complete button | Player (auto) | `/play/{enrollment}` (auto-finalize) |
 
-**On completion (PuzzlePlayer::finalizeIfEligible):** a **Sticker** is unlocked, a **Fulfillment**
-record is created (status `pending`), and a pending **Review** row is created.
+**On completion (PuzzlePlayer):** a **Sticker** is unlocked and a pending **Review** row is
+created. A **Fulfillment** record (status `pending`) is created **only when the challenge awards
+a medal** (`Enrollment::earnsMedal()`): a paid challenge, or an order item `line_total` > 0, or
+an existing fulfillment. **Free challenges earn the digital sticker only.**
+
+**Free challenges:** enrolling in a free challenge unlocks it at once and opens the play screen,
+with no checkout, even while online payment is closed. Paid challenges still need payment. A
+player with an old unpaid order for a free challenge sees "Start for free" linking to the enroll
+route rather than "Complete payment".
 
 ---
 
-## Phase 5 — Medal request & fulfillment (staff)
+## Phase 5 — Medal request & fulfillment (staff, paid challenges)
+
+> Only enrollments that earn a medal (`Enrollment::earnsMedal()`) have a fulfillment record.
+> Free challenges earn the digital sticker only and never enter this phase.
 
 | # | Activity | Who | Page |
 | :-: | :--- | :--- | :--- |
@@ -124,7 +136,7 @@ page (`/enrollments/{enrollment}`, `EnrolledChallenge`).
      |
      v
 [Enrollment: active]  --solve all puzzles-->  [Enrollment: completed]
-     |                                              | (sticker + fulfillment pending + review pending)
+     |                                              | (sticker + review pending; fulfillment pending only when a medal is earned)
      |                                              v
      |                                     [Medal request: satisfied]
      |                                              |
@@ -169,12 +181,12 @@ auto-behaviour), **triggers** (events, queued jobs, browser events), **in-app no
 | 3.2–3.3 | Browse / view challenge | — | — | — | — | — |
 | 3.4 | Enroll (challenge or bundle) | DB transaction creates `Order` (status `pending`) + `OrderItem` via `syncFromSelections` | Flash status message (`redirect()->with('status')`) | — | — | — |
 | 3.6 | Sandbox payment → `paid` | DB transaction sets `paid`, `paid_at`; then `syncFromOrder()` **creates Enrollments** (`active` + `activated_at`) | Flash status message; player receives **Challenge enrollment activated** notification | `EnrollmentObserver::created` → `EnrollmentActivatedNotification` | ✅ `challenge_enrollment` template | — |
-| 4.1–4.2 | Load player / solve puzzle | Proof-token (nonce, encrypted, 24h) verification; `PuzzleProgress` upsert sets `solved_at` | Browser toast via Livewire event `puzzle-solved` | Livewire event `puzzle-loaded`, `puzzle-solved` | — | Puzzle solves appear in admin **User Activity Timeline** |
-| 4.3 | Hint / wrong attempt | `PuzzleProgress` increments `hints_used` / `attempts` | — | Livewire event `attempt-recorded` | — | — |
-| 4.4 | Skip puzzle (strict-skip) | `PuzzleProgress` sets `skipped_at` (requires skip token) | `skip-denied` browser toast when out of tokens | Livewire event `skip-denied` | — | — |
-| 4.5 | Autosolve (strict-autosolve) | `PuzzleProgress` sets `solved_at` + `solved_with_help=true` | Toast via `puzzle-solved` | Livewire event `puzzle-solved` | — | — |
-| 4.7 | **Enrollment completed** | `PuzzlePlayer::finalizeIfEligible()` in a DB transaction: enrollment `completed` + `completed_at`, **Sticker unlocked**, **Fulfillment created** (`pending`), **Review created** (`pending`) | Player receives one merged **Challenge completed** notification covering sticker, medal request, and review availability | `EnrollmentObserver::updated` → `ChallengeCompletedNotification` | ✅ `challenge_completion` template | Shows in User Activity Timeline (`Completed …`, `Medal/sticker unlocked …`) |
-| 5.1–5.2 | Medal request / address | DB transaction sets fulfillment `ready_to_ship` + address snapshot (optionally saves to profile) | Browser toast via Livewire event `medal-requested`; staff receive **Medal request ready to ship** in Filament | Livewire event `medal-requested`; `FulfillmentObserver::created/updated` → `MedalRequestReadyNotification` | ✅ `medal_request_ready` template for `super_admin` / `fulfillment` | — |
+| 4.1–4.2 | Load player / solve puzzle | Signed-in owner of an active enrollment checked; mode/order rule enforced; **no proof tokens**. Any legal checkmate or the stored move solves; `solvePuzzle()` / `solveWithHelp()` upsert `PuzzleProgress.solved_at` immediately | Browser event `puzzle-loaded` after the puzzle loads | Livewire events `puzzle-loaded`; `skip-denied` | — | Puzzle solves appear in admin **User Activity Timeline** |
+| 4.3 | Hint / wrong attempt | `recordHint()` increments `hints_used`; `recordAttempt()` increments `attempts` (neither re-renders) | — | — | — | — |
+| 4.4 | Skip puzzle (skip-token mode) | `skipPuzzle()` sets `skipped_at` (requires skip token) | `skip-denied` browser toast when out of tokens | Livewire event `skip-denied` | — | — |
+| 4.5 | Show solution (every mode) | `solveWithHelp()` after `autosolve_threshold` wrong moves (default 3) sets `solved_at` + `solved_with_help=true` | — | — | — | — |
+| 4.7 | **Enrollment completed** | `PuzzlePlayer` completion in a DB transaction: enrollment `completed` + `completed_at`, **Sticker unlocked**, **Review created** (`pending`); **Fulfillment created** (`pending`) only when `Enrollment::earnsMedal()` | Player receives one merged **Challenge completed** notification covering sticker, medal request (when a medal is earned), and review availability | `EnrollmentObserver::updated` → `ChallengeCompletedNotification` | ✅ `challenge_completion` template | Shows in User Activity Timeline (`Completed …`, `Medal/sticker unlocked …`) |
+| 5.1–5.2 | Medal request / address (paid challenges only) | DB transaction sets fulfillment `ready_to_ship` + address snapshot (optionally saves to profile) | Browser toast via Livewire event `medal-requested`; staff receive **Medal request ready to ship** in Filament | Livewire event `medal-requested`; `FulfillmentObserver::created/updated` → `MedalRequestReadyNotification` | ✅ `medal_request_ready` template for `super_admin` / `fulfillment` | — |
 | 5.3–5.4 | Dispatch shipment(s) | Bulk/record action queues courier job | Filament "Shipment queued" toast | `ProcessCourierShipmentJob::dispatch()` (queued) | — | — |
 | 5.5 | **Courier dispatch (async)** | Job calls EasyParcel; on success sets fulfillment `shipped` + `shipped_at` + tracking, and **decrements medal stock** via `MedalInventoryService::decrementForShipment` | Player receives **Medal shipped** notification with tracking destination | `ProcessCourierShipmentJob` runs in queue; `FulfillmentObserver::updated` → `MedalShippedNotification`; failure logged and rethrown | ✅ `medal_shipped` template | Appears in User Activity Timeline (`Medal shipped …`); stock movement recorded |
 | 5.6–5.7 | Manual tracking update / deliver | Inline edit sets courier/#/URL; `status` → `delivered` sets `delivered_at` | Filament toast on errors; player receives **Medal delivered** notification | `FulfillmentObserver::updated` → `MedalDeliveredNotification` | ✅ `medal_delivered` template | Appears in User Activity Timeline (`Medal delivered …`) |
@@ -230,9 +242,7 @@ back transaction does not create a notification from an uncommitted state.
 | Event | Emitted from | Signals |
 | :--- | :--- | :--- |
 | `puzzle-loaded` | `PuzzlePlayer` | Board re-render on puzzle change |
-| `puzzle-solved` | `PuzzlePlayer` | Solved toast + progress count |
 | `skip-denied` | `PuzzlePlayer` | Out-of-tokens toast |
-| `attempt-recorded` | `PuzzlePlayer` | Wrong-attempt counter update |
 | `medal-requested` | `MedalRequest` | Address/request saved toast |
 | `review-submitted` | `PuzzlePlayer`, `EnrolledChallenge` | Review saved toast |
 | `avatar-updated` | `UpdateAvatar` | Profile avatar refreshed |
@@ -297,6 +307,7 @@ types.
 | Challenge create/edit/content/inventory | `app/Filament/Resources/Challenges/**` |
 | Puzzle import | `app/Console/Commands/ImportLichessPuzzles.php`, `app/Jobs/ImportLichessPuzzlesJob.php`, `app/Services/CsvPuzzleService.php` |
 | Purchase / enrollment creation | `app/Http/Controllers/*EnrollmentController.php`, `app/Services/CommerceHierarchyService.php` |
+| Medal rule | `Challenge::isFree()` / `Challenge::awardsMedal()`, `Enrollment::earnsMedal()` |
 | Sandbox payment | `app/Http/Controllers/CheckoutController.php`, `app/Services/Settings.php` |
 | Playing + finalize + review submit | `app/Livewire/PuzzlePlayer.php`, `app/Livewire/EnrolledChallenge.php` |
 | Medal request | `app/Livewire/MedalRequest.php` |

@@ -67,7 +67,7 @@
                 <h2 class="mb-4 text-xl font-bold text-neutral-900">Completed challenges</h2>
                 <div class="space-y-3">
                     @foreach($user->enrollments as $enrollment)
-                        <a href="{{ route('challenges.show', $enrollment->challenge->slug) }}" class="group block rounded-2xl">
+                        <a href="{{ $enrollment->challenge->publicUrl() }}" class="group block rounded-2xl">
                             <x-ui.card class="flex items-center justify-between gap-3 py-4 transition-shadow group-hover:ring-neutral-900/40">
                                 <div class="flex min-w-0 items-center gap-3">
                                     @if($enrollment->challenge->sticker_artwork)

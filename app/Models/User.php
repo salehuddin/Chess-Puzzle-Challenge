@@ -204,7 +204,7 @@ class User extends Authenticatable implements FilamentUser
      */
     public function paidOrdersCount(): int
     {
-        return $this->orders()->where('status', 'paid')->count();
+        return $this->orders()->paidWithMoney()->count();
     }
 
     /**

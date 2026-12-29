@@ -22,8 +22,8 @@
                 <div class="space-y-4 mb-8">
                     @foreach([
                         ['🎯', 'Pick your level', 'Beginner to Advanced challenges — meet your skill where it actually is'],
-                        ['♟', 'Themed puzzles', 'Puzzles span many tactics — forks, pins, endgames and more — and show their themes while you play'],
-                        ['↩', 'Practice-friendly', 'Undo and reset without penalty; visual hint shows the piece to move'],
+                        ['♟', 'Themed puzzles', 'Puzzles span many tactics — forks, pins, endgames and more — and show their themes once you solve a puzzle'],
+                        ['↩', 'Practice-friendly', 'Undo and reset without penalty; hints are free, and you can show the solution after a few wrong tries'],
                     ] as $feature)
                         <div class="flex items-start gap-4 group">
                             <div class="w-10 h-10 rounded-xl bg-neutral-100 group-hover:bg-brand group-hover:text-neutral-900 flex items-center justify-center text-lg shrink-0 transition-all duration-300">{{ $feature[0] }}</div>

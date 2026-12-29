@@ -21,7 +21,7 @@ class AdminKpiOverview extends BaseWidget
     protected function getStats(): array
     {
         $paidOrders = Order::query()
-            ->where('status', 'paid')
+            ->paidWithMoney()
             ->count();
 
         $inProgress = Enrollment::query()
@@ -49,7 +49,7 @@ class AdminKpiOverview extends BaseWidget
 
         $dailyPaid = Order::query()
             ->selectRaw('DATE(COALESCE(paid_at, created_at)) as day, COUNT(*) as total')
-            ->where('status', 'paid')
+            ->paidWithMoney()
             ->where(function ($query) use ($trendStart): void {
                 $query
                     ->where('paid_at', '>=', $trendStart)

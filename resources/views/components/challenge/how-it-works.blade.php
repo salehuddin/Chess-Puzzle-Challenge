@@ -8,13 +8,14 @@
     Props:
         name            (string)        — challenge name (used in step copy + alt text).
         puzzleTotal     (int)           — number of puzzles (replaces the hard-coded 100).
-        orderLabel      (string)        — "Sequential order" / "Free order" — used in step 2 copy.
+        orderLabel      (string)        — "Solve in order" / "Any order" — used in step 2 copy.
         timeLimit       (int)           — time limit in minutes; 0 = no overall cap.
         levelData       (array)         — [icon, label, badgeClass] from the hero badge.
         stickerArtworkUrl (string|null) — step 3 visual.
         medalArtworkUrl   (string|null) — step 4 visual.
         posterImageUrl    (string|null) — step 1 visual (falls back to nothing).
         enrollHref      (string)        — anchor on the last step CTA (default "#enroll").
+        awardsMedal     (bool)          — true = four steps ending with the medal; false = three steps ending with the sticker.
 
     Renders nothing dangerous if optional media is missing — the cards degrade
     gracefully to icon-only visuals.
@@ -22,13 +23,15 @@
 @props([
     'name' => '',
     'puzzleTotal' => 0,
-    'orderLabel' => 'Sequential order',
+    'orderLabel' => 'Solve in order',
     'timeLimit' => 0,
     'levelData' => ['♟', 'Challenge', 'badge-primary'],
     'stickerArtworkUrl' => null,
     'medalArtworkUrl' => null,
     'posterImageUrl' => null,
     'enrollHref' => '#enroll',
+    'awardsMedal' => true,
+    'ctaLabel' => 'Enroll now',
 ])
 
 @php
@@ -52,10 +55,11 @@
             'step' => '02',
             'icon' => '♟',
             'title' => 'Solve every puzzle',
-            'desc' => "Play in your browser, {$orderLabel}.".($timeLimit > 0 ? " Soft time cap of {$timeLimit} minutes — finish in one sitting or spread it across the week." : " No overall time cap — take a week or take a year."),
+            'desc' => 'Play in your browser, '.($orderLabel === 'Any order' ? 'in any order' : 'one puzzle after the next').". Any checkmate solves the puzzle.".($timeLimit > 0 ? " Soft time cap of {$timeLimit} minutes — finish in one sitting or spread it across the week." : " No overall time cap — take a week or take a year."),
             'features' => [
                 ['↩', 'Undo and reset without penalty'],
-                ['💡', 'Visual hint highlights the piece to move'],
+                ['💡', 'Free hints when you need a nudge'],
+                ['🔎', 'Show the solution after a few wrong tries — it still counts'],
                 ['💾', 'Solved puzzles are saved to your account'],
             ],
         ],
@@ -70,7 +74,10 @@
                 ['📢', 'Share your achievement with friends'],
             ],
         ],
-        [
+    ];
+
+    if ($awardsMedal) {
+        $steps[] = [
             'step' => '04',
             'icon' => '🏅',
             'title' => 'Claim your medal',
@@ -80,13 +87,13 @@
                 ['🏛', 'Custom-designed medal for this challenge'],
                 ['📦', 'Tracking number emailed when shipped'],
             ],
-        ],
-    ];
+        ];
+    }
 @endphp
 
-<div class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+<div class="grid grid-cols-1 gap-5 sm:grid-cols-2 {{ count($steps) === 3 ? 'lg:grid-cols-3' : 'lg:grid-cols-4' }}">
     @foreach($steps as $i => $step)
-        @php $isLast = $i === 3; @endphp
+        @php $isLast = $i === count($steps) - 1; @endphp
         <article class="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-neutral-200 bg-white p-6 shadow-warm transition hover:-translate-y-1 hover:shadow-warm-lg">
             {{-- Step number + icon --}}
             <div class="flex items-center gap-3">
@@ -151,7 +158,7 @@
 
             @if($isLast)
                 <a href="{{ $enrollHref }}" class="btn btn-primary mt-6 w-fit gap-2 self-start">
-                    Enroll now
+                    {{ $ctaLabel }}
                     <span aria-hidden="true" class="transition-transform group-hover:translate-x-0.5">→</span>
                 </a>
             @endif

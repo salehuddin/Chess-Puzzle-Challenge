@@ -6,6 +6,7 @@ use App\Livewire\NotificationBell;
 use App\Livewire\NotificationCenter;
 use App\Models\Challenge;
 use App\Models\Enrollment;
+use App\Models\Fulfillment;
 use App\Models\Order;
 use App\Models\User;
 use App\Notifications\ChallengeCompletedNotification;
@@ -168,6 +169,7 @@ class AccountFlowPagesTest extends TestCase
             'status' => 'completed',
             'completed_at' => now(),
         ]);
+        Fulfillment::create(['enrollment_id' => $enrollment->id, 'status' => 'pending']);
 
         $medal = $this->actingAs($user)->get(route('medal-request', $enrollment))->assertOk();
 

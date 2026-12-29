@@ -18,7 +18,7 @@ class FlashStatusTest extends TestCase
         Settings::set('payments', ['sandbox_mode' => false]);
 
         $user = User::factory()->create();
-        $challenge = Challenge::factory()->create(['is_active' => true]);
+        $challenge = Challenge::factory()->hasAttached(Puzzle::factory(), ['sequence' => 1], 'puzzles')->create(['is_active' => true]);
 
         $this->actingAs($user)
             ->followingRedirects()

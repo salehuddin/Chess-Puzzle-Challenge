@@ -9,13 +9,36 @@ function challengeComplete() {
         hoverPuzzleRating: 0,
         hoverPlatformRating: 0,
 
+        started: false,
+        onReviewSubmitted: null,
+
         init() {
-            this.fireConfetti();
-            window.addEventListener('review-submitted', () => {
+            if (this.started) return;
+            this.started = true;
+
+            // After the last puzzle the results wait behind the board ("holding").
+            if (this.holding) {
+                let celebrated = false;
+                this.$watch('holding', (holding) => {
+                    if (!holding && !celebrated) {
+                        celebrated = true;
+                        this.fireConfetti();
+                    }
+                });
+            } else {
+                this.fireConfetti();
+            }
+
+            this.onReviewSubmitted = () => {
                 this.reviewSubmitted = true;
                 this.showReviewCard = false;
                 this.fireThankYou();
-            });
+            };
+            window.addEventListener('review-submitted', this.onReviewSubmitted);
+        },
+
+        destroy() {
+            window.removeEventListener('review-submitted', this.onReviewSubmitted);
         },
 
         selectPuzzleRating(value) {

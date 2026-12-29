@@ -4,13 +4,12 @@ namespace App\Filament\Resources\Challenges\Pages;
 
 use App\Filament\Resources\Challenges\ChallengeResource;
 use App\Filament\Resources\Challenges\Pages\Concerns\HasChallengeRecordHeader;
+use App\Filament\Resources\Challenges\Schemas\ChallengeForm;
 use Filament\Actions\DeleteAction;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Placeholder;
-use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
-use Filament\Forms\Components\Toggle;
 use Filament\Resources\Pages\EditRecord;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
@@ -39,15 +38,6 @@ class EditChallenge extends EditRecord
                         TextInput::make('slug')
                             ->required()
                             ->unique(ignoreRecord: true),
-                        Select::make('status')
-                            ->options([
-                                'draft' => 'Draft',
-                                'published' => 'Published',
-                                'archived' => 'Archived',
-                            ])
-                            ->required(),
-                        Toggle::make('is_active')
-                            ->label('Active'),
                         Placeholder::make('puzzle_count')
                             ->label('Puzzle Count')
                             ->content(function ($record): string {
@@ -55,14 +45,6 @@ class EditChallenge extends EditRecord
 
                                 return $count.' (auto-counted from attached puzzles — manage on the Puzzles tab)';
                             }),
-                        TextInput::make('price_usd')
-                            ->required()
-                            ->numeric()
-                            ->prefix('$'),
-                        TextInput::make('price_myr')
-                            ->required()
-                            ->numeric()
-                            ->prefix('RM'),
                         TextInput::make('meta_title')
                             ->maxLength(255)
                             ->columnSpanFull(),
@@ -74,6 +56,9 @@ class EditChallenge extends EditRecord
                             ->columnSpanFull(),
                     ])
                     ->columns(2),
+                ChallengeForm::priceSection(),
+                ChallengeForm::visibilitySection(),
+                ChallengeForm::playRulesSection(),
                 Section::make('Visual Assets')
                     ->schema([
                         FileUpload::make('poster_image')
