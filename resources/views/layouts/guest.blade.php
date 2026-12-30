@@ -16,7 +16,7 @@
     </head>
     <body class="bg-base-100 text-base-content antialiased">
         <div class="bg-chess-pattern-brand-light flex min-h-screen flex-col items-center justify-center px-4 py-12">
-            <div class="w-full max-w-md">
+            <div class="page-enter w-full max-w-md">
                 <div class="mb-8 flex flex-col items-center">
                     <x-ui.logo />
                     <p class="mt-2 text-sm text-neutral-600">Play. Complete. Earn your medal.</p>

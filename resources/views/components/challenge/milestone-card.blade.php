@@ -27,7 +27,7 @@
     $title = trim($title) !== '' ? $title : 'Puzzle '.((int) $sequence);
 @endphp
 
-<div class="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-neutral-200 bg-white p-6 shadow-warm transition hover:-translate-y-1 hover:shadow-warm-lg">
+<div class="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-neutral-200 bg-white p-6 shadow-warm transition-[translate,box-shadow] duration-200 hover:-translate-y-1 hover:shadow-warm-lg">
     <div class="flex items-start justify-between gap-3">
         <div>
             <p class="text-xs font-semibold uppercase tracking-[0.2em] text-neutral-600">

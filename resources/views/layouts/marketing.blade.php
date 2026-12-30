@@ -31,7 +31,7 @@
 
         <x-site-header />
 
-        <main class="flex-1">
+        <main class="page-enter flex-1">
             <x-flash-status class="mx-auto my-4 max-w-3xl" />
 
             {{ $slot }}

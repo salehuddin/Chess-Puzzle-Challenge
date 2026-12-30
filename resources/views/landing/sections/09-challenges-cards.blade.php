@@ -15,7 +15,7 @@
                 <h2 class="font-display text-4xl lg:text-5xl font-black text-white">Earn Your Reward</h2>
                 <p class="text-white/70 mt-2 text-lg">Paid challenges earn a unique physical medal shipped within Malaysia; free ones earn a digital sticker.</p>
             </div>
-            <a href="{{ url('/challenges') }}" class="btn bg-white text-neutral-900 hover:bg-brand hover:text-neutral-900 shrink-0 border-0 group transition-all duration-300">
+            <a href="{{ url('/challenges') }}" class="btn bg-white text-neutral-900 hover:bg-brand hover:text-neutral-900 shrink-0 border-0 group">
                 View All Challenges
                 <span class="transition-transform group-hover:translate-x-1">→</span>
             </a>
@@ -31,8 +31,8 @@
 
         <div class="{{ $fewChallenges ? 'flex flex-wrap justify-center' : 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3' }} gap-6 lg:gap-8">
             @forelse($challenges as $i => $challenge)
-                <div class="reveal group {{ $cardWidth }} bg-white text-neutral-900 rounded-2xl shadow-warm overflow-hidden ring-1 ring-neutral-900/10 hover:ring-brand/40 hover:-translate-y-2 hover:shadow-warm-lg transition-all duration-400 flex flex-col"
-                     style="--reveal-delay: {{ $i * 100 }}ms;">
+                <div class="reveal group {{ $cardWidth }} bg-white text-neutral-900 rounded-2xl shadow-warm overflow-hidden ring-1 ring-neutral-900/10 hover:ring-brand/40 hover:-translate-y-1 hover:shadow-warm-lg transition-[translate,box-shadow] duration-200 flex flex-col"
+                     style="--reveal-delay: {{ min($i * 80, 240) }}ms;">
 
                     {{-- Medal poster header --}}
                     <div class="h-48 relative bg-neutral-900 overflow-hidden">
@@ -43,7 +43,7 @@
                             <img src="{{ asset('storage/'.$challenge->medal_artwork) }}" alt="{{ $challenge->name }}" class="absolute inset-0 h-full w-full object-cover">
                         @else
                             <div class="absolute inset-0 flex items-center justify-center">
-                                <div class="text-7xl group-hover:scale-110 transition-transform duration-500 drop-shadow-2xl">🏅</div>
+                                <div class="text-7xl group-hover:scale-110 transition-transform duration-200 drop-shadow-2xl">🏅</div>
                             </div>
                         @endif
                         <div class="absolute inset-0 bg-gradient-to-t from-neutral-900/80 via-transparent to-transparent"></div>

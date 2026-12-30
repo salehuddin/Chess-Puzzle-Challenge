@@ -26,7 +26,7 @@
                         ['↩', 'Practice-friendly', 'Undo and reset without penalty; hints are free, and you can show the solution after a few wrong tries'],
                     ] as $feature)
                         <div class="flex items-start gap-4 group">
-                            <div class="w-10 h-10 rounded-xl bg-neutral-100 group-hover:bg-brand group-hover:text-neutral-900 flex items-center justify-center text-lg shrink-0 transition-all duration-300">{{ $feature[0] }}</div>
+                            <div class="w-10 h-10 rounded-xl bg-neutral-100 group-hover:bg-brand group-hover:text-neutral-900 flex items-center justify-center text-lg shrink-0 transition-colors duration-200">{{ $feature[0] }}</div>
                             <div>
                                 <h4 class="font-display font-bold text-neutral-900 text-base mb-0.5">{{ $feature[1] }}</h4>
                                 <p class="text-sm text-neutral-500 leading-relaxed">{{ $feature[2] }}</p>
@@ -38,15 +38,15 @@
             </div>
 
             {{-- Illustration: stylized puzzle board mid-puzzle --}}
-            <div class="reveal-right flex justify-center" style="--reveal-delay: 150ms;">
+            <div class="reveal-right flex justify-center" style="--reveal-delay: 80ms;">
                 <div class="relative">
-                    <div class="absolute inset-0 bg-brand/15 blur-3xl scale-90 pointer-events-none animate-pulse-soft" aria-hidden="true"></div>
+                    <div class="absolute inset-0 bg-brand/15 blur-3xl scale-90 pointer-events-none" aria-hidden="true"></div>
 
                     <div class="relative bg-white rounded-2xl shadow-warm-lg ring-1 ring-neutral-900/5 p-6 w-full max-w-md">
                         <div class="flex items-center justify-between mb-4">
                             <div class="text-xs font-bold text-neutral-600 uppercase tracking-wider">Sample puzzle</div>
                             <div class="text-xs font-bold text-neutral-900 flex items-center gap-1">
-                                <span class="w-1.5 h-1.5 rounded-full bg-brand animate-pulse-soft"></span> In Progress
+                                <span class="w-1.5 h-1.5 rounded-full bg-brand"></span> In Progress
                             </div>
                         </div>
 

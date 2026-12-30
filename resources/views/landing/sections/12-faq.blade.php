@@ -42,7 +42,7 @@
         <div class="grid grid-cols-1 md:grid-cols-2 gap-3 items-start" x-data="{ open: 0 }">
             @foreach($faqs as $i => $faq)
                 <div class="reveal border border-neutral-200 rounded-2xl overflow-hidden hover:border-brand/40 transition-colors"
-                     style="--reveal-delay: {{ $i * 50 }}ms;">
+                     style="--reveal-delay: {{ min($i * 50, 240) }}ms;">
                     <button
                         @click="open === {{ $i }} ? open = null : open = {{ $i }}"
                         :class="open === {{ $i }} ? 'bg-neutral-50' : 'bg-white'"
@@ -50,7 +50,7 @@
                         :aria-expanded="open === {{ $i }}"
                     >
                         <span class="font-display font-bold text-neutral-900 text-base">{{ $faq['q'] }}</span>
-                        <svg class="w-5 h-5 shrink-0 transition-transform duration-300 {{ $i === 0 ? '' : '' }}"
+                        <svg class="w-5 h-5 shrink-0 transition-transform duration-200"
                              :class="open === {{ $i }} ? 'rotate-180 text-neutral-900' : 'text-neutral-600'"
                              fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"/>
@@ -58,7 +58,7 @@
                     </button>
                     <div
                         x-show="open === {{ $i }}"
-                        x-collapse
+                        x-collapse.duration.200ms
                         x-cloak
                     >
                         <p class="px-6 pb-4 text-neutral-600 text-sm leading-relaxed">{{ $faq['a'] }}</p>

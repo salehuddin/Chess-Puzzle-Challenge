@@ -18,49 +18,49 @@
             {{-- Card 1: Bundles (or generic CTA if no live bundles) --}}
             @if($bundles->isNotEmpty())
                 @php $bestSaving = $bundles->max(fn ($bundle) => $bundle->savingMyr()); @endphp
-                <a href="{{ url('/challenges#bundles') }}" class="reveal group bg-neutral-900 text-white rounded-2xl p-8 hover:-translate-y-2 transition-all duration-400 ring-1 ring-neutral-900 hover:ring-brand/40 block relative overflow-hidden"
+                <a href="{{ url('/challenges#bundles') }}" class="reveal group bg-neutral-900 text-white rounded-2xl p-8 hover:-translate-y-1 transition-[translate,box-shadow] duration-200 ring-1 ring-neutral-900 hover:ring-brand/40 block relative overflow-hidden"
                    style="--reveal-delay: 0ms;">
                     <div class="absolute bottom-0 right-0 w-32 h-32 bg-brand/10 rounded-full blur-3xl group-hover:bg-brand/20 transition-colors"></div>
                     <div class="relative">
                         <div class="w-12 h-12 rounded-2xl bg-brand text-neutral-900 flex items-center justify-center text-2xl mb-4 group-hover:scale-110 group-hover:rotate-6 transition-transform">🎁</div>
                         <h3 class="font-display text-2xl font-black mb-1">Bundles</h3>
                         <p class="text-white/70 text-sm mb-4 leading-relaxed">Multiple challenges, one purchase{{ $bestSaving > 0 ? ' — save up to RM '.number_format($bestSaving, 2) : '' }}.</p>
-                        <div class="text-brand font-bold text-sm flex items-center gap-1 group-hover:gap-2 transition-all">Explore bundles →</div>
+                        <div class="text-brand font-bold text-sm flex items-center gap-1 group-hover:gap-2 transition-[gap] duration-200">Explore bundles →</div>
                     </div>
                 </a>
             @else
-                <a href="{{ url('/challenges#bundles') }}" class="reveal group bg-neutral-900 text-white rounded-2xl p-8 hover:-translate-y-2 transition-all duration-400 ring-1 ring-neutral-900 hover:ring-brand/40 block"
+                <a href="{{ url('/challenges#bundles') }}" class="reveal group bg-neutral-900 text-white rounded-2xl p-8 hover:-translate-y-1 transition-[translate,box-shadow] duration-200 ring-1 ring-neutral-900 hover:ring-brand/40 block"
                    style="--reveal-delay: 0ms;">
                     <div class="w-12 h-12 rounded-2xl bg-brand text-neutral-900 flex items-center justify-center text-2xl mb-4 group-hover:scale-110 group-hover:rotate-6 transition-transform">🎁</div>
                     <h3 class="font-display text-2xl font-black mb-1">Bundles</h3>
                     <p class="text-white/70 text-sm mb-4 leading-relaxed">Multiple challenges in one purchase — coming soon.</p>
-                    <div class="text-brand font-bold text-sm flex items-center gap-1 group-hover:gap-2 transition-all">Learn more →</div>
+                    <div class="text-brand font-bold text-sm flex items-center gap-1 group-hover:gap-2 transition-[gap] duration-200">Learn more →</div>
                 </a>
             @endif
 
             {{-- Card 2: Browse by Difficulty --}}
-            <a href="{{ url('/challenges') }}" class="reveal group bg-white rounded-2xl p-8 hover:-translate-y-2 transition-all duration-400 ring-1 ring-neutral-900/10 hover:ring-brand/40 hover:shadow-warm-lg block"
-               style="--reveal-delay: 100ms;">
-                <div class="w-12 h-12 rounded-2xl bg-neutral-100 group-hover:bg-brand group-hover:text-neutral-900 flex items-center justify-center text-2xl mb-4 transition-all duration-300">🎚</div>
+            <a href="{{ url('/challenges') }}" class="reveal group bg-white rounded-2xl p-8 hover:-translate-y-1 transition-[translate,box-shadow] duration-200 ring-1 ring-neutral-900/10 hover:ring-brand/40 hover:shadow-warm-lg block"
+               style="--reveal-delay: 80ms;">
+                <div class="w-12 h-12 rounded-2xl bg-neutral-100 group-hover:bg-brand group-hover:text-neutral-900 flex items-center justify-center text-2xl mb-4 transition-colors duration-200">🎚</div>
                 <h3 class="font-display text-2xl font-black text-neutral-900 mb-1">By Difficulty</h3>
                 <p class="text-neutral-500 text-sm mb-4 leading-relaxed">Beginner (800-1200), Intermediate (1200-1600), Advanced (1600+).</p>
-                <div class="text-neutral-900 font-bold text-sm flex items-center gap-1 group-hover:gap-2 group-hover:text-neutral-900 transition-all">Find your level →</div>
+                <div class="text-neutral-900 font-bold text-sm flex items-center gap-1 group-hover:gap-2 group-hover:text-neutral-900 transition-[gap] duration-200">Find your level →</div>
             </a>
 
             {{-- Card 3: FAQ --}}
-            <a href="#faq" class="reveal group bg-white rounded-2xl p-8 hover:-translate-y-2 transition-all duration-400 ring-1 ring-neutral-900/10 hover:ring-brand/40 hover:shadow-warm-lg block"
-               style="--reveal-delay: 200ms;">
-                <div class="w-12 h-12 rounded-2xl bg-neutral-100 group-hover:bg-brand group-hover:text-neutral-900 flex items-center justify-center text-2xl mb-4 transition-all duration-300">?</div>
+            <a href="#faq" class="reveal group bg-white rounded-2xl p-8 hover:-translate-y-1 transition-[translate,box-shadow] duration-200 ring-1 ring-neutral-900/10 hover:ring-brand/40 hover:shadow-warm-lg block"
+               style="--reveal-delay: 160ms;">
+                <div class="w-12 h-12 rounded-2xl bg-neutral-100 group-hover:bg-brand group-hover:text-neutral-900 flex items-center justify-center text-2xl mb-4 transition-colors duration-200">?</div>
                 <h3 class="font-display text-2xl font-black text-neutral-900 mb-1">FAQ</h3>
                 <p class="text-neutral-500 text-sm mb-4 leading-relaxed">How solving works, shipping, pricing — everything you need.</p>
-                <div class="text-neutral-900 font-bold text-sm flex items-center gap-1 group-hover:gap-2 group-hover:text-neutral-900 transition-all">Get answers →</div>
+                <div class="text-neutral-900 font-bold text-sm flex items-center gap-1 group-hover:gap-2 group-hover:text-neutral-900 transition-[gap] duration-200">Get answers →</div>
             </a>
         </div>
 
         {{-- Bundle card summarised inline below if exists --}}
         @if($bundles->isNotEmpty())
             <div id="bundles" class="reveal mt-16 max-w-3xl mx-auto">
-                <div class="bg-white rounded-2xl ring-1 ring-neutral-900/10 shadow-warm p-8 hover:shadow-warm-lg transition-all duration-400">
+                <div class="bg-white rounded-2xl ring-1 ring-neutral-900/10 shadow-warm p-8 hover:shadow-warm-lg transition-shadow duration-200">
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-6">
                         <div>
                             <div class="flex items-center gap-2 mb-2">

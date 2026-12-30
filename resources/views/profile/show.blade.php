@@ -68,7 +68,7 @@
                 <div class="space-y-3">
                     @foreach($user->enrollments as $enrollment)
                         <a href="{{ $enrollment->challenge->publicUrl() }}" class="group block rounded-2xl">
-                            <x-ui.card class="flex items-center justify-between gap-3 py-4 transition-shadow group-hover:ring-neutral-900/40">
+                            <x-ui.card class="flex items-center justify-between gap-3 py-4 transition-[translate,box-shadow] duration-200 group-hover:-translate-y-1 group-hover:ring-neutral-900/40">
                                 <div class="flex min-w-0 items-center gap-3">
                                     @if($enrollment->challenge->sticker_artwork)
                                         <img src="{{ Storage::url($enrollment->challenge->sticker_artwork) }}" alt="" class="w-10 h-10 object-contain" />

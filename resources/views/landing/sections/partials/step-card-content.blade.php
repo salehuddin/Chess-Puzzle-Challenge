@@ -1,6 +1,6 @@
 {{--
     Step card content partial.
-    Shared between mobile (normal flow) and desktop (absolute positioned + transitioned).
+    One how-it-works card: mockup column and copy column.
     Receives: $step (array), $i (int, step index)
 --}}
 @php
@@ -28,7 +28,7 @@
             </div>
         @elseif($step['mockup'] === 'puzzle-player')
             <div class="absolute inset-0 p-6 flex gap-3">
-                <div class="grid grid-cols-4 w-1/2 aspect-square bg-neutral-900 rounded-xl overflow-hidden">
+                <div class="grid grid-cols-4 w-1/2 self-center aspect-square bg-neutral-900 rounded-xl overflow-hidden">
                     @for ($r = 0; $r < 4; $r++)
                         @for ($c = 0; $c < 4; $c++)
                             <div class="aspect-square {{ ($r + $c) % 2 === 0 ? 'bg-brand' : 'bg-neutral-900' }}"></div>

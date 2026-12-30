@@ -53,10 +53,10 @@
                     alt="{{ $alt }}"
                     loading="{{ $i === 0 ? 'eager' : 'lazy' }}"
                     x-show="active === {{ $i }}"
-                    x-transition:enter="transition-opacity duration-500"
+                    x-transition:enter="transition-opacity duration-300"
                     x-transition:enter-start="opacity-0"
                     x-transition:enter-end="opacity-100"
-                    x-transition:leave="transition-opacity duration-500"
+                    x-transition:leave="transition-opacity duration-300"
                     x-transition:leave-start="opacity-100"
                     x-transition:leave-end="opacity-0"
                     class="absolute inset-0 h-full w-full {{ $aspect === 'aspect-square' ? 'object-contain' : 'object-cover' }}"
@@ -92,7 +92,7 @@
                         type="button"
                         x-on:click="go({{ $i }})"
                         :class="active === {{ $i }} ? 'bg-brand w-6' : 'bg-white/70 hover:bg-white/90 w-2'"
-                        class="h-2 rounded-full transition-all"
+                        class="h-2 rounded-full transition-[width,background-color] duration-200"
                         aria-label="Go to image {{ $i + 1 }}"
                     ></button>
                 @endforeach

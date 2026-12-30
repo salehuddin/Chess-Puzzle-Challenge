@@ -94,7 +94,7 @@
 <div class="grid grid-cols-1 gap-5 sm:grid-cols-2 {{ count($steps) === 3 ? 'lg:grid-cols-3' : 'lg:grid-cols-4' }}">
     @foreach($steps as $i => $step)
         @php $isLast = $i === count($steps) - 1; @endphp
-        <article class="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-neutral-200 bg-white p-6 shadow-warm transition hover:-translate-y-1 hover:shadow-warm-lg">
+        <article class="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-neutral-200 bg-white p-6 shadow-warm transition-[translate,box-shadow] duration-200 hover:-translate-y-1 hover:shadow-warm-lg">
             {{-- Step number + icon --}}
             <div class="flex items-center gap-3">
                 <div class="grid h-11 w-11 place-items-center rounded-full bg-neutral-900 text-sm font-black text-brand ring-4 ring-brand/30">

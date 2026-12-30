@@ -53,6 +53,16 @@ class LandingPageTest extends TestCase
         $this->assertStringNotContainsString('Digital sticker', $paidCard[1]);
     }
 
+    public function test_how_it_works_renders_one_ordered_set_of_cards(): void
+    {
+        $html = $this->get('/')->assertOk()->getContent();
+
+        // One list for every screen size, and not named "stack": daisyUI styles that class.
+        $this->assertSame(1, substr_count($html, '<ol class="how-stack '));
+        $this->assertSame(4, substr_count($html, 'class="how-card"'));
+        $this->assertSame(1, substr_count($html, 'Four steps. One medal.'));
+    }
+
     public function test_home_faq_matches_the_play_screen_rules(): void
     {
         $this->get('/')

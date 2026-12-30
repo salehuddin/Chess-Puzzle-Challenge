@@ -182,76 +182,28 @@
             linear-gradient(to bottom, rgba(17,17,17,0.06) 1px, transparent 1px);
         background-size: 48px 48px;
     }
-
-    /* ── Scroll-reveal animation system ──────────────────────────────── */
-    .reveal {
-        opacity: 0;
-        transform: translateY(28px);
-        transition: opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1),
-                    transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
-        transition-delay: var(--reveal-delay, 0ms);
-        will-change: opacity, transform;
-    }
-    .reveal.reveal-visible {
-        opacity: 1;
-        transform: translateY(0);
-    }
-
-    .reveal-scale {
-        opacity: 0;
-        transform: scale(0.94);
-        transition: opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1),
-                    transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
-        transition-delay: var(--reveal-delay, 0ms);
-        will-change: opacity, transform;
-    }
-    .reveal-scale.reveal-visible {
-        opacity: 1;
-        transform: scale(1);
-    }
-
-    .reveal-left {
-        opacity: 0;
-        transform: translateX(-32px);
-        transition: opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1),
-                    transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
-        transition-delay: var(--reveal-delay, 0ms);
-        will-change: opacity, transform;
-    }
-    .reveal-left.reveal-visible {
-        opacity: 1;
-        transform: translateX(0);
-    }
-
-    .reveal-right {
-        opacity: 0;
-        transform: translateX(32px);
-        transition: opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1),
-                    transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
-        transition-delay: var(--reveal-delay, 0ms);
-        will-change: opacity, transform;
-    }
-    .reveal-right.reveal-visible {
-        opacity: 1;
-        transform: translateX(0);
-    }
-
 }
 
-/* ── Keyframe Animations ───────────────────────────────────────────── */
+/* ── Motion ────────────────────────────────────────────────────────── */
 @keyframes float {
-    0%, 100% { transform: translateY(0px); }
-    50%       { transform: translateY(-8px); }
+    0%, 100% { transform: translateY(0); }
+    50%      { transform: translateY(-6px); }
 }
 
-@keyframes pulse-soft {
-    0%, 100% { opacity: 1; }
-    50%       { opacity: 0.6; }
+/* The track holds two identical sets, so -50% is exactly one set. */
+@keyframes marquee {
+    from { translate: 0 0; }
+    to   { translate: -50% 0; }
 }
+
+@keyframes enter-rise { from { opacity: 0; translate: 0 0.5rem; } }
+@keyframes enter-fade { from { opacity: 0; } }
+/* Movement only: the main heading is never invisible. */
+@keyframes hero-move  { from { translate: 0 1rem; } }
+@keyframes hero-in    { from { opacity: 0; translate: 0 1rem; } }
 
 @layer utilities {
-    .animate-float       { animation: float 3.5s ease-in-out infinite; }
-    .animate-pulse-soft  { animation: pulse-soft 3s ease-in-out infinite; }
+    .animate-float { animation: float 5s ease-in-out infinite; }
 
     /* Keep the end of the footer reachable under the sticky enrol bar. */
     body:has([data-sticky-cta], [aria-label="Challenge enrollment"]) .site-footer {
@@ -262,31 +214,150 @@
             padding-bottom: 5rem;
         }
     }
-}
 
-/* ── No JavaScript / print: never leave reveal content hidden ──────── */
-@media (scripting: none), print {
-    .reveal, .reveal-scale, .reveal-left, .reveal-right {
-        opacity: 1 !important;
-        transform: none !important;
+    /* Press feedback on every button. */
+    .btn {
+        transition-property: color, background-color, border-color, box-shadow, translate, scale;
+        transition-duration: 0.2s;
+    }
+    .btn:active:not(:disabled, .btn-disabled) {
+        scale: 0.97;
+    }
+
+    /* Theme marquee: 2400px per set up to 2304px wide, wider screens widen the cards so there is no gap. */
+    .marquee {
+        overflow: hidden;
+    }
+    .marquee-track {
+        display: flex;
+        width: max-content;
+    }
+    .marquee-card {
+        width: max(18rem, 12.5vw);
+    }
+
+    /* How it works: a plain list; it only stacks on screens that can show a whole card. */
+    .how-card + .how-card {
+        margin-top: 1.5rem;
     }
 }
 
-/* ── Reduced motion ────────────────────────────────────────────────── */
+@media screen and (prefers-reduced-motion: no-preference) {
+    /* 8 cards + gaps = 2400px in 60s = 40px per second. */
+    .marquee-track {
+        animation: marquee 60s linear infinite;
+    }
+    .marquee:hover .marquee-track,
+    .marquee:focus-within .marquee-track {
+        animation-play-state: paused;
+    }
+
+    /* Entrances run once on page load. "backwards" leaves no transform behind. */
+    .page-enter {
+        animation: enter-rise 0.3s ease-out backwards;
+    }
+    /* A transformed ancestor would move fixed children, so those pages only fade. */
+    .page-enter:has([aria-modal="true"], [aria-label="Challenge enrollment"], [data-sticky-cta]) {
+        animation-name: enter-fade;
+    }
+
+    .hero-move { animation: hero-move 0.5s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+    .hero-in   { animation: hero-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) backwards; animation-delay: var(--enter-delay, 0ms); }
+
+    /* Scroll reveal. "js" is set in the head and removed again if the script never arrives. */
+    html.js :is(.reveal, .reveal-scale, .reveal-left, .reveal-right) {
+        opacity: 0;
+        transition: opacity 0.5s ease-out, transform 0.5s ease-out;
+        transition-delay: min(var(--reveal-delay, 0ms), 240ms);
+    }
+    html.js .reveal       { transform: translateY(16px); }
+    html.js .reveal-scale { transform: scale(0.96); }
+    html.js .reveal-left  { transform: translateX(-16px); }
+    html.js .reveal-right { transform: translateX(16px); }
+    html.js :is(.reveal, .reveal-scale, .reveal-left, .reveal-right).reveal-visible {
+        opacity: 1;
+        transform: none;
+    }
+}
+
 @media (prefers-reduced-motion: reduce) {
     html {
         scroll-behavior: auto;
     }
 
-    .reveal, .reveal-scale, .reveal-left, .reveal-right {
-        opacity: 1 !important;
-        transform: none !important;
-        transition: none !important;
+    *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        transition-delay: 0s !important;
     }
 
-    .animate-float, .animate-pulse-soft, .animate-pulse, .animate-bounce, .animate-ping,
-    [class*="animate-[marquee"] {
+    .animate-float, .animate-pulse, .animate-bounce, .animate-ping {
         animation: none !important;
+    }
+
+    /* Static, and scrollable by hand. */
+    .marquee {
+        overflow-x: auto;
+    }
+    .marquee-copy {
+        display: none !important;
+    }
+}
+
+/* ── How it works: stacking cards ──────────────────────────────────── */
+@media screen and (min-width: 64rem) and (min-height: 42rem) and (prefers-reduced-motion: no-preference) {
+    .how-stack {
+        /* Card height, distance between cards, and the step that leaves earlier edges showing. */
+        --stack-h: 30rem;
+        --stack-gap: 40vh;
+        --stack-step: 1rem;
+        --stack-top: 4.75rem;
+    }
+    .how-card {
+        position: sticky;
+        top: calc(var(--stack-top) + var(--i) * var(--stack-step));
+        /* Makes every card let go at the same moment. */
+        margin-bottom: calc((3 - var(--i)) * var(--stack-step));
+    }
+    .how-card + .how-card {
+        margin-top: var(--stack-gap);
+    }
+    .how-face {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        min-height: var(--stack-h);
+    }
+    /* Holds the finished stack on screen for a moment. */
+    .how-stack::after {
+        content: '';
+        display: block;
+        height: 15vh;
+    }
+
+    /* Extra depth where scroll-driven animations exist; elsewhere the edges alone show the stack. */
+    @supports (animation-timeline: view()) {
+        .how-stack {
+            view-timeline-name: --stack;
+            view-timeline-inset: var(--stack-top) 0px;
+        }
+        .how-card:not(:last-child) .how-face {
+            /* Distance scrolled between one card sticking and the next. */
+            --stack-travel: calc(var(--stack-h) + var(--stack-gap) - var(--stack-step));
+            transform-origin: top center;
+            animation-name: stack-bury;
+            animation-timing-function: linear;
+            animation-fill-mode: both;
+            animation-timeline: --stack;
+            animation-range-start: exit-crossing calc((var(--i) + 1) * var(--stack-travel) - var(--stack-h));
+            animation-range-end: exit-crossing calc(3 * var(--stack-travel));
+        }
+    }
+}
+
+@keyframes stack-bury {
+    to {
+        transform: scale(calc(1 - (3 - var(--i)) * 0.02));
+        filter: brightness(calc(1 - (3 - var(--i)) * 0.04));
     }
 }
 

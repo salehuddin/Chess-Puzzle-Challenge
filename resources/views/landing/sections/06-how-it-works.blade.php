@@ -1,17 +1,14 @@
 {{-- ═══════════════════════════════════════════════════════════════ --}}
-{{-- SECTION 06: HOW IT WORKS — section sticky, cards stack             --}}
+{{-- SECTION 06: HOW IT WORKS — four step cards                         --}}
 {{--                                                                    --}}
-{{-- Desktop: The entire section pins to the viewport via a tall outer   --}}
-{{-- container (400vh) + sticky inner (h-screen). Inside the pinned      --}}
-{{-- section, cards arrive one by one and stack on top of each other     --}}
-{{-- (Alpine tracks scroll progress → sets active card index). After     --}}
-{{-- the 4th card, scrolling pushes the section away normally.           --}}
-{{--                                                                    --}}
-{{-- Mobile: Normal stacked cards in document flow, no sticky.           --}}
+{{-- Large, tall screens: each card is position: sticky and stacks on   --}}
+{{-- the one before it as the page scrolls (CSS only, see app.css).     --}}
+{{-- Everywhere else the cards are in normal flow.                      --}}
+{{-- No overflow-hidden here: it would break sticky.                    --}}
 {{-- ═══════════════════════════════════════════════════════════════ --}}
-<section id="how-it-works" class="bg-white relative py-16 lg:py-0">
+<section id="how-it-works" class="bg-white relative py-16 lg:py-20">
 
-    {{-- Background patterns (cover both mobile and desktop) --}}
+    {{-- Background patterns --}}
     <div class="absolute inset-0 bg-chess-pattern-brand-light-sm pointer-events-none" aria-hidden="true"></div>
     <div class="absolute inset-0 bg-radial-brand-tl pointer-events-none" aria-hidden="true"></div>
     <div class="absolute inset-0 bg-fade-edges-light pointer-events-none" aria-hidden="true"></div>
@@ -70,70 +67,21 @@
         ];
     @endphp
 
-    {{-- Mobile heading (normal flow) --}}
-    <div class="lg:hidden relative z-10 text-center mb-12 max-w-2xl mx-auto px-4 sm:px-6">
+    <div class="relative z-10 text-center mb-12 max-w-2xl mx-auto px-4 sm:px-6">
         <span class="inline-block text-neutral-500 font-bold text-xs uppercase tracking-[0.2em] mb-3">How A Challenge Works</span>
-        <h2 class="font-display text-4xl font-black text-neutral-900 mb-4">Four steps. One medal.</h2>
+        <h2 class="font-display text-4xl lg:text-5xl font-black text-neutral-900 mb-4">Four steps. One medal.</h2>
         <p class="text-neutral-500 text-lg">From choosing your challenge to your reward — here's the journey.</p>
     </div>
 
-    {{-- Mobile: normal stacked cards --}}
-    <div class="lg:hidden relative z-10 space-y-6 px-4 sm:px-6 pb-10">
+    <ol class="how-stack relative z-10 mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
         @foreach($steps as $i => $step)
-            <div class="bg-brand rounded-3xl p-8 shadow-warm-lg ring-1 ring-neutral-900/5">
-                <div class="grid grid-cols-1 gap-6">
-                    @include('landing.sections.partials.step-card-content', ['step' => $step, 'i' => $i])
-                </div>
-            </div>
-        @endforeach
-    </div>
-
-    {{-- ═══ DESKTOP: sticky section + scroll-driven card stacking ════════ --}}
-    {{-- Outer: 400vh tall → creates scroll distance for 4 cards             --}}
-    {{-- Inner: sticky top-0 h-screen → pins the whole section to viewport    --}}
-    {{-- Alpine: tracks scroll progress through the outer container,          --}}
-    {{--        sets `active` to 0-3 based on which quarter of scroll we're in --}}
-    {{-- Cards: absolute inset-0, transition opacity+transform, z-index stacks  --}}
-    <div class="hidden lg:block relative h-[400vh]"
-         x-data="{
-             active: 0,
-             _el: null,
-             update() {
-                 const rect = this._el.getBoundingClientRect();
-                 const total = rect.height - window.innerHeight;
-                 if (total <= 0) { this.active = 3; return; }
-                 const progress = Math.max(0, Math.min(1, -rect.top / total));
-                 this.active = Math.min(3, Math.floor(progress * 4));
-             }
-         }"
-         x-init="_el = $el; update()"
-         @scroll.window.throttle.16ms="update()"
-         @resize.window.debounce.100ms="update()">
-
-        {{-- Sticky inner: pins to top of viewport, centers content --}}
-        <div class="sticky top-0 h-screen flex flex-col items-center justify-center overflow-hidden px-8">
-
-            {{-- Heading: always visible while section is pinned --}}
-            <div class="text-center mb-10 max-w-2xl shrink-0">
-                <span class="inline-block text-neutral-500 font-bold text-xs uppercase tracking-[0.2em] mb-3">How A Challenge Works</span>
-                <h2 class="font-display text-4xl lg:text-5xl font-black text-neutral-900 mb-4">Four steps. One medal.</h2>
-                <p class="text-neutral-500 text-lg">From choosing your challenge to your reward — here's the journey.</p>
-            </div>
-
-            {{-- Card stack area: cards slide in from below, stack on top (z-index) --}}
-            <div class="relative w-full max-w-5xl min-h-[440px]">
-                @foreach($steps as $i => $step)
-                    <div class="absolute inset-0 transition-transform duration-[750ms] ease-out"
-                         :class="{{ $i }} <= active ? 'translate-y-0' : 'translate-y-[120vh]'"
-                         style="z-index: {{ $i + 10 }};">
-                        <div class="bg-brand rounded-3xl p-10 shadow-warm-lg ring-1 ring-neutral-900/5">
-                            <div class="grid grid-cols-2 gap-12 {{ $i % 2 === 1 ? '[direction:rtl]' : '' }}">
-                                @include('landing.sections.partials.step-card-content', ['step' => $step, 'i' => $i])
-                            </div>
-                        </div>
+            <li class="how-card" style="--i: {{ $i }};">
+                <div class="how-face bg-brand rounded-3xl p-8 lg:p-10 shadow-warm-lg ring-2 ring-neutral-900">
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-12 {{ $i % 2 === 1 ? 'lg:[direction:rtl]' : '' }}">
+                        @include('landing.sections.partials.step-card-content', ['step' => $step, 'i' => $i])
                     </div>
-                @endforeach
-            </div>
-        </div>
-    </div>
+                </div>
+            </li>
+        @endforeach
+    </ol>
 </section>

@@ -32,10 +32,10 @@
     x-init="window.addEventListener('scroll', () => { visible = window.scrollY > {{ (int) $showAfter }} }, { passive: true })"
     x-show="visible"
     x-cloak
-    x-transition:enter="transition ease-out duration-300"
+    x-transition:enter="transition ease-out duration-200"
     x-transition:enter-start="translate-y-full opacity-0"
     x-transition:enter-end="translate-y-0 opacity-100"
-    x-transition:leave="transition ease-in duration-200"
+    x-transition:leave="transition ease-in duration-150"
     x-transition:leave-start="translate-y-0 opacity-100"
     x-transition:leave-end="translate-y-full opacity-0"
     class="fixed inset-x-0 bottom-0 z-40 border-t border-neutral-200 bg-white/95 shadow-warm-lg backdrop-blur-md"

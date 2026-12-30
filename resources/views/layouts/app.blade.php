@@ -31,7 +31,7 @@
         @endisset
 
         {{-- The single page container: pages should not add their own max-width or side padding. --}}
-        <main class="mx-auto w-full max-w-7xl flex-1 px-4 pt-8 pb-16 sm:px-6 lg:px-8">
+        <main class="page-enter mx-auto w-full max-w-7xl flex-1 px-4 pt-8 pb-16 sm:px-6 lg:px-8">
             <x-flash-status class="mb-6" />
 
             {{ $slot }}

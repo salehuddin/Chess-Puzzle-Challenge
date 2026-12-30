@@ -3,6 +3,15 @@
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
+        {{-- Before first paint, so revealed content does not flash. Undone if app.js never runs. --}}
+        <script>
+            (function (root) {
+                root.classList.add('js');
+                setTimeout(function () {
+                    if (! root.classList.contains('reveal-ready')) root.classList.remove('js');
+                }, 3000);
+            })(document.documentElement);
+        </script>
         <meta name="csrf-token" content="{{ csrf_token() }}">
 
         {{-- Pages override these with slots or attributes: title, description, image. --}}

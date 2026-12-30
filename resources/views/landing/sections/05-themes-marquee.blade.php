@@ -30,55 +30,33 @@
         ];
     @endphp
 
-    {{-- Marquee: two identical sets side-by-side for seamless loop --}}
-    <div class="relative space-y-3 overflow-hidden">
-        {{-- Set 1 --}}
-        <div class="flex animate-[marquee_20s_linear_infinite] lg:animate-[marquee_40s_linear_infinite] hover:[animation-play-state:paused]">
-            <div class="flex shrink-0 gap-3 pr-3">
-                @foreach($themes as $theme)
-                    <div class="shrink-0 w-72 bg-white ring-1 ring-neutral-900/10 rounded-2xl p-5 hover:ring-brand/40 hover:shadow-warm-lg transition-all duration-300 group">
-                        <div class="flex items-start gap-3">
-                            <span class="w-10 h-10 rounded-xl bg-neutral-100 group-hover:bg-brand group-hover:text-neutral-900 flex items-center justify-center text-xl transition-all duration-300">{{ $theme[0] }}</span>
-                            <div class="flex-1">
-                                <div class="flex items-center gap-1.5 mb-1">
-                                    <span class="w-1.5 h-1.5 rounded-full bg-brand"></span>
-                                    <h3 class="font-display text-base font-bold text-neutral-900">{{ $theme[1] }}</h3>
+    {{-- Marquee: two identical sets side by side; the second is decoration only. --}}
+    <div class="relative">
+        <div class="marquee py-1" tabindex="0" role="group" aria-label="Tactical themes">
+            <div class="marquee-track">
+                @foreach([false, true] as $isCopy)
+                    <div class="flex shrink-0 gap-3 pr-3 {{ $isCopy ? 'marquee-copy' : '' }}" @if($isCopy) aria-hidden="true" @endif>
+                        @foreach($themes as $theme)
+                            <div class="marquee-card shrink-0 bg-white ring-1 ring-neutral-900/10 rounded-2xl p-5 hover:ring-brand/40 hover:shadow-warm-lg transition-shadow duration-200 group">
+                                <div class="flex items-start gap-3">
+                                    <span class="w-10 h-10 rounded-xl bg-neutral-100 group-hover:bg-brand group-hover:text-neutral-900 flex items-center justify-center text-xl transition-colors duration-200">{{ $theme[0] }}</span>
+                                    <div class="flex-1">
+                                        <div class="flex items-center gap-1.5 mb-1">
+                                            <span class="w-1.5 h-1.5 rounded-full bg-brand"></span>
+                                            <h3 class="font-display text-base font-bold text-neutral-900">{{ $theme[1] }}</h3>
+                                        </div>
+                                        <p class="text-xs text-neutral-500 leading-relaxed">{{ $theme[2] }}</p>
+                                    </div>
                                 </div>
-                                <p class="text-xs text-neutral-500 leading-relaxed">{{ $theme[2] }}</p>
                             </div>
-                        </div>
-                    </div>
-                @endforeach
-            </div>
-
-            {{-- Set 2 (duplicate, hidden from screen readers) --}}
-            <div class="flex shrink-0 gap-3 pr-3" aria-hidden="true">
-                @foreach($themes as $theme)
-                    <div class="shrink-0 w-72 bg-white ring-1 ring-neutral-900/10 rounded-2xl p-5 hover:ring-brand/40 hover:shadow-warm-lg transition-all duration-300 group">
-                        <div class="flex items-start gap-3">
-                            <span class="w-10 h-10 rounded-xl bg-neutral-100 group-hover:bg-brand group-hover:text-neutral-900 flex items-center justify-center text-xl transition-all duration-300">{{ $theme[0] }}</span>
-                            <div class="flex-1">
-                                <div class="flex items-center gap-1.5 mb-1">
-                                    <span class="w-1.5 h-1.5 rounded-full bg-brand"></span>
-                                    <h3 class="font-display text-base font-bold text-neutral-900">{{ $theme[1] }}</h3>
-                                </div>
-                                <p class="text-xs text-neutral-500 leading-relaxed">{{ $theme[2] }}</p>
-                            </div>
-                        </div>
+                        @endforeach
                     </div>
                 @endforeach
             </div>
         </div>
 
-        {{-- Full-height edge fades (inside marquee container so they can't overflow into next section) --}}
-        <div class="absolute left-0 top-0 bottom-0 w-24 bg-gradient-to-r from-white to-transparent pointer-events-none z-10"></div>
-        <div class="absolute right-0 top-0 bottom-0 w-24 bg-gradient-to-l from-white to-transparent pointer-events-none z-10"></div>
+        {{-- Full-height edge fades (outside the scroller so they stay put) --}}
+        <div class="absolute left-0 top-0 bottom-0 w-12 sm:w-24 bg-gradient-to-r from-white to-transparent pointer-events-none z-10"></div>
+        <div class="absolute right-0 top-0 bottom-0 w-12 sm:w-24 bg-gradient-to-l from-white to-transparent pointer-events-none z-10"></div>
     </div>
-
-    <style>
-        @keyframes marquee {
-            from { transform: translateX(0); }
-            to { transform: translateX(-50%); }
-        }
-    </style>
 </section>

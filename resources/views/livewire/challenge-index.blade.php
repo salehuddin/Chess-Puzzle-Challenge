@@ -80,7 +80,7 @@
                                     default => null,
                                 };
                             @endphp
-                            <div wire:key="challenge-{{ $challenge->id }}" class="{{ $cardWidth }} bg-white rounded-2xl ring-1 ring-neutral-900/10 overflow-hidden shadow-warm hover:-translate-y-1 hover:shadow-warm-lg transition-all duration-300 flex flex-col">
+                            <div wire:key="challenge-{{ $challenge->id }}" class="{{ $cardWidth }} bg-white rounded-2xl ring-1 ring-neutral-900/10 overflow-hidden shadow-warm hover:-translate-y-1 hover:shadow-warm-lg transition-[translate,box-shadow] duration-200 flex flex-col">
                                 @if($challenge->poster_image)
                                     <div class="h-40 relative overflow-hidden">
                                         <img src="{{ asset('storage/'.$challenge->poster_image) }}" alt="{{ $challenge->name }}" class="h-full w-full object-cover">
@@ -94,7 +94,7 @@
                                                     @if($enrollmentStatus === 'completed')
                                                         <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
                                                     @elseif($enrollmentStatus === 'active')
-                                                        <span class="w-1.5 h-1.5 rounded-full bg-current animate-pulse"></span>
+                                                        <span class="w-1.5 h-1.5 rounded-full bg-current"></span>
                                                     @endif
                                                     {{ $enrollmentLabel }}
                                                 </x-ui.badge>
@@ -113,7 +113,7 @@
                                                     @if($enrollmentStatus === 'completed')
                                                         <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
                                                     @elseif($enrollmentStatus === 'active')
-                                                        <span class="w-1.5 h-1.5 rounded-full bg-current animate-pulse"></span>
+                                                        <span class="w-1.5 h-1.5 rounded-full bg-current"></span>
                                                     @endif
                                                     {{ $enrollmentLabel }}
                                                 </x-ui.badge>
@@ -174,7 +174,7 @@
                             $bundleChallengeIds = $bundle->challenges->pluck('id')->all();
                             $ownedCount = collect($bundleChallengeIds)->filter(fn ($id) => isset($enrollmentStatuses[$id]))->count();
                         @endphp
-                        <div wire:key="bundle-{{ $bundle->id }}" class="relative bg-white rounded-2xl ring-1 ring-neutral-900/10 shadow-warm overflow-hidden hover:shadow-warm-lg hover:-translate-y-1 transition-all duration-300 p-8 flex flex-col">
+                        <div wire:key="bundle-{{ $bundle->id }}" class="relative bg-white rounded-2xl ring-1 ring-neutral-900/10 shadow-warm overflow-hidden hover:shadow-warm-lg hover:-translate-y-1 transition-[translate,box-shadow] duration-200 p-8 flex flex-col">
                             {{-- Saving ribbon, only when the bundle is really cheaper --}}
                             @if($bundle->savingMyr() > 0)
                                 <div class="-mr-8 -mt-3 mb-4 self-end bg-neutral-900 text-brand text-xs font-black px-4 py-1.5 rounded-l-full uppercase tracking-wider">

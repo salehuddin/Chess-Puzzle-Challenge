@@ -14,12 +14,12 @@
             {{-- Illustration: medal + Hall of Fame preview --}}
             <div class="reveal-left flex justify-center order-2 lg:order-1">
                 <div class="relative">
-                    <div class="absolute inset-0 bg-brand/15 blur-3xl scale-110 pointer-events-none animate-pulse-soft" aria-hidden="true"></div>
+                    <div class="absolute inset-0 bg-brand/15 blur-3xl scale-110 pointer-events-none" aria-hidden="true"></div>
 
                     <div class="relative grid grid-cols-2 gap-6">
                         {{-- Medal mockup --}}
                         <div class="bg-white/5 backdrop-blur-sm rounded-3xl ring-1 ring-white/10 p-8 flex flex-col items-center justify-center aspect-square">
-                            <div class="w-32 h-32 rounded-full bg-brand flex items-center justify-center text-6xl shadow-warm-lg ring-4 ring-white/10 hover:scale-110 transition-transform duration-500">
+                            <div class="w-32 h-32 rounded-full bg-brand flex items-center justify-center text-6xl shadow-warm-lg ring-4 ring-white/10 hover:scale-110 transition-transform duration-200">
                                 🏅
                             </div>
                             <div class="text-center mt-4">
@@ -30,7 +30,7 @@
 
                         {{-- Sticker mockup --}}
                         <div class="bg-white/5 backdrop-blur-sm rounded-3xl ring-1 ring-white/10 p-8 flex flex-col items-center justify-center aspect-square">
-                            <div class="w-32 h-32 rounded-2xl bg-white/10 flex items-center justify-center text-6xl text-brand ring-1 ring-brand/30 hover:scale-110 transition-transform duration-500">
+                            <div class="w-32 h-32 rounded-2xl bg-white/10 flex items-center justify-center text-6xl text-brand ring-1 ring-brand/30 hover:scale-110 transition-transform duration-200">
                                 ♛
                             </div>
                             <div class="text-center mt-4">
@@ -59,7 +59,7 @@
                         ['🏆', 'Build your collection', 'Every completed challenge adds a sticker to your Hall of Fame; paid challenges add a medal too'],
                     ] as $feature)
                         <div class="flex items-start gap-4 group">
-                            <div class="w-10 h-10 rounded-xl bg-white/5 group-hover:bg-brand group-hover:text-neutral-900 flex items-center justify-center text-lg shrink-0 transition-all duration-300">{{ $feature[0] }}</div>
+                            <div class="w-10 h-10 rounded-xl bg-white/5 group-hover:bg-brand group-hover:text-neutral-900 flex items-center justify-center text-lg shrink-0 transition-colors duration-200">{{ $feature[0] }}</div>
                             <div>
                                 <h4 class="font-display font-bold text-base mb-0.5">{{ $feature[1] }}</h4>
                                 <p class="text-sm text-white/70 leading-relaxed">{{ $feature[2] }}</p>

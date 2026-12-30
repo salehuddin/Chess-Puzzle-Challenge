@@ -37,7 +37,7 @@
                     </span>
                     <span
                         :class="open === {{ $i }} ? 'rotate-180 bg-brand text-neutral-900' : 'rotate-0 bg-neutral-100 text-neutral-600'"
-                        class="grid h-9 w-9 shrink-0 place-items-center rounded-full transition-all duration-300"
+                        class="grid h-9 w-9 shrink-0 place-items-center rounded-full transition-[rotate,background-color,color] duration-200"
                         aria-hidden="true"
                     >
                         <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
