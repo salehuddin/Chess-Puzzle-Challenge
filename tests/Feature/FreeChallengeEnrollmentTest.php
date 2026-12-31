@@ -58,10 +58,10 @@ class FreeChallengeEnrollmentTest extends TestCase
             $challenge = $this->challenge(['price_myr' => $myr, 'price_usd' => $usd]);
 
             $this->actingAs($user)->get(route('challenges.enroll', $challenge).'?price_usd=0&price_myr=0')
-                ->assertRedirect(route('dashboard'));
+                ->assertRedirect(route('challenges.show', $challenge));
 
             $this->assertSame(0, Enrollment::whereBelongsTo($user)->count(), json_encode([$myr, $usd]));
-            $this->assertSame('pending', $user->orders()->sole()->status);
+            $this->assertSame(0, $user->orders()->count());
         }
     }
 

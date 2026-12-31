@@ -11,8 +11,11 @@
             <span class="inline-block text-neutral-500 font-bold text-xs uppercase tracking-[0.2em] mb-3">All Challenges</span>
             <h1 class="font-display text-4xl lg:text-5xl font-black text-neutral-900 mb-4">Browse Challenges</h1>
             <p class="text-lg text-neutral-600 max-w-2xl mx-auto">
-                Filter by difficulty or grab a bundle deal for multiple challenges.
+                {{ $anyComingSoon ? 'Filter by difficulty.' : 'Filter by difficulty or grab a bundle deal for multiple challenges.' }}
                 Paid challenges earn a physical medal; free ones earn a digital sticker.
+                @if($anyComingSoon)
+                    Paid challenges and bundles aren't open yet.
+                @endif
             </p>
         </div>
     </section>
@@ -137,6 +140,9 @@
 
                                     <div class="flex items-center justify-between mb-5 pt-4 border-t border-neutral-100">
                                         <x-ui.price :myr="$challenge->price_myr" :usd="$challenge->price_usd" />
+                                        @if(! $isStaff && $enrollmentStatus === null && $challenge->isComingSoon())
+                                            <x-ui.badge>Coming soon</x-ui.badge>
+                                        @endif
                                     </div>
 
                                     <a href="{{ url('/challenges/'.$challenge->slug) }}" class="btn btn-primary w-full gap-2">
@@ -173,6 +179,7 @@
                         @php
                             $bundleChallengeIds = $bundle->challenges->pluck('id')->all();
                             $ownedCount = collect($bundleChallengeIds)->filter(fn ($id) => isset($enrollmentStatuses[$id]))->count();
+                            $bundleComingSoon = ! $isStaff && $bundle->isComingSoon();
                         @endphp
                         <div wire:key="bundle-{{ $bundle->id }}" class="relative bg-white rounded-2xl ring-1 ring-neutral-900/10 shadow-warm overflow-hidden hover:shadow-warm-lg hover:-translate-y-1 transition-[translate,box-shadow] duration-200 p-8 flex flex-col">
                             {{-- Saving ribbon, only when the bundle is really cheaper --}}
@@ -214,8 +221,15 @@
 
                             <div class="flex items-center justify-between gap-4">
                                 <x-ui.price :myr="$bundle->price_myr" :usd="$bundle->price_usd" size="lg" />
-                                <a href="{{ route('bundles.enroll', $bundle) }}" class="btn btn-primary px-6">Buy bundle</a>
+                                @if($bundleComingSoon)
+                                    <x-ui.badge>Coming soon</x-ui.badge>
+                                @else
+                                    <a href="{{ route('bundles.enroll', $bundle) }}" class="btn btn-primary px-6">Buy bundle</a>
+                                @endif
                             </div>
+                            @if($bundleComingSoon)
+                                <x-challenge.try-link :free="$freeChallenge" class="btn-outline mt-4 w-full" />
+                            @endif
                         </div>
                     @endforeach
                 </div>

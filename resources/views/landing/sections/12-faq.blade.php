@@ -1,41 +1,34 @@
 {{-- ═══════════════════════════════════════════════════════════════ --}}
 {{-- SECTION 12: FAQ — single-column accordion with chartreuse chevron  --}}
 {{-- ═══════════════════════════════════════════════════════════════ --}}
-<section id="faq" class="bg-white py-20 lg:py-28 relative overflow-hidden">
+<section id="faq" class="bg-white py-12 lg:py-20 relative overflow-hidden">
 
     <div class="absolute inset-0 bg-radial-brand-tl pointer-events-none" aria-hidden="true"></div>
 
     <div class="relative max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
 
-        <div class="reveal text-center mb-12">
+        <div class="reveal text-center mb-8 lg:mb-12">
             <span class="inline-block text-neutral-500 font-bold text-xs uppercase tracking-[0.2em] mb-3">Frequently Asked Questions</span>
-            <h2 class="font-display text-4xl lg:text-5xl font-black text-neutral-900">You've got questions,<br>we've got answers.</h2>
+            <h2 class="font-display text-3xl lg:text-5xl font-black text-neutral-900">You've got questions,<br>we've got answers.</h2>
         </div>
 
         @php
             $faqs = [
                 ['q' => 'How do I solve a puzzle?',
                  'a' => "Play moves on the interactive board. Any checkmate counts as the solution, even if it is not the stored move. A wrong move costs nothing. It does not tell you which piece or square was right. Stuck? Hints are free, and after several wrong tries (3 unless the challenge sets another number) you can show the solution in every challenge — it still counts as solved."],
-                ['q' => 'How long does a challenge take?',
-                 'a' => "Challenge sizes vary — each challenge page shows its puzzle count. You solve at your own pace. No daily streaks, no penalties for taking a break."],
                 ['q' => 'When can I start?',
-                 'a' => "Any time after purchase. The moment your order is paid, your challenge unlocks and you can begin solving immediately — no waiting."],
-                ['q' => 'Can I join multiple challenges at once?',
-                 'a' => "Yes. You can have as many active challenges as you like. A bundle gives you multiple challenges in one purchase. Paid challenges earn a physical medal that ships individually as you complete it; free challenges earn a digital sticker only."],
-                ['q' => 'What puzzle themes are included?',
-                 'a' => "Puzzles cover a range of tactical themes — forks, pins, mating attacks, endgames, opening traps, back-rank mates, knight tactics, and quiet moves or zugzwang. Themes vary by challenge, and a puzzle's theme tags are shown once you solve it."],
-                ['q' => 'Can I solve puzzles out of order?',
-                 'a' => "Depends on the challenge. Some are sequential (each puzzle unlocks the next), others let you solve in any order. The rule is shown on the challenge page."],
-                ['q' => 'How do hints and stuck puzzles work?',
-                 'a' => "Hints are free and never stop a puzzle counting as solved. After several wrong tries (3 unless the challenge sets another number) you can show the solution in every challenge — a shown solution still counts as solved. Hints and wrong attempts are recorded on your account."],
-                ['q' => 'Do I need a Lichess account?',
-                 'a' => "No. Our puzzles are sourced from the open Lichess puzzle database, but you don't need a Lichess account to play — just an account on our platform."],
-                ['q' => 'Where do you ship?',
-                 'a' => "Medals for paid challenges are sent from our warehouse within Malaysia, with a tracking number by email when yours ships. Free challenges earn a digital sticker only."],
-                ['q' => 'When will my medal arrive?',
-                 'a' => "Paid challenges earn a physical medal. After you complete a paid challenge, you request your medal and we send it from our warehouse within Malaysia. Medals are custom designed and kept in limited stock that we replenish. You'll get a courier tracking number by email when yours ships. Free challenges earn the digital sticker only."],
+                 'a' => ($hasChallenges ? '' : "Our first challenge isn't out yet; you can try the puzzles on this page now. ")
+                     .($paymentsOpen
+                         ? 'Free challenges unlock at once with an account, and a paid challenge unlocks as soon as your order is paid.'
+                         : "Free challenges unlock at once with an account. Paid challenges aren't open yet, so there is nothing to pay for now.")],
+                ['q' => 'What do I get when I finish?',
+                 'a' => 'Every challenge you finish adds a digital sticker to your Hall of Fame. Paid challenges also earn a physical medal, which is custom designed and kept in limited stock that we replenish. Free challenges earn the sticker only.'],
+                ['q' => 'Where do you ship, and when will my medal arrive?',
+                 'a' => "Medals are sent from our warehouse within Malaysia only. After you complete a paid challenge, you request your medal, and you'll get a courier tracking number by email when yours ships."],
                 ['q' => 'Is my progress saved?',
-                 'a' => "Yes — a solved puzzle is saved to your account at once, so you can close the tab or take a week off and carry on from where you got to."],
+                 'a' => 'Yes. In a challenge, a solved puzzle is saved to your account at once, so you can close the tab and carry on later. The puzzles at the top of this page are just for trying and are not saved.'],
+                ['q' => 'Do I need a Lichess account?',
+                 'a' => "No. Our puzzles come from the open Lichess puzzle database, but you don't need a Lichess account to play — just an account here to join a challenge."],
             ];
         @endphp
 

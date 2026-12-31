@@ -16,6 +16,8 @@
         isAdmin       (bool)   — true if the current user is an admin (admin-bypass label).
         variant       (string) — 'default' (light, on white) or 'brand' (dark card, on the brand section).
         awardsMedal   (bool)   — false for free challenges (sticker only; no payment or shipment wording).
+        comingSoon    (bool)   — nobody can buy it yet: a badge and no enroll, sign-up or log-in button.
+        freeChallenge (?Challenge) — offered instead while coming soon.
 
     Renders a different heading/sub-text and button set per status.
     No Livewire — the parent passes the resolved URLs in.
@@ -36,6 +38,8 @@
     'priceMyr' => null,
     'priceUsd' => null,
     'awardsMedal' => true,
+    'comingSoon' => false,
+    'freeChallenge' => null,
 ])
 
 @php
@@ -49,6 +53,7 @@
     };
 
     $body = match (true) {
+        $comingSoon             => "This challenge isn't open yet.",
         $status === 'active'    => "Continue solving puzzles where you left off.",
         $status === 'completed' => $awardsMedal
             ? "You've conquered all puzzles and earned the sticker. Track your medal shipment or browse more challenges."
@@ -111,7 +116,10 @@
             'border-t border-neutral-100' => ! $isBrand,
             'border-t border-white/10' => $isBrand,
         ])>
-            @if($isGuest)
+            @if($comingSoon)
+                <x-ui.badge :tone="$isBrand ? 'brand' : 'neutral'" class="self-center">Coming soon</x-ui.badge>
+                <x-challenge.try-link :free="$freeChallenge" class="w-full sm:w-auto {{ $isBrand ? 'btn-brand' : 'btn-primary' }}" />
+            @elseif($isGuest)
                 <a href="{{ $registerUrl }}" @class([
                     'btn w-full sm:w-auto',
                     'btn-brand' => $isBrand,

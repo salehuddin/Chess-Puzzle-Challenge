@@ -8,7 +8,7 @@
 @endphp
 
 {{-- Mockup column --}}
-<div class="[direction:ltr]">
+<div class="hidden lg:block [direction:ltr]">
     <div class="relative aspect-[4/3] rounded-2xl overflow-hidden ring-1 ring-neutral-900/10 shadow-warm-lg bg-neutral-50">
         <div class="absolute inset-0 bg-radial-brand-center pointer-events-none" aria-hidden="true"></div>
         @if($step['mockup'] === 'series-picker')
@@ -75,16 +75,17 @@
 
 {{-- Copy column --}}
 <div class="[direction:ltr] flex flex-col justify-center">
-    <div class="flex items-center gap-3 mb-4">
+    <div class="flex items-center gap-3 mb-3 sm:mb-4">
         <div class="bg-neutral-900 text-brand rounded-full w-11 h-11 flex items-center justify-center text-sm font-black ring-4 ring-brand/30">
             {{ $step['step'] }}
         </div>
         <span class="text-2xl">{{ $step['icon'] }}</span>
     </div>
-    <h3 class="font-display text-2xl font-black text-neutral-900 mb-4 leading-tight">{{ $step['title'] }}</h3>
-    <p class="text-neutral-700 text-base lg:text-lg leading-relaxed mb-5">{{ $step['desc'] }}</p>
+    <h3 class="font-display text-xl sm:text-2xl font-black text-neutral-900 mb-2 sm:mb-4 leading-tight">{{ $step['title'] }}</h3>
+    <p class="lg:hidden text-neutral-700 leading-relaxed">{{ $step['short'] }}</p>
+    <p class="hidden lg:block text-neutral-700 text-base lg:text-lg leading-relaxed mb-5">{{ $step['desc'] }}</p>
 
-    <ul class="space-y-2">
+    <ul class="hidden lg:block space-y-2">
         @foreach($step['features'] as $feature)
             <li class="flex items-center gap-3 text-sm text-neutral-800">
                 <span class="text-neutral-900 font-bold">{{ $feature[0] }}</span>

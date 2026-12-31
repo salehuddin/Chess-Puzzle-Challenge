@@ -1,116 +1,102 @@
-{{-- ═══════════════════════════════════════════════════════════════ --}}
-{{-- SECTION 02: HERO — bold short H1, two CTAs, chartreuse+black board --}}
-{{-- Background image with bright white overlay for legibility            --}}
-{{-- ═══════════════════════════════════════════════════════════════ --}}
+{{-- Hero: the medal message and a real puzzle anyone can try (resources/js/home-puzzle.js). --}}
 @php
-    $heroBgUrl = asset('images/home-hero-bg-01.webp');
+    $puzzles = config('home_puzzles.puzzles');
+    $medalPhoto = config('home_puzzles.medal_photo');
+    [$nextUrl, $nextLabel] = match (true) {
+        $freeChallenge !== null => [url('/challenges/'.$freeChallenge->slug), 'Start a free challenge'],
+        $hasChallenges => [url('/challenges'), 'Browse challenges'],
+        default => ['#how-it-works', 'See how it works'],
+    };
 @endphp
 
-<section class="relative overflow-hidden bg-white pt-16 pb-20 lg:pt-24 lg:pb-28">
+<section class="relative overflow-hidden bg-white pt-8 pb-12 sm:pt-12 lg:py-14">
 
-    {{-- Background image layer --}}
-    <div class="absolute inset-0 pointer-events-none" aria-hidden="true"
-         style="background-image: url('{{ $heroBgUrl }}'); background-size: cover; background-position: center;"></div>
-
-    {{-- Bright white overlay — fades from solid (top+bottom) to semi-transparent (center) for text legibility --}}
-    <div class="absolute inset-0 pointer-events-none" aria-hidden="true"
-         style="background: linear-gradient(to bottom, rgba(254,254,254,0.95) 0%, rgba(254,254,254,0.75) 40%, rgba(254,254,254,0.85) 70%, rgba(254,254,254,0.98) 100%);"></div>
-
-    {{-- Subtle dot pattern background (atop overlay for texture) --}}
+    <div class="absolute inset-0 pointer-events-none bg-cover bg-center opacity-[0.08]" aria-hidden="true"
+         style="background-image: url('{{ asset('images/home-hero-bg-01.webp') }}');"></div>
     <div class="absolute inset-0 bg-dot-pattern-dark pointer-events-none" aria-hidden="true"></div>
-
-    {{-- Chartreuse glow blob top-right --}}
     <div class="absolute -top-32 -right-32 w-[28rem] h-[28rem] rounded-full bg-brand/10 blur-[100px] pointer-events-none" aria-hidden="true"></div>
 
-    <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16 items-center">
+    <div class="relative mx-auto grid max-w-7xl grid-cols-1 gap-x-16 gap-y-6 px-4 sm:px-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,26rem)] lg:grid-rows-[1fr_auto_auto_1fr] lg:px-8">
 
-            {{-- Left: Copy (short Clay-style H1) --}}
-            <div>
-                <h1 class="hero-move font-display text-5xl lg:text-7xl font-black text-neutral-900 leading-[1.05] tracking-tight mb-6">
-                    Solve the challenge.<br>
-                    Earn a<br>
-                    <span class="relative inline-block">
-                        <span class="relative z-10">Real Medal.</span>
-                        <span class="absolute inset-x-0 bottom-2 h-3 bg-brand -z-0"></span>
-                    </span>
-                </h1>
+        <div class="lg:col-start-1 lg:row-start-2">
+            <h1 class="hero-move font-display text-4xl sm:text-5xl xl:text-6xl font-black text-neutral-900 leading-[1.08] tracking-tight mb-4">
+                Solve the challenge.<br>
+                Earn a
+                <span class="relative inline-block whitespace-nowrap">
+                    <span class="relative z-10">Real Medal.</span>
+                    <span class="absolute inset-x-0 bottom-1 h-2.5 bg-brand"></span>
+                </span>
+            </h1>
 
-                <p class="hero-in [--enter-delay:80ms] text-lg lg:text-xl text-neutral-600 leading-relaxed mb-8 max-w-lg">
-                    Work through a curated challenge built from the Lichess puzzle database. Complete it and we'll ship you a <strong class="text-neutral-900">custom-designed physical medal</strong> — plus a digital sticker for your Hall of Fame.
-                </p>
+            <p class="hero-in [--enter-delay:80ms] text-base lg:text-lg text-neutral-600 leading-relaxed max-w-lg">
+                Finish a paid challenge and earn a <strong class="text-neutral-900">custom-designed physical medal</strong>, sent from our warehouse within Malaysia, plus a digital sticker. Free challenges earn the sticker.
+            </p>
 
-                {{-- Top effects line (Conqueror "Top 3 Effects" pattern) --}}
-                <div class="hero-in [--enter-delay:140ms] flex flex-wrap items-center gap-x-4 gap-y-2 mb-10 text-sm font-semibold text-neutral-700">
-                    <span class="flex items-center gap-1.5"><span class="text-neutral-900">♞</span> Sharpen Your Tactics</span>
-                    <span class="opacity-30">·</span>
-                    <span class="flex items-center gap-1.5"><span class="text-neutral-900">♟</span> Spot Patterns Faster</span>
-                    <span class="opacity-30">·</span>
-                    <span class="flex items-center gap-1.5"><span class="text-neutral-900">♔</span> Climb Your Rating</span>
-                </div>
+            @if ($medalPhoto)
+                <img src="{{ asset($medalPhoto) }}" alt="A challenge medal" class="mt-6 h-32 w-32 rounded-2xl object-cover" width="128" height="128">
+            @endif
+        </div>
 
-                <div class="hero-in [--enter-delay:200ms] flex flex-col sm:flex-row gap-3 mb-10">
-                    <a href="{{ url('/challenges') }}" id="btn-hero-browse" class="btn btn-primary btn-lg gap-2 group">
-                        Browse Challenges
-                        <svg class="w-5 h-5 transition-transform group-hover:translate-x-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
-                    </a>
-                    <a href="#how-it-works" id="btn-hero-how" class="btn btn-outline btn-lg gap-2">
-                        How it works
-                    </a>
-                </div>
-
+        {{-- The puzzle --}}
+        <div id="puzzle" data-home-puzzle data-puzzles="{{ json_encode($puzzles) }}"
+             class="hero-in [--enter-delay:120ms] mx-auto w-full max-w-[26rem] scroll-mt-20 lg:col-start-2 lg:row-start-1 lg:row-span-4 lg:self-center">
+            <div class="mb-2 min-h-12">
+                <p class="text-xs font-bold uppercase tracking-[0.2em] text-neutral-500">Try it <span aria-hidden="true">·</span> <span data-hp="counter">Puzzle 1 of {{ count($puzzles) }}</span></p>
+                <p data-hp="task" tabindex="-1" class="font-display text-lg font-bold leading-snug text-neutral-900">No account needed</p>
             </div>
 
-            {{-- Right: Chartreuse + Black Chess Board --}}
-            <div class="hero-in [--enter-delay:120ms] flex justify-center lg:justify-end">
-                <div class="relative">
+            {{-- The square is reserved before the board loads, so nothing shifts. --}}
+            <div data-hp="frame" class="relative aspect-square w-full overflow-hidden rounded-lg bg-neutral-100 shadow-warm-lg">
+                <p data-hp="failed" hidden class="absolute inset-0 grid place-items-center p-6 text-center text-neutral-600">The puzzle couldn't load. Refresh the page to try again.</p>
+                <noscript><p class="absolute inset-0 grid place-items-center p-6 text-center text-neutral-600">Turn on JavaScript to try this puzzle.</p></noscript>
+                <div data-hp="board" class="relative aspect-square w-full"></div>
+            </div>
 
-                    {{-- Glow behind board --}}
-                    <div class="absolute inset-0 bg-brand/20 blur-3xl scale-90 pointer-events-none" aria-hidden="true"></div>
+            <p data-hp="pieces" class="sr-only"></p>
 
-                    {{-- Main chess board — chartreuse + black squares --}}
-                    <div class="relative rounded-3xl overflow-hidden shadow-warm-lg ring-1 ring-neutral-900/10 rotate-3 transform hover:rotate-0 transition-transform duration-700">
-                        <div class="grid grid-cols-8 w-72 h-72 lg:w-96 lg:h-96">
-                            @php
-                                $pieces = [
-                                    [0,0,'♜'],[0,1,'♞'],[0,2,'♝'],[0,3,'♛'],[0,4,'♚'],[0,5,'♝'],[0,6,'♞'],[0,7,'♜'],
-                                    [1,0,'♟'],[1,1,'♟'],[1,2,'♟'],[1,3,'♟'],[1,4,'♟'],[1,5,'♟'],[1,6,'♟'],[1,7,'♟'],
-                                    [6,0,'♙'],[6,1,'♙'],[6,2,'♙'],[6,3,'♙'],[6,4,'♙'],[6,5,'♙'],[6,6,'♙'],[6,7,'♙'],
-                                    [7,0,'♖'],[7,1,'♘'],[7,2,'♗'],[7,3,'♕'],[7,4,'♔'],[7,5,'♗'],[7,6,'♘'],[7,7,'♖'],
-                                ];
-                                $pieceMap = [];
-                                foreach ($pieces as $p) { $pieceMap[$p[0].','.$p[1]] = $p[2]; }
-                            @endphp
-                            @for ($row = 0; $row < 8; $row++)
-                                @for ($col = 0; $col < 8; $col++)
-                                    @php $isLight = ($row + $col) % 2 === 0; $piece = $pieceMap[$row.','.$col] ?? ''; @endphp
-                                    <div class="aspect-square flex items-center justify-center text-2xl select-none
-                                        {{ $isLight ? 'bg-brand' : 'bg-neutral-900' }}">
-                                        @if($piece)
-                                            <span class="{{ $row < 2 ? 'text-neutral-900' : 'text-white drop-shadow' }} transition-transform hover:scale-150 cursor-default">{{ $piece }}</span>
-                                        @endif
-                                    </div>
-                                @endfor
-                            @endfor
+            <div data-hp="area" class="min-h-38">
+                <p data-hp="message" aria-live="polite" class="my-1 flex min-h-12 items-center rounded-lg text-sm font-semibold text-neutral-700 data-[type=solved]:justify-center data-[type=solved]:bg-brand data-[type=solved]:text-lg data-[type=solved]:font-black data-[type=solved]:text-neutral-900 data-[type=solved]:before:mr-2 data-[type=solved]:before:content-['✓'] data-[type=wrong]:text-error"></p>
+
+                <div data-hp="controls" hidden>
+                    <div data-hp="actions" class="space-y-2">
+                        <div class="flex flex-wrap gap-2">
+                            <button type="button" data-hp="hint" class="btn btn-primary h-11 flex-1">Hint</button>
+                            <button type="button" data-hp="reset" class="btn btn-outline h-11 flex-1">Reset</button>
+                            <button type="button" data-hp="type-toggle" aria-expanded="false" aria-controls="home-typed-move" class="btn btn-ghost h-11 flex-1 whitespace-nowrap border border-neutral-200">Type a move</button>
                         </div>
+                        <button type="button" data-hp="solution" hidden class="btn btn-outline h-11 w-full">Show solution</button>
+                        <form id="home-typed-move" data-hp="form" hidden class="space-y-1">
+                            <label for="home-typed-input" class="block text-sm font-semibold text-neutral-700">Your move, like Nf3 or g1f3</label>
+                            <div class="flex gap-2">
+                                <input id="home-typed-input" data-hp="input" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" class="input input-bordered min-w-0 flex-1">
+                                <button type="submit" data-hp="submit" class="btn btn-outline">Play move</button>
+                            </div>
+                        </form>
                     </div>
 
-                    {{-- Floating award badge --}}
-                    <div class="absolute -bottom-6 -left-8 bg-white rounded-2xl shadow-warm-lg px-5 py-3 flex items-center gap-3 ring-1 ring-neutral-900/5 animate-float">
-                        <span class="text-3xl">🏅</span>
-                        <div>
-                            <p class="text-xs text-neutral-500 font-medium uppercase tracking-wider">Your reward</p>
-                            <p class="text-sm font-bold text-neutral-900">Finisher Medal</p>
+                    <div data-hp="success" hidden class="space-y-2">
+                        <a href="{{ $nextUrl }}" data-hp="next-step" class="btn btn-primary h-11 w-full">{{ $nextLabel }}</a>
+                        <div class="flex gap-2">
+                            <button type="button" data-hp="next" class="btn btn-outline h-11 flex-1">Next puzzle</button>
+                            <button type="button" data-hp="again" class="btn btn-ghost h-11 flex-1 border border-neutral-200">Try again</button>
                         </div>
-                    </div>
-
-                    {{-- Floating puzzle count badge (neutral-900 bg with chartreuse text) --}}
-                    <div class="absolute -top-4 -right-6 bg-neutral-900 text-brand rounded-2xl shadow-warm-lg px-4 py-2.5 text-center ring-1 ring-white/10 hover:scale-110 transition-transform duration-300 cursor-default">
-                        <p class="text-2xl font-black leading-none">♟</p>
-                        <p class="text-xs font-bold mt-0.5">Tactics</p>
                     </div>
                 </div>
             </div>
+
+            <p class="mt-2 text-xs text-neutral-500">
+                Puzzles from <a href="https://lichess.org" target="_blank" rel="noopener" class="inline-flex min-h-6 items-center underline underline-offset-2">Lichess</a>.
+                Chess pieces: Cburnett and Rfc1394,
+                <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener noreferrer" class="inline-flex min-h-6 items-center underline underline-offset-2">CC BY-SA 3.0</a>, modified.
+                <a href="{{ asset('third-party-notices.txt') }}" target="_blank" rel="noopener" class="inline-flex min-h-6 items-center underline underline-offset-2">Third-party notices</a>
+            </p>
+        </div>
+
+        <div class="hero-in [--enter-delay:200ms] flex flex-wrap gap-3 lg:col-start-1 lg:row-start-3">
+            @if ($hasChallenges)
+                <a href="{{ url('/challenges') }}" id="btn-hero-browse" class="btn btn-primary flex-1 sm:flex-none">Browse challenges</a>
+            @endif
+            <a href="#how-it-works" id="btn-hero-how" class="btn btn-outline flex-1 sm:flex-none">How it works</a>
         </div>
     </div>
 </section>

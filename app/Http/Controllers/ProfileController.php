@@ -53,6 +53,7 @@ class ProfileController extends Controller
 
         Auth::logout();
 
+        $user->deletedBy = $user->id;
         $user->delete();
 
         $request->session()->invalidate();

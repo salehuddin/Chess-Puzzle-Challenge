@@ -46,6 +46,8 @@
         </x-primary-button>
     </form>
 
+    <x-legal.links class="mt-4" :pages="['terms', 'privacy']" lead="By creating an account you accept our" />
+
     <p class="mt-6 text-center text-sm text-neutral-600">
         {{ __('Already have an account?') }}
         <a class="inline-block py-1 font-medium text-neutral-900 underline" href="{{ route('login', array_filter(['redirect_to' => $redirectTo ?? null])) }}">{{ __('Log in') }}</a>

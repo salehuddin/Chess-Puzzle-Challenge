@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Services\Settings;
 use App\Support\NavigationMode;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
@@ -214,6 +215,17 @@ class Challenge extends Model
     }
 
     /**
+     * While payments are closed only free challenges can be played, so lists
+     * show them first. With payments open the order is left alone.
+     */
+    public function scopeFreeFirstWhilePaymentsClosed(Builder $query): Builder
+    {
+        return $query->when(! Settings::paymentsOpen(), fn (Builder $query) => $query
+            ->orderByRaw('case when price_myr = 0 and price_usd = 0 then 0 else 1 end')
+            ->orderBy($query->qualifyColumn('id')));
+    }
+
+    /**
      * Scope to only active challenges.
      */
     public function scopeActive(Builder $query): Builder
@@ -242,6 +254,15 @@ class Challenge extends Model
     }
 
     /**
+     * Costs money, and nobody can pay yet. This says nothing about who is
+     * looking: staff and existing enrollments are handled by the caller.
+     */
+    public function isComingSoon(): bool
+    {
+        return ! $this->isFree() && ! Settings::paymentsOpen();
+    }
+
+    /**
      * Public means published and switched on. Only public challenges are listed
      * or open for enrollment; scopeAvailable() is the same rule as a query.
      */
@@ -261,6 +282,22 @@ class Challenge extends Model
             ! $this->is_active => 'Switched off',
             default => null,
         };
+    }
+
+    /**
+     * A free challenge this viewer has not started, to offer in place of one
+     * that is coming soon. Both price columns are NOT NULL, so 0 and 0 is isFree().
+     */
+    public static function firstFreeAvailable(?User $user = null): ?self
+    {
+        return self::available()->has('puzzles')
+            ->when($user, fn (Builder $query) => $query->whereDoesntHave(
+                'enrollments', fn (Builder $enrollments) => $enrollments->where('user_id', $user->id),
+            ))
+            ->where('price_myr', 0)
+            ->where('price_usd', 0)
+            ->orderBy('id')
+            ->first();
     }
 
     /**

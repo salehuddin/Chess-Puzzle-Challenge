@@ -45,6 +45,8 @@
                 </ul>
             </x-ui.card>
 
+            <x-legal.links :pages="['terms', 'refund']" lead="Before you buy, read our" />
+
             @if($sandbox)
                 <x-ui.card>
                     <div class="flex flex-wrap items-center gap-3">

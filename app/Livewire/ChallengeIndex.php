@@ -14,7 +14,7 @@ class ChallengeIndex extends Component
 
     public function render()
     {
-        $challengesQuery = Challenge::available()->withCount('puzzles');
+        $challengesQuery = Challenge::available()->freeFirstWhilePaymentsClosed()->withCount('puzzles');
 
         if ($this->filter !== 'all') {
             $challengesQuery->where('name', 'like', "%{$this->filter}%");
@@ -27,7 +27,15 @@ class ChallengeIndex extends Component
             $challenges->pluck('id')->merge($bundles->flatMap->challenges->pluck('id'))->unique()
         );
 
+        // Staff keep the enroll buttons, to test.
+        $isStaff = auth()->user()?->isStaff() ?? false;
+        $anyComingSoon = ! $isStaff
+            && ($challenges->contains->isComingSoon() || $bundles->contains->isComingSoon());
+
         return view('livewire.challenge-index', [
+            'isStaff' => $isStaff,
+            'anyComingSoon' => $anyComingSoon,
+            'freeChallenge' => $anyComingSoon ? Challenge::firstFreeAvailable(auth()->user()) : null,
             'challenges' => $challenges,
             'bundles' => $bundles,
             'enrollmentStatuses' => $enrollmentStatuses,

@@ -16,6 +16,7 @@
         posterImageUrl    (string|null) — step 1 visual (falls back to nothing).
         enrollHref      (string)        — anchor on the last step CTA (default "#enroll").
         awardsMedal     (bool)          — true = four steps ending with the medal; false = three steps ending with the sticker.
+        comingSoon      (bool)          — replaces the last step's link with a "Coming soon" badge.
 
     Renders nothing dangerous if optional media is missing — the cards degrade
     gracefully to icon-only visuals.
@@ -32,6 +33,7 @@
     'enrollHref' => '#enroll',
     'awardsMedal' => true,
     'ctaLabel' => 'Enroll now',
+    'comingSoon' => false,
 ])
 
 @php
@@ -156,7 +158,9 @@
                 @endforeach
             </ul>
 
-            @if($isLast)
+            @if($isLast && $comingSoon)
+                <x-ui.badge class="mt-6 self-start">Coming soon</x-ui.badge>
+            @elseif($isLast)
                 <a href="{{ $enrollHref }}" class="btn btn-primary mt-6 w-fit gap-2 self-start">
                     {{ $ctaLabel }}
                     <span aria-hidden="true" class="transition-transform group-hover:translate-x-0.5">→</span>

@@ -48,6 +48,13 @@
 
         <div class="flex flex-col items-center justify-between gap-4 border-t border-white/10 pt-8 text-sm text-white/70 sm:flex-row">
             <p>© {{ date('Y') }} Chess Puzzle Challenge. All rights reserved.</p>
+            @if(($legalPages = \App\Support\Legal::publicPages()) !== [])
+                <ul class="flex flex-wrap justify-center gap-x-4">
+                    @foreach($legalPages as $page => $title)
+                        <li><a href="{{ route('legal.'.$page) }}" class="{{ $link }}">{{ $title }}</a></li>
+                    @endforeach
+                </ul>
+            @endif
             <p>Powering physical trophies for digital victories.</p>
         </div>
     </div>

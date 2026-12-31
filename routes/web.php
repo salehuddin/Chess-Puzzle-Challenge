@@ -5,6 +5,7 @@ use App\Http\Controllers\BundleEnrollmentController;
 use App\Http\Controllers\ChallengeEnrollmentController;
 use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\DocController;
+use App\Http\Controllers\LegalController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\PublicProfileController;
 use App\Livewire\ChallengeIndex;
@@ -19,10 +20,11 @@ use App\Models\Bundle;
 use App\Models\Challenge;
 use App\Models\Enrollment;
 use App\Models\Review;
+use App\Support\Legal;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
-    $challenges = Challenge::available()->withCount('puzzles')->take(6)->get();
+    $challenges = Challenge::available()->freeFirstWhilePaymentsClosed()->withCount('puzzles')->take(6)->get();
     $bundles = Bundle::available()->with('challenges')->take(3)->get();
 
     $reviews = Review::submitted()->public()
@@ -32,7 +34,10 @@ Route::get('/', function () {
         ->orderByDesc('is_featured')->latest('submitted_at')
         ->take(6)->get();
 
-    return view('landing.welcome-v2', compact('challenges', 'bundles', 'reviews'));
+    // The puzzle's next step. Looked up apart from the six cards, which may not include it.
+    $freeChallenge = Challenge::firstFreeAvailable(auth()->user());
+
+    return view('landing.welcome-v2', compact('challenges', 'bundles', 'reviews', 'freeChallenge'));
 })->name('home');
 
 Route::redirect('/new', '/', 301)->name('landing.new');
@@ -41,6 +46,10 @@ Route::get('/challenges', ChallengeIndex::class)->name('challenges.index');
 Route::get('/challenges/{challenge:slug}', ChallengeShow::class)->name('challenges.show');
 Route::get('/challenges/{challenge:slug}/enroll', ChallengeEnrollmentController::class)->name('challenges.enroll');
 Route::get('/bundles/{bundle:slug}/enroll', BundleEnrollmentController::class)->name('bundles.enroll');
+
+foreach (array_keys(Legal::PAGES) as $page) {
+    Route::get("/{$page}", [LegalController::class, 'show'])->defaults('page', $page)->name("legal.{$page}");
+}
 
 Route::middleware(['auth', 'staff'])->group(function () {
     Route::get('/docs', [DocController::class, 'index'])->name('docs.index');

@@ -66,7 +66,13 @@ class ChallengeShow extends Component
 
     public function render()
     {
-        return view('livewire.challenge-show')->layout('layouts.marketing');
+        // Staff keep the enroll buttons, to test.
+        $comingSoon = $this->challenge->isComingSoon() && ! auth()->user()?->isStaff();
+
+        return view('livewire.challenge-show', [
+            'comingSoon' => $comingSoon,
+            'freeChallenge' => $comingSoon && $this->userEnrollment === null ? Challenge::firstFreeAvailable(auth()->user()) : null,
+        ])->layout('layouts.marketing');
     }
 
     private function hydrateDisplayData(): void

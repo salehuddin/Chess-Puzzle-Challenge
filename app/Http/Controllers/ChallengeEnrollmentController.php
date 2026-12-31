@@ -25,6 +25,11 @@ class ChallengeEnrollmentController extends Controller
                 return $this->refuseEmpty();
             }
 
+            // Nobody signs up for something they cannot buy.
+            if ($challenge->isComingSoon()) {
+                return $this->refuseComingSoon($challenge);
+            }
+
             return redirect()->route('register', [
                 'redirect_to' => route('challenges.enroll', $challenge, absolute: false),
             ]);
@@ -59,6 +64,11 @@ class ChallengeEnrollmentController extends Controller
         }
 
         abort_unless($mayEnroll, 404);
+
+        // No new order while nobody can pay. Staff still enroll, to test.
+        if (! $user->isStaff() && $challenge->isComingSoon()) {
+            return $this->refuseComingSoon($challenge);
+        }
 
         $orderStatus = $user->isAdmin() ? 'paid' : 'pending';
 
@@ -158,6 +168,12 @@ class ChallengeEnrollmentController extends Controller
     {
         return redirect()->route('challenges.index')
             ->with('status', "Sorry, that challenge has no puzzles yet, so you can't enroll. Please check back soon.");
+    }
+
+    private function refuseComingSoon(Challenge $challenge): RedirectResponse
+    {
+        return redirect()->route('challenges.show', $challenge)
+            ->with('status', "This challenge isn't open yet.");
     }
 
     private function redirectToEnrollment(Enrollment $enrollment): RedirectResponse

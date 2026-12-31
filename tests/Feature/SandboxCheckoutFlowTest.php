@@ -90,21 +90,16 @@ class SandboxCheckoutFlowTest extends TestCase
 
     public function test_sandbox_payment_is_disabled_when_setting_is_off(): void
     {
-        Settings::set('payments', ['sandbox_mode' => false]);
-
         $user = User::factory()->create();
         $challenge = Challenge::factory()->hasAttached(Puzzle::factory(), ['sequence' => 1], 'puzzles')->create([
             'price_usd' => 10,
             'is_active' => true,
         ]);
 
-        $response = $this->actingAs($user)
-            ->get("/challenges/{$challenge->slug}/enroll");
+        $this->actingAs($user)->get("/challenges/{$challenge->slug}/enroll");
+        $order = Order::sole();
 
-        $response->assertRedirectToRoute('dashboard');
-        $this->assertSame('pending', Order::first()->status);
-
-        $order = Order::first();
+        Settings::set('payments', ['sandbox_mode' => false]);
 
         $this->actingAs($user)
             ->get('/checkout/'.$order->id)
@@ -122,6 +117,10 @@ class SandboxCheckoutFlowTest extends TestCase
         ]);
         $originalEnv = $this->app['env'];
 
+        // An unpaid order left from before the site went to production.
+        $this->actingAs($user)->get("/challenges/{$challenge->slug}/enroll");
+        $order = Order::sole();
+
         try {
             $this->app['env'] = 'production';
             // CSRF is only skipped automatically in the testing environment.
@@ -131,13 +130,11 @@ class SandboxCheckoutFlowTest extends TestCase
 
             $this->actingAs($user)
                 ->get("/challenges/{$challenge->slug}/enroll")
-                ->assertRedirectToRoute('dashboard')
-                ->assertSessionHas('status', 'Your order has been saved, but online payment is not open yet.');
-
-            $dashboard = $this->get('/dashboard')->assertOk()->getContent();
-            $this->assertSame(1, substr_count($dashboard, 'online payment is not open yet'));
-
-            $order = Order::firstOrFail();
+                ->assertRedirectToRoute('challenges.show', $challenge)
+                ->assertSessionHas('status', "This challenge isn't open yet.");
+            $this->assertDatabaseCount('orders', 1);
+            // The redirect target uses up the flashed message.
+            $this->get(route('challenges.show', $challenge))->assertOk();
 
             $html = $this->actingAs($user)
                 ->get("/checkout/{$order->id}")

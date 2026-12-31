@@ -5,8 +5,10 @@ namespace Tests\Feature;
 use App\Models\Bundle;
 use App\Models\Challenge;
 use App\Models\Enrollment;
+use App\Models\Puzzle;
 use App\Models\Review;
 use App\Models\User;
+use App\Services\Settings;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -30,6 +32,131 @@ class LandingPageTest extends TestCase
         }
 
         $response->assertSee('Shipped within Malaysia');
+    }
+
+    public function test_home_page_offers_three_puzzles_to_try_without_an_account(): void
+    {
+        $html = $this->get('/')->assertOk()->getContent();
+
+        $this->assertStringContainsString('data-home-puzzle', $html);
+        $this->assertStringContainsString('Turn on JavaScript to try this puzzle.', $html);
+        $this->assertStringContainsString('Cburnett', $html);
+        foreach (config('home_puzzles.puzzles') as $puzzle) {
+            $this->assertStringContainsString($puzzle['id'], $html);
+        }
+    }
+
+    public function test_without_challenges_nothing_sends_people_to_an_empty_list(): void
+    {
+        Challenge::factory()->create(['is_active' => false]);
+
+        $html = $this->get('/')->assertOk()->assertSee('First challenge coming soon')->getContent();
+
+        $main = substr($html, strpos($html, '<main'), strpos($html, '</main>') - strpos($html, '<main'));
+        $this->assertStringNotContainsString('/challenges', $main);
+        $this->assertStringNotContainsString('/register', $main);
+        $this->assertStringContainsString('See how it works', $main);
+    }
+
+    public function test_the_step_after_a_solve_matches_what_is_available(): void
+    {
+        $paid = Challenge::factory()->create(['is_active' => true, 'price_myr' => 50, 'price_usd' => 10]);
+
+        $this->assertSame([url('/challenges'), 'Browse challenges'], $this->nextStep());
+
+        $free = Challenge::factory()->create(['is_active' => true, 'price_myr' => 0, 'price_usd' => 0]);
+
+        // Nothing to play in it yet.
+        $this->assertSame([url('/challenges'), 'Browse challenges'], $this->nextStep());
+
+        $free->puzzles()->attach(Puzzle::factory()->create(), ['sequence' => 1]);
+
+        $this->assertSame([url('/challenges/'.$free->slug), 'Start a free challenge'], $this->nextStep());
+
+        // A player who has started it is not sent to it again.
+        $player = User::factory()->create();
+        Enrollment::create(['user_id' => $player->id, 'challenge_id' => $free->id, 'status' => 'active']);
+        $this->actingAs($player);
+
+        $this->assertSame([url('/challenges'), 'Browse challenges'], $this->nextStep());
+    }
+
+    public function test_free_challenges_lead_the_cards_only_while_payments_are_closed(): void
+    {
+        Challenge::factory()->count(6)->create(['is_active' => true, 'price_myr' => 50, 'price_usd' => 10]);
+        $free = Challenge::factory()->create(['name' => 'Seventh Free', 'is_active' => true, 'price_myr' => 0, 'price_usd' => 0]);
+
+        Settings::set('payments', ['sandbox_mode' => false]);
+        $html = $this->get('/')->assertOk()->getContent();
+        preg_match_all('/id="btn-challenge-(\d+)"/', $html, $cards);
+        $this->assertCount(6, $cards[1]);
+        $this->assertSame((string) $free->id, $cards[1][0]);
+        // Its fallback art is a sticker, not a medal.
+        preg_match('/<div class="reveal group relative.*?id="btn-challenge-'.$free->id.'"/s', $html, $card);
+        $this->assertStringNotContainsString('🏅', $card[0]);
+
+        Settings::set('payments', ['sandbox_mode' => true]);
+        $this->get('/')->assertOk()->assertDontSee('Seventh Free');
+    }
+
+    public function test_paid_cards_and_copy_follow_whether_payments_are_open(): void
+    {
+        Settings::set('payments', ['sandbox_mode' => false]);
+        $this->makeBundle(price: 150, challengePrices: [100, 89.50]);
+
+        $this->get('/')
+            ->assertOk()
+            ->assertSee('Coming soon')
+            ->assertSee('RM 150.00')
+            ->assertSee('Paid challenges aren&#039;t open yet', false)
+            ->assertDontSee('Buy bundle')
+            ->assertDontSee('ONE-TIME');
+
+        Settings::set('payments', ['sandbox_mode' => true]);
+
+        $this->get('/')
+            ->assertOk()
+            ->assertSee('Buy bundle')
+            ->assertSee('ONE-TIME')
+            ->assertDontSee('Coming soon')
+            ->assertDontSee('open yet');
+    }
+
+    public function test_guests_are_asked_to_sign_up_only_when_something_can_be_joined(): void
+    {
+        Settings::set('payments', ['sandbox_mode' => false]);
+        Challenge::factory()->create(['is_active' => true, 'price_myr' => 50, 'price_usd' => 10]);
+
+        $this->get('/')
+            ->assertOk()
+            ->assertDontSee('id="btn-cta-register"', false)
+            ->assertSee('id="btn-cta-puzzle"', false)
+            ->assertSee('id="btn-cta-browse"', false);
+
+        Settings::set('payments', ['sandbox_mode' => true]);
+        $this->get('/')->assertSee('id="btn-cta-register"', false)->assertDontSee('id="btn-cta-puzzle"', false);
+
+        Settings::set('payments', ['sandbox_mode' => false]);
+        Challenge::factory()->create(['is_active' => true, 'price_myr' => 0, 'price_usd' => 0])
+            ->puzzles()->attach(Puzzle::factory()->create(), ['sequence' => 1]);
+        $this->get('/')->assertSee('id="btn-cta-register"', false)->assertDontSee('id="btn-cta-puzzle"', false);
+    }
+
+    public function test_the_challenge_list_puts_free_challenges_first_only_while_payments_are_closed(): void
+    {
+        $paid = Challenge::factory()->create(['name' => 'Alpha Paid', 'is_active' => true, 'price_myr' => 50, 'price_usd' => 10]);
+        $free = Challenge::factory()->create(['name' => 'Omega Free', 'is_active' => true, 'price_myr' => 0, 'price_usd' => 0]);
+
+        Settings::set('payments', ['sandbox_mode' => false]);
+        $this->get('/challenges')->assertOk()->assertSeeInOrder([$free->name, $paid->name]);
+
+        Settings::set('payments', ['sandbox_mode' => true]);
+        $this->get('/challenges')->assertOk()->assertSeeInOrder([$paid->name, $free->name]);
+    }
+
+    public function test_home_faq_has_six_questions(): void
+    {
+        $this->assertSame(6, substr_count($this->get('/')->getContent(), ':aria-expanded="open === '));
     }
 
     public function test_home_cards_label_free_and_paid_rewards_correctly(): void
@@ -65,6 +192,8 @@ class LandingPageTest extends TestCase
 
     public function test_home_faq_matches_the_play_screen_rules(): void
     {
+        Challenge::factory()->create();
+
         $this->get('/')
             ->assertOk()
             ->assertSee('Any checkmate counts as the solution')
@@ -81,8 +210,6 @@ class LandingPageTest extends TestCase
 
         $this->get('/')->assertOk()->assertSee('Save RM 39.50');
         $this->get('/challenges')->assertOk()->assertSee('Save RM 39.50');
-
-        $this->get('/')->assertSee('save up to RM 39.50');
     }
 
     public function test_bundles_that_are_not_cheaper_claim_no_saving(): void
@@ -93,7 +220,6 @@ class LandingPageTest extends TestCase
             $this->get($page)
                 ->assertOk()
                 ->assertSee('Test Bundle')
-                ->assertDontSee('save up to')
                 ->assertDontSee('Save More');
         }
 
@@ -137,6 +263,16 @@ class LandingPageTest extends TestCase
             ->assertOk()
             ->assertSee('— Aminah')
             ->assertDontSee('Zainalabidin');
+    }
+
+    /**
+     * @return array{string, string}
+     */
+    private function nextStep(): array
+    {
+        preg_match('/<a href="([^"]*)" data-hp="next-step"[^>]*>([^<]*)</', $this->get('/')->getContent(), $link);
+
+        return [$link[1] ?? '', $link[2] ?? ''];
     }
 
     /**

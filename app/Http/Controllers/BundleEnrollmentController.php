@@ -27,6 +27,13 @@ class BundleEnrollmentController extends Controller
                 ->with('status', "Sorry, that bundle has a challenge with no puzzles yet, so you can't buy it. Please check back soon.");
         }
 
+        // No sign-up and no order while nobody can pay. Staff still enroll, to test.
+        if (! $user?->isStaff() && $bundle->isComingSoon()) {
+            // No #bundles anchor: it would scroll past the message.
+            return redirect()->route('challenges.index')
+                ->with('status', "This challenge isn't open yet.");
+        }
+
         if (! $user) {
             return redirect()->route('register', [
                 'redirect_to' => route('bundles.enroll', $bundle, absolute: false),

@@ -319,6 +319,8 @@
                                 ></textarea>
                             </div>
 
+                            <p class="mb-3 text-xs text-neutral-600">If your review is made public, it may be shown with your first name.</p>
+
                             <button type="button" wire:click="submitReview" wire:loading.attr="disabled" class="btn btn-outline gap-2">
                                 <svg wire:loading.remove wire:target="submitReview" class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
                                 <svg wire:loading wire:target="submitReview" class="h-5 w-5 animate-spin" fill="none" viewBox="0 0 24 24" aria-hidden="true"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/></svg>

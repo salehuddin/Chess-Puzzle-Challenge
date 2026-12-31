@@ -74,7 +74,13 @@
                 @if($cardCount === 0)
                     <x-ui.empty-state title="No challenges yet" icon="♟">
                         Pick a challenge, solve its puzzles, and earn a digital sticker. Paid challenges also come with a physical medal.
+                        @if($comingSoon)
+                            <span class="mt-3 flex flex-wrap items-center justify-center gap-2">Paid challenges aren't open yet. <x-ui.badge>Coming soon</x-ui.badge></span>
+                        @endif
                         <x-slot name="actions">
+                            @if($comingSoon)
+                                <x-challenge.try-link :free="$freeChallenge" class="btn-outline" />
+                            @endif
                             <a href="{{ route('challenges.index') }}" class="btn btn-primary">Browse challenges</a>
                         </x-slot>
                     </x-ui.empty-state>

@@ -3,6 +3,7 @@
 namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
+use App\Services\AccountEraser;
 use Database\Factories\UserFactory;
 use Filament\Models\Contracts\FilamentUser;
 use Filament\Panel;
@@ -13,6 +14,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Facades\DB;
 use Spatie\Activitylog\Models\Activity;
 use Spatie\Activitylog\Models\Concerns\LogsActivity;
 use Spatie\Activitylog\Support\LogOptions;
@@ -24,6 +26,30 @@ class User extends Authenticatable implements FilamentUser
 {
     /** @use HasFactory<UserFactory> */
     use HasFactory, HasRoles, LogsActivity, Notifiable;
+
+    /**
+     * Who is deleting this account, when nobody is signed in any more.
+     */
+    public ?int $deletedBy = null;
+
+    /**
+     * Runs after the trait listeners, so the activity logger has already
+     * written its copy of the deleted account.
+     */
+    protected static function booted(): void
+    {
+        static::deleted(fn (User $user) => app(AccountEraser::class)->erase($user));
+    }
+
+    /**
+     * The account and what it leaves behind go together, or not at all. Every
+     * delete goes through here, including Filament's one-by-one bulk delete;
+     * a query-builder delete would not.
+     */
+    public function delete(): ?bool
+    {
+        return DB::transaction(fn () => parent::delete());
+    }
 
     /**
      * Get the attributes that should be cast.

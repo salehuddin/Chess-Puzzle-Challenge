@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Services\Settings;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -54,6 +55,16 @@ class Bundle extends Model
         return $this->belongsToMany(Challenge::class)
             ->withPivot('sort_order')
             ->orderByPivot('sort_order');
+    }
+
+    /**
+     * Cannot be bought because payments are not open. A bundle has no free
+     * unlock (a 0 price still makes an order to be paid), so unlike a challenge
+     * its price does not matter.
+     */
+    public function isComingSoon(): bool
+    {
+        return ! Settings::paymentsOpen();
     }
 
     /**

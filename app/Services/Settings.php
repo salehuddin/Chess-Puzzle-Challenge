@@ -31,7 +31,8 @@ class Settings
      */
     public static function all(): array
     {
-        return Cache::rememberForever(self::CACHE_KEY, function (): array {
+        // memo(): paid cards ask paymentsOpen() in a loop; read the store once per request.
+        return Cache::memo()->rememberForever(self::CACHE_KEY, function (): array {
             $settings = [];
 
             Setting::all()->each(function (Setting $setting) use (&$settings): void {
@@ -126,6 +127,15 @@ class Settings
         return (bool) (self::payments()['sandbox_mode'] ?? false);
     }
 
+    /**
+     * Whether a player can pay right now. The sandbox is the only payment
+     * provider so far; the payments phase will extend this.
+     */
+    public static function paymentsOpen(): bool
+    {
+        return self::isPaymentSandbox();
+    }
+
     public static function seo(): array
     {
         return self::get('seo', []);
@@ -172,7 +182,7 @@ class Settings
      */
     public static function flush(): void
     {
-        Cache::forget(self::CACHE_KEY);
+        Cache::memo()->forget(self::CACHE_KEY);
     }
 
     /**

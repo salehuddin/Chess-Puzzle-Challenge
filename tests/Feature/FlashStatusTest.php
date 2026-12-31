@@ -6,6 +6,7 @@ use App\Models\Challenge;
 use App\Models\Puzzle;
 use App\Models\User;
 use App\Services\Settings;
+use Database\Seeders\RolesSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -17,7 +18,9 @@ class FlashStatusTest extends TestCase
     {
         Settings::set('payments', ['sandbox_mode' => false]);
 
+        $this->seed(RolesSeeder::class);
         $user = User::factory()->create();
+        $user->assignRole('editor');
         $challenge = Challenge::factory()->hasAttached(Puzzle::factory(), ['sequence' => 1], 'puzzles')->create(['is_active' => true]);
 
         $this->actingAs($user)

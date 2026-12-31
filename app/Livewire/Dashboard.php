@@ -2,6 +2,7 @@
 
 namespace App\Livewire;
 
+use App\Models\Challenge;
 use App\Models\Enrollment;
 use App\Models\Order;
 use App\Models\PuzzleProgress;
@@ -120,7 +121,12 @@ class Dashboard extends Component
 
         $cards = $this->buildCards();
 
+        $comingSoon = $cards->isEmpty() && ! Settings::paymentsOpen() && ! auth()->user()->isStaff();
+
         return view('livewire.dashboard', [
+            // Only the empty dashboard talks about buying.
+            'comingSoon' => $comingSoon,
+            'freeChallenge' => $comingSoon ? Challenge::firstFreeAvailable(auth()->user()) : null,
             'cardCount' => $cards->count(),
             // The sandbox is the only payment provider so far.
             'canPay' => Settings::isPaymentSandbox(),

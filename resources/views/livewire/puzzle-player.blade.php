@@ -379,6 +379,7 @@
                             ></textarea>
                         </div>
 
+                        <p class="mb-3 text-center text-xs text-neutral-600">If your review is made public, it may be shown with your first name.</p>
                         <button
                             type="button"
                             @click="submitReview()"

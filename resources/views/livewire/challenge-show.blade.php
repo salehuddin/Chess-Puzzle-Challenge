@@ -43,6 +43,19 @@
         ['question' => 'What happens if I get stuck on a puzzle?', 'answer' => 'Use the free hint button if you need a nudge. Any checkmate counts as the solution. After a few wrong tries you can show the solution — it still counts as solved.'],
     ];
 
+    // Nobody can buy it yet, and this viewer has not started.
+    $closed = $comingSoon && $userEnrollment === null;
+
+    if ($closed) {
+        $placeholderFaqs[0]['answer'] = "This challenge isn't open yet. Once it is and you enroll, open the first puzzle from your dashboard.";
+    }
+
+    $faqList = $faqItems !== [] ? $faqItems : $placeholderFaqs;
+
+    if ($closed) {
+        array_unshift($faqList, ['question' => 'Can I join this challenge now?', 'answer' => "Not yet. This challenge isn't open, so you can't enroll or pay for it."]);
+    }
+
     $enrollUrl    = route('challenges.enroll', ['challenge' => $challenge], absolute: false);
     $registerUrl  = route('register', ['redirect_to' => $enrollUrl]);
     $loginUrl     = route('login', ['redirect_to' => $enrollUrl]);
@@ -116,6 +129,15 @@
             ? 'Enroll in this challenge to start solving.'
             : 'Free to play. No payment needed.',
     };
+
+    if ($closed) {
+        $stickyCtaLabel = $freeChallenge ? 'Try a free challenge' : 'Try a puzzle';
+        $stickyCtaHref = $freeChallenge ? route('challenges.show', $freeChallenge) : url('/');
+        $stickySecondaryLabel = 'Browse Challenges';
+        $stickySecondaryHref = $challengesUrl;
+        $stickyTitle = 'Not open yet';
+        $stickySubtitle = "This challenge isn't open yet.";
+    }
 @endphp
 
 <div>
@@ -134,7 +156,11 @@
         :orderLabel="$orderLabel"
         :mediaImages="$heroMedia"
         :awardsMedal="$awardsMedal"
-    />
+    >
+        @if($closed)
+            <x-ui.badge tone="brand">Coming soon</x-ui.badge>
+        @endif
+    </x-challenge.hero>
 
     {{-- 2. Stats trio (white) --------------------------------------------- --}}
     <x-challenge.section eyebrow="At a glance" :bg="'white'">
@@ -231,6 +257,7 @@
             :enrollHref="$awardsMedal ? '#enroll' : $stickyCtaHref"
             :awardsMedal="$awardsMedal"
             :ctaLabel="$awardsMedal ? 'Enroll now' : $stickyCtaLabel"
+            :comingSoon="$closed"
         />
     </x-challenge.section>
 
@@ -238,7 +265,7 @@
     <x-challenge.section
         id="enroll"
         eyebrow="Enroll"
-        :heading="$userEnrollment ? 'Your enrollment' : 'Join this challenge'"
+        :heading="$userEnrollment ? 'Your enrollment' : ($closed ? 'Not open yet' : 'Join this challenge')"
         :sub="$awardsMedal ? 'One-time payment. We ship the medal when you finish.' : 'Free to play. No payment needed. Solve every puzzle and earn your digital sticker.'"
         :bg="'brand'"
     >
@@ -257,6 +284,8 @@
             :priceMyr="$challenge->price_myr"
             :priceUsd="$challenge->price_usd"
             :awardsMedal="$medalDue"
+            :comingSoon="$closed"
+            :freeChallenge="$freeChallenge"
             variant="brand"
         />
     </x-challenge.section>
@@ -269,7 +298,7 @@
             heading="Frequently asked questions"
             :bg="'mist'"
         >
-            <x-challenge.faq-accordion :items="$faqItems !== [] ? $faqItems : $placeholderFaqs" />
+            <x-challenge.faq-accordion :items="$faqList" />
         </x-challenge.section>
     @endif
 
@@ -308,5 +337,9 @@
         :showAfter="500"
         :priceMyr="$status === null ? $challenge->price_myr : null"
         :priceUsd="$status === null ? $challenge->price_usd : null"
-    />
+    >
+        @if($closed)
+            <x-ui.badge>Coming soon</x-ui.badge>
+        @endif
+    </x-challenge.sticky-cta>
 </div>
