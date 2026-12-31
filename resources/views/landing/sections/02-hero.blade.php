@@ -52,6 +52,12 @@
                 <div data-hp="board" class="relative aspect-square w-full"></div>
             </div>
 
+            {{-- Shown by theme-picker.js when no piece set could be loaded. --}}
+            <div data-board-theme-error hidden role="alert" class="mt-2 rounded-xl bg-white p-3 text-sm text-neutral-700 ring-1 ring-neutral-900/10">
+                <p>The chess pieces couldn't load. Check your connection, then try again.</p>
+                <button type="button" data-board-theme-retry class="btn btn-primary mt-2 h-11">Try again</button>
+            </div>
+
             <p data-hp="pieces" class="sr-only"></p>
 
             <div data-hp="area" class="min-h-38">
@@ -84,10 +90,13 @@
                 </div>
             </div>
 
-            <p class="mt-2 text-xs text-neutral-500">
+            <x-board-theme-picker class="mt-3" />
+
+            {{-- theme-picker.js rewrites the name and licence to match the piece set on screen. --}}
+            <p class="mt-2 text-xs text-neutral-500" data-board-theme-credit wire:ignore>
                 Puzzles from <a href="https://lichess.org" target="_blank" rel="noopener" class="inline-flex min-h-6 items-center underline underline-offset-2">Lichess</a>.
-                Chess pieces: Cburnett and Rfc1394,
-                <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener noreferrer" class="inline-flex min-h-6 items-center underline underline-offset-2">CC BY-SA 3.0</a>, modified.
+                Chess pieces: <span data-credit-name>Cburnett and Rfc1394</span>,
+                <a data-credit-license href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener noreferrer" class="inline-flex min-h-6 items-center underline underline-offset-2">CC BY-SA 3.0</a>, modified.
                 <a href="{{ asset('third-party-notices.txt') }}" target="_blank" rel="noopener" class="inline-flex min-h-6 items-center underline underline-offset-2">Third-party notices</a>
             </p>
         </div>

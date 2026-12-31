@@ -1,4 +1,5 @@
 import './bootstrap';
+import './theme-picker';
 import { startReveals } from './reveal';
 
 startReveals();

@@ -64,11 +64,11 @@
                 </div>
 
                 <div x-show="!dataError">
-                    <h2 x-show="!solved" x-ref="heading" tabindex="-1" class="flex items-center gap-2 text-lg font-bold text-neutral-900 sm:text-xl">
+                    <h2 x-show="!solved" x-ref="heading" tabindex="-1" data-theme-focus class="flex items-center gap-2 text-lg font-bold text-neutral-900 sm:text-xl">
                         <span class="h-4 w-4 shrink-0 rounded-full ring-1 ring-neutral-900" :class="playerColor === 'w' ? 'bg-white' : 'bg-neutral-900'" aria-hidden="true"></span>
                         <span x-text="`Find the best move for ${playerColor === 'w' ? 'White' : 'Black'}`">Find the best move</span>
                     </h2>
-                    <h2 x-show="solved" x-cloak class="flex items-center gap-2 text-lg font-bold text-neutral-900 sm:text-xl">
+                    <h2 x-show="solved" x-cloak tabindex="-1" data-theme-focus class="flex items-center gap-2 text-lg font-bold text-neutral-900 sm:text-xl">
                         <span class="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-brand" aria-hidden="true">
                             <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/></svg>
                         </span>
@@ -110,6 +110,12 @@
             <div x-show="!dataError" class="mx-auto w-full max-w-[max(16rem,calc(100dvh-17rem))] lg:col-start-1 lg:row-span-3 lg:row-start-1 lg:w-[max(18rem,min(calc(100dvh-9.5rem),calc(100vw-28rem-4rem),46rem))] lg:max-w-none">
                 <div class="aspect-square overflow-hidden rounded-lg shadow-warm-lg" :class="shake && 'board-shake'">
                     <div x-ref="board" wire:ignore class="aspect-square w-full"></div>
+                </div>
+
+                {{-- Shown by theme-picker.js when no piece set could be loaded. --}}
+                <div data-board-theme-error hidden wire:ignore role="alert" class="mt-2 rounded-xl bg-white p-3 text-sm text-neutral-700 ring-1 ring-neutral-900/10">
+                    <p>The chess pieces couldn't load. Check your connection, then try again.</p>
+                    <button type="button" data-board-theme-retry class="btn btn-primary mt-2 h-11">Try again</button>
                 </div>
             </div>
 
@@ -158,6 +164,9 @@
                         <button type="button" x-show="!stayed" @click="stay()" class="btn btn-outline h-11 flex-1">Stay here</button>
                     </div>
                 </div>
+
+                {{-- Collapsed by default, so the board keeps its size on small screens. --}}
+                <x-board-theme-picker class="pt-1" />
             </div>
 
             {{-- All puzzles, history and credits --}}
@@ -226,9 +235,11 @@
                     </div>
                 </div>
 
-                <p class="text-xs text-neutral-500">
-                    Chess pieces: Cburnett and Rfc1394,
-                    <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener noreferrer" class="inline-flex min-h-6 items-center underline underline-offset-2">CC BY-SA 3.0</a>, modified.
+                {{-- theme-picker.js rewrites the name and licence to match the piece set on screen.
+                     wire:ignore: Livewire's morph would otherwise restore the server text after a solve. --}}
+                <p class="text-xs text-neutral-500" data-board-theme-credit wire:ignore>
+                    Chess pieces: <span data-credit-name>Cburnett and Rfc1394</span>,
+                    <a data-credit-license href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener noreferrer" class="inline-flex min-h-6 items-center underline underline-offset-2">CC BY-SA 3.0</a>, modified.
                     <a href="{{ asset('third-party-notices.txt') }}" target="_blank" rel="noopener" class="inline-flex min-h-6 items-center underline underline-offset-2">Third-party notices</a>
                 </p>
             </div>

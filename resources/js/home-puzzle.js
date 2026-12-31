@@ -1,6 +1,7 @@
 // The try-it puzzle in the home page hero: wires the state to the page. Loaded on
 // demand by app.js, so it never delays the heading. Talks to no server.
 import { createBoard } from './board/board';
+import { getTheme } from './board/themes';
 import { createHomePuzzle } from './home-puzzle-state';
 import './board/board.css';
 
@@ -63,7 +64,7 @@ export function mountHomePuzzle(root) {
     try {
         puzzle = createHomePuzzle({
             puzzles: JSON.parse(root.dataset.puzzles),
-            createBoard: (handlers) => createBoard(el('board'), handlers),
+            createBoard: (handlers) => createBoard(el('board'), handlers, { theme: getTheme(), followTheme: true }),
             render,
         });
     } catch (error) {

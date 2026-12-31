@@ -1,0 +1,208 @@
+{
+    "puzzles": [
+        {
+            "lichess_id": "teBjd",
+            "rating": 742,
+            "plays": 463,
+            "themes": [
+                "oneMove",
+                "mateIn1",
+                "endgame"
+            ],
+            "fen": "1kr3r1/8/PQ3p2/7p/2P5/3P2Pq/5P2/R5K1 b - - 0 33",
+            "moves": [
+                "b8a8",
+                "b6b7"
+            ],
+            "game_url": "https://lichess.org/zXpPZzQJ#66"
+        },
+        {
+            "lichess_id": "nFMKo",
+            "rating": 750,
+            "plays": 322,
+            "themes": [
+                "oneMove",
+                "mateIn1",
+                "middlegame"
+            ],
+            "fen": "r1b1k2r/1p3p2/pqnPp2p/6p1/1b6/2nB1NB1/PPPQ1PPP/2KR3R w kq - 0 14",
+            "moves": [
+                "b2c3",
+                "b4a3"
+            ],
+            "game_url": "https://lichess.org/1lVoVBsL/black#27"
+        },
+        {
+            "lichess_id": "6Qu6o",
+            "rating": 760,
+            "plays": 813,
+            "themes": [
+                "middlegame",
+                "oneMove",
+                "mateIn1",
+                "kingsideAttack"
+            ],
+            "fen": "r1b2rk1/pp4pp/2pNp3/2P1N1q1/3PRn2/1P6/3Q1PPP/R5K1 w - - 3 20",
+            "moves": [
+                "d2e3",
+                "g5g2"
+            ],
+            "game_url": "https://lichess.org/2gtsfNcX/black#39"
+        },
+        {
+            "lichess_id": "R3KYW",
+            "rating": 776,
+            "plays": 134,
+            "themes": [
+                "oneMove",
+                "mateIn1",
+                "middlegame"
+            ],
+            "fen": "2kr3r/npp4p/p2p2p1/3PpP1n/1P4B1/P2Pq2P/6PN/R2Q1RK1 w - - 0 18",
+            "moves": [
+                "g1h1",
+                "h5g3"
+            ],
+            "game_url": "https://lichess.org/BV3nVLDw/black#35"
+        },
+        {
+            "lichess_id": "stcjx",
+            "rating": 777,
+            "plays": 177,
+            "themes": [
+                "mateIn1",
+                "oneMove",
+                "endgame"
+            ],
+            "fen": "3k4/p3r3/1rR1p1pp/3p1qP1/Q4P2/1P4P1/P6K/2R5 b - - 0 32",
+            "moves": [
+                "h6g5",
+                "c6c8"
+            ],
+            "game_url": "https://lichess.org/WQdwN5I8#64"
+        },
+        {
+            "lichess_id": "Sdv4B",
+            "rating": 781,
+            "plays": 68,
+            "themes": [
+                "mateIn1",
+                "oneMove",
+                "opening"
+            ],
+            "fen": "rn1qk2r/pbpnbp2/1p2P3/4P2p/2P3p1/2NB4/PP1N2PP/R1BQ1RK1 b kq - 0 13",
+            "moves": [
+                "f7e6",
+                "d3g6"
+            ],
+            "game_url": "https://lichess.org/cP1bH4bp#26"
+        },
+        {
+            "lichess_id": "9g4jZ",
+            "rating": 872,
+            "plays": 728,
+            "themes": [
+                "oneMove",
+                "mateIn1",
+                "opening"
+            ],
+            "fen": "1r1qkb1r/ppnbn1pp/3p4/1NpPp3/2P1Pp2/P4P2/1P1BQ1PP/2KR1BNR b k - 6 11",
+            "moves": [
+                "a7a6",
+                "b5d6"
+            ],
+            "game_url": "https://lichess.org/SJzJLJ6K#22"
+        },
+        {
+            "lichess_id": "HaqGt",
+            "rating": 877,
+            "plays": 781,
+            "themes": [
+                "endgame",
+                "oneMove",
+                "mateIn1",
+                "pillsburysMate"
+            ],
+            "fen": "1k6/5p2/1P3p2/2b1p3/P3P2P/3p2r1/6N1/1R5K w - - 0 39",
+            "moves": [
+                "a4a5",
+                "g3h3"
+            ],
+            "game_url": "https://lichess.org/4P1fCpB0/black#77"
+        },
+        {
+            "lichess_id": "aPcgI",
+            "rating": 828,
+            "plays": 648,
+            "themes": [
+                "short",
+                "endgame",
+                "mateIn2"
+            ],
+            "fen": "8/p7/8/4q1k1/3p4/3P2p1/PP4P1/2RN1QKr w - - 5 34",
+            "moves": [
+                "g1h1",
+                "e5h8",
+                "h1g1",
+                "h8h2"
+            ],
+            "game_url": "https://lichess.org/NiIdmVu4/black#67"
+        },
+        {
+            "lichess_id": "RMctv",
+            "rating": 847,
+            "plays": 592,
+            "themes": [
+                "short",
+                "bishopEndgame",
+                "endgame",
+                "mateIn2"
+            ],
+            "fen": "8/8/4K3/pk4B1/P1pp3p/1Pp3bP/2P5/8 b - - 0 37",
+            "moves": [
+                "b5b4",
+                "g5e7",
+                "g3d6",
+                "e7d6"
+            ],
+            "game_url": "https://lichess.org/9lIHb0bR#74"
+        },
+        {
+            "lichess_id": "5CRec",
+            "rating": 860,
+            "plays": 76,
+            "themes": [
+                "short",
+                "backRankMate",
+                "endgame",
+                "mateIn2"
+            ],
+            "fen": "r5k1/Q2p1ppp/p1rBp3/8/n1P5/2P5/5PPP/1R1R2K1 b - - 0 29",
+            "moves": [
+                "a8a7",
+                "b1b8",
+                "c6c8",
+                "b8c8"
+            ],
+            "game_url": "https://lichess.org/NfvQpCnI#58"
+        },
+        {
+            "lichess_id": "63uoM",
+            "rating": 946,
+            "plays": 326,
+            "themes": [
+                "short",
+                "endgame",
+                "mateIn2"
+            ],
+            "fen": "8/p4rk1/1p5p/1B4p1/PP1R2K1/5P1P/4n3/8 w - - 10 45",
+            "moves": [
+                "d4d6",
+                "f7f4",
+                "g4h5",
+                "f4h4"
+            ],
+            "game_url": "https://lichess.org/fyqmy5kR/black#89"
+        }
+    ]
+}

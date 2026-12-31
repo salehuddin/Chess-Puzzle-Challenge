@@ -22,6 +22,50 @@
     stroke-width: 0.5%;
 }
 
+/* Wood: celtic pieces. Warm board, dark frame text. */
+.cm-chessboard.cpc.cpc-wood .board .square.white {
+    fill: #ecd9b9;
+}
+
+.cm-chessboard.cpc.cpc-wood .board .square.black {
+    fill: #ae7d55;
+}
+
+.cm-chessboard.cpc.cpc-wood .board .border {
+    fill: #f7f0e4;
+}
+
+.cm-chessboard.cpc.cpc-wood .board .border-inner {
+    fill: #ae7d55;
+    stroke: #7c5636;
+}
+
+.cm-chessboard.cpc.cpc-wood .coordinates .coordinate {
+    fill: #3b2a1b;
+}
+
+/* Ocean: chessnut pieces. Cool board, dark navy frame text. */
+.cm-chessboard.cpc.cpc-ocean .board .square.white {
+    fill: #dfe7f0;
+}
+
+.cm-chessboard.cpc.cpc-ocean .board .square.black {
+    fill: #5f7f9f;
+}
+
+.cm-chessboard.cpc.cpc-ocean .board .border {
+    fill: #eef3f8;
+}
+
+.cm-chessboard.cpc.cpc-ocean .board .border-inner {
+    fill: #5f7f9f;
+    stroke: #3f5c7a;
+}
+
+.cm-chessboard.cpc.cpc-ocean .coordinates .coordinate {
+    fill: #17293c;
+}
+
 .cm-chessboard.cpc .coordinates {
     pointer-events: none;
     user-select: none;
@@ -53,7 +97,11 @@
 
 .cm-chessboard.cpc .markers .marker.marker-dot {
     fill: #111111;
-    opacity: 0.45;
+    opacity: 0.6;
+    /* A pale edge keeps the dot readable on the darker square of every theme. */
+    stroke: #ffffff;
+    stroke-opacity: 0.75;
+    stroke-width: 1px;
 }
 
 .cm-chessboard.cpc .markers .marker.marker-bevel {

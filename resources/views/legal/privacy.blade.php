@@ -57,7 +57,7 @@
         <ul>
             <li>A session cookie keeps you signed in and a security cookie protects forms. They expire after about two hours without use.</li>
             <li>If you tick "Remember me", a further cookie keeps you signed in for longer, until you log out.</li>
-            <li>Your browser's own storage keeps the moves of a half-solved puzzle so you can carry on.</li>
+            <li>Your browser's own storage keeps the moves of a half-solved puzzle so you can carry on, and your choice of board theme.</li>
         </ul>
     </section>
 
@@ -160,7 +160,7 @@
         <ul>
             <li>Kuki sesi mengekalkan log masuk anda dan kuki keselamatan melindungi borang. Kedua-duanya tamat selepas kira-kira dua jam tidak digunakan.</li>
             <li>Jika anda menanda "Remember me" (ingat saya), satu lagi kuki mengekalkan log masuk anda lebih lama, sehingga anda log keluar.</li>
-            <li>Storan pelayar anda menyimpan langkah teka-teki yang belum selesai supaya anda boleh menyambungnya.</li>
+            <li>Storan pelayar anda menyimpan langkah teka-teki yang belum selesai supaya anda boleh menyambungnya, dan pilihan tema papan anda.</li>
         </ul>
     </section>
 
